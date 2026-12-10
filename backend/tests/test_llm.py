@@ -8,7 +8,12 @@ import pytest
 from pydantic import BaseModel
 
 from backend.config import Settings
-from backend.llm.provider import GeminiProvider, LLMError
+from backend.llm.provider import (
+    GeminiProvider,
+    LLMError,
+    mark_exhausted,
+    parse_fallbacks,
+)
 from backend.llm.retry import is_retryable, retry_call
 
 
@@ -113,9 +118,11 @@ class FakeModels:
     def __init__(self, responses):
         self._responses = list(responses)
         self.prompts: list[str] = []
+        self.models_used: list[str] = []
 
     def generate_content(self, *, model, contents, config):
         self.prompts.append(contents)
+        self.models_used.append(model)
         result = self._responses.pop(0)
         if isinstance(result, Exception):
             raise result
@@ -313,3 +320,83 @@ def test_client_is_built_once_under_concurrent_first_use(monkeypatch):
 
     assert len(built) == 1
     assert all(c is built[0] for c in seen)
+
+
+# -- daily-quota fallback ----------------------------------------------------
+
+
+class DailyQuota(Exception):
+    """Shaped like the free-tier 429 that waiting cannot fix."""
+
+    code = 429
+
+    def __init__(self) -> None:
+        super().__init__(
+            "429 RESOURCE_EXHAUSTED. Quota exceeded for metric: "
+            "generate_content_free_tier_requests, limit: 20, model: strong, "
+            "description: Generate content requests per day limit exceeded"
+        )
+
+
+def fallback_provider(responses, chain="strong>fast"):
+    provider = GeminiProvider(
+        Settings(
+            _env_file=None,
+            GEMINI_API_KEY="test",
+            LLM_BACKOFF_BASE=0.001,
+            MODEL_FALLBACKS=chain,
+        )
+    )
+    client = FakeClient(responses)
+    provider._client = client
+    return provider, client
+
+
+def test_parse_fallbacks():
+    assert parse_fallbacks("a>b, b > c,,bad,x>x") == {"a": "b", "b": "c"}
+    assert parse_fallbacks("") == {}
+
+
+def test_daily_quota_falls_back_once_and_remembers():
+    ok = Answer(subject="gold", confidence=0.4)
+    provider, client = fallback_provider(
+        [DailyQuota(), FakeResponse(parsed=ok), FakeResponse(parsed=ok)]
+    )
+
+    first = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    second = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+
+    # Exhausted after ONE try (no retrying a daily quota), then never asked again.
+    assert client.models.models_used == ["strong", "fast", "fast"]
+    assert first.usage.model == "fast"
+    assert first.usage.fallback == "strong -> fast"
+    assert second.usage.fallback == "strong -> fast"
+
+
+def test_daily_quota_without_fallback_raises():
+    provider, client = fallback_provider([DailyQuota()], chain="")
+    with pytest.raises(DailyQuota):
+        provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert client.models.models_used == ["strong"]
+
+
+def test_fallback_chain_ends_when_every_model_is_exhausted():
+    provider, client = fallback_provider([DailyQuota(), DailyQuota()])
+    with pytest.raises(DailyQuota):
+        provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert client.models.models_used == ["strong", "fast"]
+
+
+def test_resolve_model_survives_a_cycle():
+    provider, _ = fallback_provider([], chain="a>b,b>a")
+    mark_exhausted("a")
+    mark_exhausted("b")
+    assert provider.resolve_model("a") in {"a", "b"}
+
+
+def test_no_fallback_recorded_on_a_healthy_call():
+    ok = Answer(subject="gold", confidence=0.4)
+    provider, _ = fallback_provider([FakeResponse(parsed=ok)])
+    result = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert result.usage.model == "strong"
+    assert result.usage.fallback is None

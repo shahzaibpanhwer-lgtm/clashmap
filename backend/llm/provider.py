@@ -10,6 +10,11 @@ Two behaviours matter for the demo:
   parse JSON rather than scraping prose.
 * **Self-correction.** If the response still fails validation, we re-ask once
   with the validation error appended, and count the retry in the trace.
+* **Model fallback.** When a model's *daily* quota is gone (free tier allows
+  some models only 20 requests a day), waiting will not help. The model is
+  marked exhausted for this process and the call moves to the configured
+  fallback (``MODEL_FALLBACKS``). The swap is recorded in the trace, so a
+  degraded run is visible rather than silent.
 """
 
 from __future__ import annotations
@@ -25,7 +30,7 @@ from pydantic import BaseModel, ValidationError
 
 from backend.config import Settings, get_settings
 from backend.llm.ratelimit import RateLimiter, shared_limiter
-from backend.llm.retry import retry_call
+from backend.llm.retry import is_daily_quota, retry_call
 
 logger = logging.getLogger("clashmap.llm")
 
@@ -45,6 +50,10 @@ class Usage:
     calls: int = 0
     retries: int = 0
     throttled_s: float = 0.0
+    #: The model that actually answered.
+    model: str = ""
+    #: "requested -> used" when a daily quota forced a fallback.
+    fallback: str | None = None
 
 
 @dataclass
@@ -53,6 +62,40 @@ class StructuredResult:
 
     data: Any
     usage: Usage = field(default_factory=Usage)
+
+
+# -- daily-quota fallback ----------------------------------------------------
+
+_exhausted: set[str] = set()
+_exhausted_lock = threading.Lock()
+
+
+def parse_fallbacks(spec: str) -> dict[str, str]:
+    """``"a>b,b>c"`` -> ``{"a": "b", "b": "c"}``. Blank entries are ignored."""
+    chain: dict[str, str] = {}
+    for item in (spec or "").split(","):
+        if ">" not in item:
+            continue
+        src, dst = (part.strip() for part in item.split(">", 1))
+        if src and dst and src != dst:
+            chain[src] = dst
+    return chain
+
+
+def mark_exhausted(model: str) -> None:
+    with _exhausted_lock:
+        _exhausted.add(model)
+
+
+def is_exhausted(model: str) -> bool:
+    with _exhausted_lock:
+        return model in _exhausted
+
+
+def reset_exhausted() -> None:
+    """For tests, and for a long-lived server crossing the daily reset."""
+    with _exhausted_lock:
+        _exhausted.clear()
 
 
 REPAIR_TEMPLATE = """Your previous response did not satisfy the required JSON schema.
@@ -101,6 +144,18 @@ class GeminiProvider(LLMProvider):
         )
         self._client: Any = None
         self._client_lock = threading.Lock()
+        self.fallbacks = parse_fallbacks(self.settings.model_fallbacks)
+
+    def resolve_model(self, model: str) -> str:
+        """Follow the fallback chain past any model whose daily quota is spent."""
+        seen = {model}
+        while is_exhausted(model) and model in self.fallbacks:
+            nxt = self.fallbacks[model]
+            if nxt in seen:  # misconfigured cycle: stop rather than loop
+                break
+            seen.add(nxt)
+            model = nxt
+        return model
 
     # -- client ------------------------------------------------------------
 
@@ -142,7 +197,11 @@ class GeminiProvider(LLMProvider):
     ) -> StructuredResult:
         from google.genai import types
 
-        usage = Usage()
+        requested = model
+        model = self.resolve_model(requested)
+        usage = Usage(model=model)
+        if model != requested:
+            usage.fallback = f"{requested} -> {model}"
 
         def build_config() -> Any:
             return types.GenerateContentConfig(
@@ -158,17 +217,36 @@ class GeminiProvider(LLMProvider):
                 model=model, contents=contents, config=build_config()
             )
 
+        def call_with_fallback(contents: str) -> Any:
+            nonlocal model
+            while True:
+                try:
+                    return retry_call(
+                        lambda: call(contents),
+                        max_attempts=self.settings.llm_max_attempts,
+                        base=self.settings.llm_backoff_base,
+                        max_sleep=self.settings.llm_max_sleep,
+                        label=f"generate[{model}]",
+                    )
+                except Exception as exc:
+                    if not is_daily_quota(exc):
+                        raise
+                    mark_exhausted(model)
+                    nxt = self.resolve_model(model)
+                    if nxt == model:
+                        raise
+                    logger.warning(
+                        "%s: daily quota exhausted, falling back to %s", model, nxt
+                    )
+                    model = nxt
+                    usage.model = nxt
+                    usage.fallback = f"{requested} -> {nxt}"
+
         raw_text = ""
         current = prompt
         # attempt 0 = original ask, attempt 1 = self-correction with the error
         for attempt in range(2):
-            response = retry_call(
-                lambda: call(current),
-                max_attempts=self.settings.llm_max_attempts,
-                base=self.settings.llm_backoff_base,
-                max_sleep=self.settings.llm_max_sleep,
-                label=f"generate[{model}]",
-            )
+            response = call_with_fallback(current)
             usage.calls += 1
             self._tally(usage, response)
 

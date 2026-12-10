@@ -70,3 +70,13 @@ def _unlimited_rate_limiter(monkeypatch):
     from backend.llm import ratelimit
 
     monkeypatch.setattr(ratelimit, "_shared", ratelimit.RateLimiter({}, default=None))
+
+
+@pytest.fixture(autouse=True)
+def _fresh_quota_state():
+    """Exhausted-model memory is process-wide; no test may leak it to another."""
+    from backend.llm.provider import reset_exhausted
+
+    reset_exhausted()
+    yield
+    reset_exhausted()

@@ -16,7 +16,7 @@ import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Iterator
+from typing import Any, Iterator
 
 from backend.models.schemas import AgentName, TraceStep
 
@@ -59,6 +59,20 @@ class StepHandle:
         with self._lock:
             current = self._step.detail.get(key, 0)
             self._step.detail[key] = int(current) + by
+
+    def record_usage(self, usage: Any) -> None:
+        """Record a provider ``Usage``, including any model fallback it took."""
+        self.record_llm_call(
+            prompt_tokens=usage.prompt_tokens,
+            output_tokens=usage.output_tokens,
+            retries=usage.retries,
+            throttled_s=usage.throttled_s,
+        )
+        fallback = getattr(usage, "fallback", None)
+        if fallback:
+            with self._lock:
+                self._step.detail["model_fallback"] = fallback
+                self._step.model = getattr(usage, "model", None) or self._step.model
 
     def record_llm_call(
         self,

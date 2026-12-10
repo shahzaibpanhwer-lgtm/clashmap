@@ -96,3 +96,20 @@ def test_increment_is_atomic_across_threads():
         for t in threads:
             t.join()
     assert tracer.snapshot()[0].detail["n"] == 4000
+
+
+def test_record_usage_surfaces_a_model_fallback():
+    from backend.llm.provider import Usage
+
+    tracer = Tracer()
+    with tracer.step(AgentName.VERIFIER) as step:
+        step.set_model("strong")
+        step.record_usage(Usage(prompt_tokens=7, output_tokens=3, model="strong"))
+        step.record_usage(
+            Usage(prompt_tokens=5, output_tokens=2, model="fast", fallback="strong -> fast")
+        )
+    recorded = tracer.snapshot()[0]
+    assert recorded.llm_calls == 2
+    assert recorded.prompt_tokens == 12
+    assert recorded.model == "fast"
+    assert recorded.detail["model_fallback"] == "strong -> fast"

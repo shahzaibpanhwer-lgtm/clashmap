@@ -57,12 +57,7 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
         result = ctx.provider.generate_structured(
             prompt=prompt, schema=ExtractorOutput, model=model
         )
-        ctx.step.record_llm_call(
-            prompt_tokens=result.usage.prompt_tokens,
-            output_tokens=result.usage.output_tokens,
-            retries=result.usage.retries,
-            throttled_s=result.usage.throttled_s,
-        )
+        ctx.step.record_usage(result.usage)
 
         claims, dropped = self.ground(result.data.claims, data)
 
@@ -117,12 +112,7 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
         result = ctx.provider.generate_structured(
             prompt=prompt, schema=ExtractorOutput, model=model
         )
-        ctx.step.record_llm_call(
-            prompt_tokens=result.usage.prompt_tokens,
-            output_tokens=result.usage.output_tokens,
-            retries=result.usage.retries,
-            throttled_s=result.usage.throttled_s,
-        )
+        ctx.step.record_usage(result.usage)
 
         extra, _ = self.ground(result.data.claims, document)
         seen = {fold(c.quote) for c in claims}

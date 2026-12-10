@@ -80,12 +80,7 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
         result = ctx.provider.generate_structured(
             prompt=self.build_prompt(data), schema=JudgeOutput, model=model
         )
-        ctx.step.record_llm_call(
-            prompt_tokens=result.usage.prompt_tokens,
-            output_tokens=result.usage.output_tokens,
-            retries=result.usage.retries,
-            throttled_s=result.usage.throttled_s,
-        )
+        ctx.step.record_usage(result.usage)
         return self.to_findings(result.data, data)
 
     # -- prompt ------------------------------------------------------------
@@ -145,7 +140,54 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
                     rationale=relation.rationale.strip(),
                 )
             )
-        return findings
+        return self.merge_same_clash(findings, by_id)
+
+    #: Types that assert a real disagreement, and so may be merged together.
+    HARD_TYPES = frozenset({"DIRECT", "NUMERIC"})
+
+    def merge_same_clash(
+        self, findings: list[Finding], by_id: dict[str, Claim]
+    ) -> list[Finding]:
+        """One subject, same sources, hard clash -> one finding, not two cards.
+
+        The judge sometimes reports a single disagreement twice from two
+        angles: "should strengthen" vs "will weaken" (DIRECT) and "+high single
+        digits" vs "-mid single digits" (NUMERIC). To a reader that is one
+        clash with more evidence. The higher-confidence type leads; ties keep
+        the judge's own order.
+
+        TEMPORAL / CONDITIONAL candidates are never folded into a hard clash:
+        if the verifier then downgraded the merged finding, a real
+        contradiction would vanish with it.
+        """
+        merged: list[Finding] = []
+        index: dict[frozenset[str], int] = {}
+        for finding in findings:
+            hard = (
+                finding.kind == "CONTRADICTION"
+                and finding.contradiction_type in self.HARD_TYPES
+            )
+            docs = frozenset(by_id[i].doc_id for i in finding.claim_ids)
+            if not hard or docs not in index:
+                if hard:
+                    index[docs] = len(merged)
+                merged.append(finding)
+                continue
+
+            lead = merged[index[docs]]
+            if finding.confidence > lead.confidence:
+                lead, other = finding.model_copy(update={"finding_id": lead.finding_id}), lead
+            else:
+                other = finding
+            claim_ids = list(dict.fromkeys(lead.claim_ids + other.claim_ids))
+            merged[index[docs]] = lead.model_copy(
+                update={
+                    "claim_ids": claim_ids,
+                    "evidence": evidence_for([by_id[i] for i in claim_ids]),
+                    "rationale": f"{lead.rationale} Also: {other.rationale}",
+                }
+            )
+        return merged
 
     @staticmethod
     def unique_finding(claim: Claim, task: JudgeTask) -> Finding:

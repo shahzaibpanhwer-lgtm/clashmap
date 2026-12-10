@@ -92,3 +92,60 @@ def test_prompt_carries_dates_and_conditions_but_not_normalized_figures():
     assert "published 2026-01-14" in prompt and "published 2026-03-03" in prompt
     assert "stated condition: If the dollar index falls below 95" in prompt
     assert "usd_per_oz" not in prompt
+
+
+A2 = claim("a2", "a", "Gold should strengthen in 2027")
+B2 = claim("b2", "b", "Gold will weaken in 2027")
+DOCS.append(DocumentMeta(doc_id="c", title="C", source_name="Meridian", published="2026-06-22"))
+C1 = claim("c1", "c", "Gold averages $2,600/oz in 2027", norm_value=2600, norm_unit="usd_per_oz")
+
+
+def test_one_clash_seen_from_two_angles_becomes_one_finding():
+    findings, _ = run(
+        [A, B, A2, B2],
+        [
+            rel("CONTRADICT", ["a2", "b2"], "DIRECT", 0.9),
+            rel("CONTRADICT", ["a1", "b1"], "NUMERIC", 0.9),
+        ],
+    )
+    (f,) = findings
+    assert f.finding_id == "g01_f1"
+    assert f.contradiction_type == "DIRECT"  # tie: the judge's first wins
+    assert f.claim_ids == ["a2", "b2", "a1", "b1"]
+    assert len(f.evidence) == 4
+
+
+def test_merge_lets_the_more_confident_type_lead():
+    findings, _ = run(
+        [A, B, A2, B2],
+        [
+            rel("CONTRADICT", ["a2", "b2"], "DIRECT", 0.6),
+            rel("CONTRADICT", ["a1", "b1"], "NUMERIC", 0.9),
+        ],
+    )
+    (f,) = findings
+    assert f.finding_id == "g01_f1"
+    assert f.contradiction_type == "NUMERIC" and f.confidence == 0.9
+    assert f.claim_ids[:2] == ["a1", "b1"]
+
+
+def test_soft_candidates_are_never_folded_into_a_hard_clash():
+    findings, _ = run(
+        [A, B, A2, B2],
+        [
+            rel("CONTRADICT", ["a1", "b1"], "NUMERIC", 0.9),
+            rel("CONTRADICT", ["a2", "b2"], "TEMPORAL", 0.9),
+        ],
+    )
+    assert [f.contradiction_type for f in findings] == ["NUMERIC", "TEMPORAL"]
+
+
+def test_clashes_between_different_sources_stay_separate():
+    findings, _ = run(
+        [A, B, C1],
+        [
+            rel("CONTRADICT", ["a1", "b1"], "NUMERIC", 0.9),
+            rel("CONTRADICT", ["a1", "c1"], "NUMERIC", 0.9),
+        ],
+    )
+    assert len(findings) == 2

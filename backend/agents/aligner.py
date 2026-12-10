@@ -337,12 +337,7 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
             # proposed rather than losing the claims entirely.
             logger.warning("alignment confirmation failed: %s", exc)
             return None
-        ctx.step.record_llm_call(
-            prompt_tokens=result.usage.prompt_tokens,
-            output_tokens=result.usage.output_tokens,
-            retries=result.usage.retries,
-            throttled_s=result.usage.throttled_s,
-        )
+        ctx.step.record_usage(result.usage)
         return result.data
 
 

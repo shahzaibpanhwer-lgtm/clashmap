@@ -72,6 +72,12 @@ class Settings(BaseSettings):
         default="gemini-3.5-flash-lite:15,gemini-3.6-flash:5,gemini-embedding-2:100",
         alias="MODEL_RPM",
     )
+    # When a model's DAILY quota runs out, use this one instead ("a>b,b>c").
+    # Free tier allows gemini-3.6-flash only 20 requests a day.
+    model_fallbacks: str = Field(
+        default="gemini-3.6-flash>gemini-3.5-flash-lite",
+        alias="MODEL_FALLBACKS",
+    )
     default_rpm: int = Field(
         default=10,
         alias="DEFAULT_RPM",
