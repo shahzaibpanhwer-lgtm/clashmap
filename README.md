@@ -72,11 +72,16 @@ flowchart LR
 | Agent | Job | Model lane |
 |---|---|---|
 | **Ingest** | Parse PDF/TXT/MD/JSON, split into paragraphs with char offsets | — |
-| **Extractor** | Pull atomic claims with subject, value, unit, time, conditions, quote | Flash |
-| **Aligner** | Embed claims, block by similarity, group what's about the same subject | Flash + embeddings |
-| **Judge** | Per group: `AGREE` / `CONTRADICT` / `UNIQUE`, with type and confidence | Flash |
-| **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **Pro** |
-| **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | Pro |
+| **Extractor** | Pull atomic claims with subject, value, unit, time, conditions, quote | fast |
+| **Aligner** | Embed claims, block by similarity, group what's about the same subject | fast + embeddings |
+| **Judge** | Per group: `AGREE` / `CONTRADICT` / `UNIQUE`, with type and confidence | fast |
+| **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **strong** |
+| **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | strong |
+
+The verifier differs from the judge on three axes at once, by design: a
+stronger model, more context (full surrounding paragraphs, not just the claim),
+and a prompt biased toward rejection. If it saw the same input as the judge,
+agreement would be meaningless.
 
 Alignment is blocked rather than quadratic: claims are embedded, each one is
 compared only with its top-k nearest neighbours in *other* documents above a
@@ -101,12 +106,42 @@ cp .env.example .env
 
 Add your Gemini API key to `.env` (get one at https://aistudio.google.com/apikey).
 
-Then confirm the model IDs in `.env` are ones your key can actually serve —
-Gemini model names change often, so never trust a default:
+Then confirm the model IDs in `.env` are ones your key can actually serve.
+Gemini model names change often, and a key's *quota* varies by billing tier, so
+never trust a default:
 
 ```bash
 python -m backend.scripts.list_models
 ```
+
+```bash
+python -m backend.scripts.smoke
+```
+
+`list_models` shows what exists; `smoke` proves each configured model will
+actually answer, with structured output and embeddings, and times it. Run both
+on the morning of the event.
+
+### A note on model tiers
+
+The committed defaults are chosen to work on a **free-tier** key:
+
+| Lane | Free tier (default) | With billing enabled |
+|---|---|---|
+| Extractor / Aligner / Judge | `gemini-3.5-flash-lite` | `gemini-4-hydrogen` |
+| Verifier / Reporter | `gemini-3.6-flash` | `gemini-4-carbon` |
+
+A free-tier key reports `limit: 0` for the entire Gemini 4 family — not a
+transient error, a billing state. Enabling billing widens the capability gap
+between judge and verifier, which is the thing the design leans on.
+
+Two traps worth knowing about:
+
+- **`gemini-4-argon` is deprecated** and routes to Carbon from 2026-12-15.
+  Don't configure it.
+- **Avoid `gemini-3.5-flash` for the verifier.** In our probe it called a
+  known-true numeric contradiction ($3,450/oz vs $2,900/oz) *not* a
+  contradiction. `gemini-3.6-flash` got it right.
 
 ```bash
 pytest
@@ -164,6 +199,8 @@ A verifier that confirms any of these is not working.
 
 - [x] **Phase 0** — schemas, config, Gemini provider, retry + self-correction, trace
 - [x] **Phase 1** — labelled corpus + answer key, ingest, unit normalization
+- [x] **Live API verified** — all configured models answer; embeddings separate
+      same-subject claims (cos 0.97) from unrelated ones (cos 0.65)
 - [ ] **Phase 2** — extractor + aligner
 - [ ] **Phase 3** — judge + verifier + eval *(the phase that decides the demo)*
 - [ ] **Phase 4** — reporter + FastAPI

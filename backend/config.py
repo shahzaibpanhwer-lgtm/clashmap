@@ -29,15 +29,16 @@ class Settings(BaseSettings):
     gcp_project_id: str = Field(default="", alias="GCP_PROJECT_ID")
 
     # -- models ------------------------------------------------------------
-    # Cheap+fast for high-volume per-document work.
-    extractor_model: str = Field(default="gemini-3.8-flash", alias="EXTRACTOR_MODEL")
-    aligner_model: str = Field(default="gemini-3.8-flash", alias="ALIGNER_MODEL")
-    judge_model: str = Field(default="gemini-3.8-flash", alias="JUDGE_MODEL")
+    # High-volume lane. These defaults work on a free-tier key;
+    # with billing enabled, gemini-4-hydrogen / gemini-4-carbon are better.
+    extractor_model: str = Field(default="gemini-3.5-flash-lite", alias="EXTRACTOR_MODEL")
+    aligner_model: str = Field(default="gemini-3.5-flash-lite", alias="ALIGNER_MODEL")
+    judge_model: str = Field(default="gemini-3.5-flash-lite", alias="JUDGE_MODEL")
     # Stronger model for the verifier: it must be able to overrule the judge.
     verifier_model: str = Field(
-        default="gemini-3.1-pro-preview", alias="VERIFIER_MODEL"
+        default="gemini-3.6-flash", alias="VERIFIER_MODEL"
     )
-    reporter_model: str = Field(default="gemini-3.1-pro-preview", alias="REPORTER_MODEL")
+    reporter_model: str = Field(default="gemini-3.6-flash", alias="REPORTER_MODEL")
     embedding_model: str = Field(default="gemini-embedding-2", alias="EMBEDDING_MODEL")
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM")
 

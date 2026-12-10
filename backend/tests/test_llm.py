@@ -210,21 +210,69 @@ def test_generate_structured_retries_transport_errors_transparently():
     assert result.usage.retries == 0
 
 
-def test_embed_returns_vectors():
-    class FakeEmbedding:
-        def __init__(self, values):
-            self.values = values
+def test_embed_wraps_each_text_in_its_own_content():
+    """Regression: a plain list[str] is read by the API as parts of ONE input.
+
+    It then returns a single vector for the concatenation, with no error, which
+    would misalign every claim vector in the aligner. Each text must be wrapped
+    in its own Content.
+    """
+    captured = {}
 
     class EmbedModels:
         def embed_content(self, *, model, contents, config):
+            captured["contents"] = contents
             return type(
-                "R", (), {"embeddings": [FakeEmbedding([0.1, 0.2]) for _ in contents]}
+                "R",
+                (),
+                {"embeddings": [type("E", (), {"values": [0.1, 0.2]})() for _ in contents]},
             )()
 
     provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
     provider._client = type("C", (), {"models": EmbedModels()})()
 
     assert provider.embed(["a", "b"]) == [[0.1, 0.2], [0.1, 0.2]]
+
+    contents = captured["contents"]
+    assert len(contents) == 2, "each text needs its own Content"
+    assert not isinstance(contents[0], str), "bare strings get concatenated"
+    assert [c.parts[0].text for c in contents] == ["a", "b"]
+
+
+def test_embed_raises_when_vector_count_does_not_match_inputs():
+    """A silent length mismatch would corrupt every alignment downstream."""
+
+    class ShortModels:
+        def embed_content(self, *, model, contents, config):
+            return type(
+                "R", (), {"embeddings": [type("E", (), {"values": [0.1]})()]}
+            )()
+
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    provider._client = type("C", (), {"models": ShortModels()})()
+
+    with pytest.raises(LLMError, match="misaligned"):
+        provider.embed(["a", "b", "c"])
+
+
+def test_embed_batches_large_inputs():
+    calls = []
+
+    class BatchModels:
+        def embed_content(self, *, model, contents, config):
+            calls.append(len(contents))
+            return type(
+                "R",
+                (),
+                {"embeddings": [type("E", (), {"values": [0.0]})() for _ in contents]},
+            )()
+
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    provider._client = type("C", (), {"models": BatchModels()})()
+
+    vectors = provider.embed([f"t{i}" for i in range(150)])
+    assert len(vectors) == 150
+    assert calls == [64, 64, 22]
 
 
 def test_embed_short_circuits_on_empty_input():

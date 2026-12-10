@@ -86,6 +86,9 @@ class LLMProvider(ABC):
 class GeminiProvider(LLMProvider):
     """Real Gemini-backed provider."""
 
+    #: Inputs per embed request. Modest, to stay inside request limits.
+    EMBED_BATCH = 64
+
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
         self._client: Any = None
@@ -187,28 +190,55 @@ class GeminiProvider(LLMProvider):
     def embed(
         self, texts: Sequence[str], *, model: str | None = None
     ) -> list[list[float]]:
+        """Embed each text separately, returning exactly one vector per input.
+
+        Note the ``types.Content`` wrapping. A plain ``list[str]`` is read by
+        the API as *parts of a single input*, and comes back as ONE vector for
+        the concatenation -- silently, with no error. That would misalign every
+        claim vector in the aligner while still looking like it worked, so the
+        length check below is deliberate: this fails loudly or not at all.
+        """
         from google.genai import types
 
         if not texts:
             return []
         model = model or self.settings.embedding_model
 
-        def call() -> Any:
-            return self.client.models.embed_content(
-                model=model,
-                contents=list(texts),
-                config=types.EmbedContentConfig(
-                    output_dimensionality=self.settings.embedding_dim
-                ),
-            )
+        vectors: list[list[float]] = []
+        for chunk in _chunks(list(texts), self.EMBED_BATCH):
+            contents = [
+                types.Content(parts=[types.Part(text=t or " ")]) for t in chunk
+            ]
 
-        response = retry_call(
-            call,
-            max_attempts=self.settings.llm_max_attempts,
-            base=self.settings.llm_backoff_base,
-            label=f"embed[{model}]",
-        )
-        return [list(e.values) for e in response.embeddings]
+            def call(contents: Any = contents) -> Any:
+                return self.client.models.embed_content(
+                    model=model,
+                    contents=contents,
+                    config=types.EmbedContentConfig(
+                        output_dimensionality=self.settings.embedding_dim
+                    ),
+                )
+
+            response = retry_call(
+                call,
+                max_attempts=self.settings.llm_max_attempts,
+                base=self.settings.llm_backoff_base,
+                label=f"embed[{model}]",
+            )
+            embeddings = list(response.embeddings or [])
+            if len(embeddings) != len(chunk):
+                raise LLMError(
+                    f"{model} returned {len(embeddings)} embeddings for "
+                    f"{len(chunk)} inputs. Claim vectors would be misaligned; "
+                    "refusing to continue."
+                )
+            vectors.extend(list(e.values) for e in embeddings)
+
+        return vectors
+
+
+def _chunks(items: list[Any], size: int) -> list[list[Any]]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
 
 
 def get_provider(settings: Settings | None = None) -> LLMProvider:
