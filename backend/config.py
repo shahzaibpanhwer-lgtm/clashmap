@@ -98,6 +98,12 @@ class Settings(BaseSettings):
     gcs_bucket: str = Field(default="", alias="GCS_BUCKET")
 
     # -- app ---------------------------------------------------------------
+    max_upload_mb: float = Field(default=10.0, alias="MAX_UPLOAD_MB")
+    # Analyses run in the background; on the free tier two at once already
+    # share one quota, so more would only make each slower.
+    max_parallel_analyses: int = Field(default=2, alias="MAX_PARALLEL_ANALYSES")
+    # A replay of a recorded run is compressed to about this many seconds.
+    replay_seconds: float = Field(default=12.0, alias="REPLAY_SECONDS")
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173", alias="CORS_ORIGINS"
     )

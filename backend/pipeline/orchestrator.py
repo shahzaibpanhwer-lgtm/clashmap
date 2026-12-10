@@ -100,6 +100,9 @@ class Pipeline:
                 except Exception:  # noqa: BLE001 - persistence must not kill a run
                     logger.exception("on_update hook failed")
 
+        if tracer.on_change is None:
+            tracer.on_change = publish  # also publish when a stage *starts*
+
         try:
             self._ingest(documents, tracer)
             publish()

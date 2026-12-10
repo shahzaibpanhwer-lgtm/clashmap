@@ -16,7 +16,7 @@ import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Any, Iterator
+from typing import Any, Callable, Iterator
 
 from backend.models.schemas import AgentName, TraceStep
 
@@ -102,9 +102,19 @@ class StepHandle:
 class Tracer:
     """Collects ``TraceStep``s for one analysis run."""
 
-    def __init__(self) -> None:
+    def __init__(self, on_change: Callable[[], None] | None = None) -> None:
         self._steps: list[TraceStep] = []
         self._lock = threading.Lock()
+        #: Called (outside the lock) when a step starts and when it ends, so a
+        #: watcher sees "verifier: running" rather than only finished stages.
+        self.on_change = on_change
+
+    def _changed(self) -> None:
+        if self.on_change is not None:
+            try:
+                self.on_change()
+            except Exception:  # noqa: BLE001 - a watcher must not break a run
+                logger.exception("trace on_change hook failed")
 
     @property
     def steps(self) -> list[TraceStep]:
@@ -126,6 +136,7 @@ class Tracer:
         handle = StepHandle(step, self._lock)
         started = time.perf_counter()
         logger.info("[%s] start", agent.value)
+        self._changed()
         try:
             yield handle
         except Exception as exc:  # noqa: BLE001 - recorded then re-raised
