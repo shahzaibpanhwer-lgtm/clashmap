@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import textwrap
 from pathlib import Path
 
 from backend.ingest.parsers import parse_file
@@ -32,6 +33,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--save", type=Path, help="write the full AnalysisResult as JSON")
     parser.add_argument("-v", "--verbose", action="store_true", help="show agent logs")
     return parser.parse_args(argv)
+
+
+def print_report(result: AnalysisResult) -> None:
+    if not result.executive_summary:
+        return
+    print(f"\n{'=' * 72}\nREPORT\n{'=' * 72}")
+    print(textwrap.fill(result.executive_summary, 72))
+    for t in result.takeaways:
+        print(textwrap.fill(f"{t.rank}. {t.text}  [{', '.join(t.finding_ids)}]", 72,
+                            subsequent_indent="   "))
 
 
 def print_result(result: AnalysisResult) -> None:
@@ -150,6 +161,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     print_result(result)
+    print_report(result)
     for warning in result.warnings:
         print(f"WARNING: {warning}", file=sys.stderr)
 

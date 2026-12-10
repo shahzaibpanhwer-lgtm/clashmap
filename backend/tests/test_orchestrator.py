@@ -12,6 +12,7 @@ import re
 from backend.agents.aligner import AlignmentDecision
 from backend.agents.extractor import ExtractedClaim, ExtractorOutput
 from backend.agents.judge import JudgedRelation, JudgeOutput
+from backend.agents.reporter import DraftTakeaway, ReporterOutput
 from backend.agents.verifier import VerifierChecks
 from backend.ingest.parsers import build_document
 from backend.models.schemas import AgentName, AnalysisStatus
@@ -71,6 +72,13 @@ def pipeline(overrides: dict | None = None) -> tuple[Pipeline, FakeProvider]:
             reasoning="All forecast the 2027 average.",
         ),
         JudgeOutput: judge_says,
+        ReporterOutput: lambda p: ReporterOutput(
+            executive_summary="Alpha and Beta disagree on the 2027 average.",
+            takeaways=[DraftTakeaway(
+                text="Treat the 2027 average as contested.",
+                finding_ids=re.findall(r"\[(g\w+)\]", p), importance=0.9,
+            )],
+        ),
         VerifierChecks: lambda p: VerifierChecks(
             same_subject=True, figures_equivalent=False, different_conditions=False,
             newer_source_cites_development=False,
@@ -95,8 +103,13 @@ def test_full_run_produces_a_verified_contradiction_with_evidence():
     assert {e.doc_id for e in finding.evidence} == {"a", "b"}
     assert [s.agent for s in result.trace] == [
         AgentName.INGEST, AgentName.EXTRACTOR, AgentName.ALIGNER,
-        AgentName.JUDGE, AgentName.VERIFIER,
+        AgentName.JUDGE, AgentName.VERIFIER, AgentName.REPORTER,
     ]
+    assert result.executive_summary.startswith("Alpha and Beta")
+    (takeaway,) = result.takeaways
+    assert takeaway.finding_ids == [finding.finding_id]
+    (row,) = result.matrix
+    assert row.verdict == "contradiction" and set(row.cells) == {"a", "b"}
 
 
 def test_one_unreadable_document_is_a_warning_not_a_crash():

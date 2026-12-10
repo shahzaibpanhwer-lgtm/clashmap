@@ -21,6 +21,7 @@ from backend.agents.base import RunContext
 from backend.agents.evidence import HARD_TYPES, merge_findings
 from backend.agents.extractor import ExtractorAgent
 from backend.agents.judge import JudgeAgent, JudgeTask
+from backend.agents.reporter import ReporterAgent
 from backend.agents.verifier import VerificationTask, VerifierAgent
 from backend.config import Settings, get_settings
 from backend.llm.provider import LLMProvider, get_provider
@@ -45,6 +46,7 @@ STAGES: tuple[AgentName, ...] = (
     AgentName.ALIGNER,
     AgentName.JUDGE,
     AgentName.VERIFIER,
+    AgentName.REPORTER,
 )
 
 T = TypeVar("T")
@@ -69,6 +71,7 @@ class Pipeline:
         self.aligner = AlignerAgent()
         self.judge = JudgeAgent()
         self.verifier = VerifierAgent()
+        self.reporter = ReporterAgent()
 
     def run(
         self,
@@ -119,6 +122,11 @@ class Pipeline:
                 return self._finish(result, tracer, publish)
 
             result.findings = self._verify(result, documents, tracer)
+            publish()
+            if stop_after is AgentName.VERIFIER:
+                return self._finish(result, tracer, publish)
+
+            self._report(result, tracer)
             publish()
             return self._finish(result, tracer, publish)
 
@@ -319,6 +327,20 @@ class Pipeline:
                 + (f", {statuses['NOT_CHECKED']} unchecked" if statuses["NOT_CHECKED"] else "")
             )
             return findings
+
+    def _report(self, result: AnalysisResult, tracer: Tracer) -> None:
+        with tracer.step(AgentName.REPORTER, message="Writing the report") as step:
+            ctx = RunContext(provider=self.provider, settings=self.settings, step=step)
+            report = self.reporter.run(result, ctx)
+            result.executive_summary = report.executive_summary
+            result.takeaways = report.takeaways
+            result.matrix = report.matrix
+            result.warnings.extend(report.warnings)
+            step.set_outputs(len(report.takeaways))
+            step.note(
+                f"{len(report.takeaways)} takeaways, {len(report.matrix)} matrix rows"
+                + (" (plain fallback)" if report.used_fallback else "")
+            )
 
     # -- helpers -------------------------------------------------------------
 
