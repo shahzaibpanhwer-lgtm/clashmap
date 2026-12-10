@@ -150,6 +150,8 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     print_result(result)
+    for warning in result.warnings:
+        print(f"WARNING: {warning}", file=sys.stderr)
 
     if args.save:
         args.save.write_text(result.model_dump_json(indent=2), encoding="utf-8")

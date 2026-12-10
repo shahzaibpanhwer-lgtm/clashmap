@@ -83,7 +83,9 @@ class Settings(BaseSettings):
         alias="DEFAULT_RPM",
         description="Limit for models not named in MODEL_RPM. 0 disables.",
     )
-    llm_backoff_base: float = Field(default=1.5, alias="LLM_BACKOFF_BASE")
+    # Base 2 over 6 attempts waits ~1 min in total: enough to outlast a typical
+    # "model is experiencing high demand" 503 spike, which 1.5 (~20s) was not.
+    llm_backoff_base: float = Field(default=2.0, alias="LLM_BACKOFF_BASE")
     llm_timeout_s: float = Field(default=120.0, alias="LLM_TIMEOUT_S")
 
     # -- storage -----------------------------------------------------------

@@ -67,6 +67,7 @@ def render_one(report: EvalReport, result: AnalysisResult, key: dict) -> str:
     coverage = measure_coverage(result.claims, key)
     b, a = report.before, report.after
 
+    lines.extend(f"WARNING: {w}" for w in result.warnings)
     lines.append(coverage.render())
     lines.append("")
     lines.append(f"Contradiction candidates from the judge: {report.candidates}  "
@@ -129,7 +130,7 @@ def summarize(reports: list[EvalReport]) -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
-    logging.basicConfig(level=logging.INFO if args.verbose else logging.ERROR)
+    logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING)
     key = load_answer_key()
 
     results = collect(args)

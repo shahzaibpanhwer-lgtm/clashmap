@@ -54,6 +54,10 @@ class StepHandle:
         with self._lock:
             self._step.detail.update(kwargs)
 
+    def snapshot_detail(self) -> dict[str, Any]:
+        with self._lock:
+            return dict(self._step.detail)
+
     def increment(self, key: str, by: int = 1) -> None:
         """Atomically add to a counter in ``detail``; agents fan out across threads."""
         with self._lock:

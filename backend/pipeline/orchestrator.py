@@ -102,7 +102,7 @@ class Pipeline:
             if stop_after is AgentName.INGEST:
                 return self._finish(result, tracer, publish)
 
-            result.claims = self._extract(documents, tracer)
+            result.claims = self._extract(documents, tracer, result)
             publish()
             if stop_after is AgentName.EXTRACTOR:
                 return self._finish(result, tracer, publish)
@@ -146,22 +146,50 @@ class Pipeline:
             )
 
     def _extract(
-        self, documents: list[IngestedDocument], tracer: Tracer
+        self,
+        documents: list[IngestedDocument],
+        tracer: Tracer,
+        result: AnalysisResult,
     ) -> list[Claim]:
+        """Extract per document; one unreadable document does not sink the run.
+
+        A comparison needs two sources, so the run continues as long as at
+        least two documents produced claims, and says loudly which did not.
+        """
         with tracer.step(AgentName.EXTRACTOR, message="Extracting claims") as step:
             step.set_inputs(len(documents))
             ctx = RunContext(provider=self.provider, settings=self.settings, step=step)
 
-            workers = max(1, min(self.settings.max_concurrency, len(documents)))
-            with ThreadPoolExecutor(max_workers=workers) as pool:
-                batches = list(pool.map(lambda d: self.extractor.run(d, ctx), documents))
+            def extract_one(doc: IngestedDocument) -> list[Claim] | None:
+                try:
+                    return self.extractor.run(doc, ctx)
+                except Exception as exc:  # noqa: BLE001 - reported below
+                    logger.warning("extraction failed for %s: %s", doc.meta.doc_id, exc)
+                    return None
+
+            batches = self._map(extract_one, documents)
+
+            failed = [d for d, b in zip(documents, batches) if b is None]
+            usable = [d for d, b in zip(documents, batches) if b]
+            for doc in failed:
+                step.increment("documents_failed")
+                result.warnings.append(
+                    f"{_label(doc)} could not be analysed (the model was "
+                    "unavailable); it is missing from every comparison."
+                )
+            if len(usable) < 2:
+                raise PipelineError(
+                    f"only {len(usable)} of {len(documents)} documents yielded "
+                    "claims; at least two are needed to compare sources"
+                )
 
             # Preserve document order regardless of completion order.
-            claims = [claim for batch in batches for claim in batch]
-            if not claims:
-                raise PipelineError("no claims could be extracted from any document")
+            claims = [claim for batch in batches if batch for claim in batch]
             step.set_outputs(len(claims))
-            step.note(f"{len(claims)} claims extracted")
+            step.note(
+                f"{len(claims)} claims extracted"
+                + (f"; {len(failed)} document(s) failed" if failed else "")
+            )
             return claims
 
     def _align(self, claims: list[Claim], tracer: Tracer):
@@ -196,6 +224,12 @@ class Pipeline:
                     return []
 
             findings = [f for batch in self._map(judge_one, tasks) for f in batch]
+            failed = int(step.snapshot_detail().get("groups_failed", 0))
+            if failed:
+                result.warnings.append(
+                    f"{failed} of {len(tasks)} subjects could not be judged (the "
+                    "model was unavailable); their findings are missing."
+                )
 
             counts = _count_kinds(findings)
             step.detail(
@@ -250,6 +284,11 @@ class Pipeline:
                 not_checked=statuses["NOT_CHECKED"],
             )
             step.set_outputs(statuses["CONFIRMED"])
+            if statuses["NOT_CHECKED"]:
+                result.warnings.append(
+                    f"{statuses['NOT_CHECKED']} contradiction(s) could not be "
+                    "verified and are shown as unverified."
+                )
             step.note(
                 f"{len(candidates)} candidates: {statuses['CONFIRMED']} confirmed, "
                 f"{statuses['DOWNGRADED']} downgraded, {statuses['REJECTED']} rejected"
@@ -284,3 +323,7 @@ def _count_kinds(findings: list[Finding]) -> dict[str, int]:
     for f in findings:
         counts[f.kind] += 1
     return counts
+
+
+def _label(doc: IngestedDocument) -> str:
+    return doc.meta.source_name or doc.meta.title or doc.meta.doc_id

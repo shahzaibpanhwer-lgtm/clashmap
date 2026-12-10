@@ -274,6 +274,9 @@ class AnalysisResult(BaseModel):
     takeaways: list[Takeaway] = Field(default_factory=list)
     trace: list[TraceStep] = Field(default_factory=list)
     error: str | None = None
+    #: Degradations a reader must know about: a document that could not be
+    #: read, subjects the judge could not rule on, unverified findings.
+    warnings: list[str] = Field(default_factory=list)
 
     # -- convenience views used by the API and the UI ----------------------
 
