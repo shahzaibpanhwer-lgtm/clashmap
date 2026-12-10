@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from backend.agents.base import Agent, RunContext, render_prompt
-from backend.agents.evidence import clamp_confidence, evidence_for
+from backend.agents.evidence import HARD_TYPES, merge_findings, clamp_confidence, evidence_for
 from backend.models.schemas import (
     Claim,
     ClaimGroup,
@@ -142,9 +142,6 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
             )
         return self.merge_same_clash(findings, by_id)
 
-    #: Types that assert a real disagreement, and so may be merged together.
-    HARD_TYPES = frozenset({"DIRECT", "NUMERIC"})
-
     def merge_same_clash(
         self, findings: list[Finding], by_id: dict[str, Claim]
     ) -> list[Finding]:
@@ -160,34 +157,13 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
         if the verifier then downgraded the merged finding, a real
         contradiction would vanish with it.
         """
-        merged: list[Finding] = []
-        index: dict[frozenset[str], int] = {}
-        for finding in findings:
-            hard = (
-                finding.kind == "CONTRADICTION"
-                and finding.contradiction_type in self.HARD_TYPES
-            )
-            docs = frozenset(by_id[i].doc_id for i in finding.claim_ids)
-            if not hard or docs not in index:
-                if hard:
-                    index[docs] = len(merged)
-                merged.append(finding)
-                continue
 
-            lead = merged[index[docs]]
-            if finding.confidence > lead.confidence:
-                lead, other = finding.model_copy(update={"finding_id": lead.finding_id}), lead
-            else:
-                other = finding
-            claim_ids = list(dict.fromkeys(lead.claim_ids + other.claim_ids))
-            merged[index[docs]] = lead.model_copy(
-                update={
-                    "claim_ids": claim_ids,
-                    "evidence": evidence_for([by_id[i] for i in claim_ids]),
-                    "rationale": f"{lead.rationale} Also: {other.rationale}",
-                }
-            )
-        return merged
+        def key(f: Finding) -> frozenset[str] | None:
+            if f.kind != "CONTRADICTION" or f.contradiction_type not in HARD_TYPES:
+                return None
+            return frozenset(by_id[i].doc_id for i in f.claim_ids)
+
+        return merge_findings(findings, by_id, key)
 
     @staticmethod
     def unique_finding(claim: Claim, task: JudgeTask) -> Finding:

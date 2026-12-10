@@ -18,6 +18,7 @@ from typing import Callable, TypeVar
 
 from backend.agents.aligner import AlignerAgent
 from backend.agents.base import RunContext
+from backend.agents.evidence import HARD_TYPES, merge_findings
 from backend.agents.extractor import ExtractorAgent
 from backend.agents.judge import JudgeAgent, JudgeTask
 from backend.agents.verifier import VerificationTask, VerifierAgent
@@ -273,9 +274,32 @@ class Pipeline:
             verified = {f.finding_id: f for f in self._map(verify_one, candidates)}
             findings = [verified.get(f.finding_id, f) for f in result.findings]
 
+            # Same clash, found under two aligned subjects ("jewellery demand"
+            # and "jewellery demand tonnage"): if two live hard contradictions
+            # cite exactly the same paragraphs of the same documents, they are
+            # one disagreement and one card. Exact location sets, not overlap:
+            # two different clashes can share one paragraph of one source.
+            def same_place(f: Finding) -> frozenset | None:
+                if (
+                    f.kind != "CONTRADICTION"
+                    or f.contradiction_type not in HARD_TYPES
+                    or f.verifier_status not in ("CONFIRMED", "NOT_CHECKED")
+                ):
+                    return None
+                return frozenset(
+                    (claims[i].doc_id, claims[i].paragraph_index)
+                    for i in f.claim_ids if i in claims
+                )
+
+            before = len(findings)
+            findings = merge_findings(findings, claims, same_place)
+            if before > len(findings):
+                step.detail(duplicates_merged=before - len(findings))
+
             statuses = {"CONFIRMED": 0, "DOWNGRADED": 0, "REJECTED": 0, "NOT_CHECKED": 0}
-            for f in verified.values():
-                statuses[f.verifier_status] += 1
+            for f in findings:
+                if f.kind == "CONTRADICTION":
+                    statuses[f.verifier_status] += 1
             step.detail(
                 candidates=len(candidates),
                 confirmed=statuses["CONFIRMED"],

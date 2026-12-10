@@ -234,6 +234,31 @@ that naive prompting produces:
 
 A verifier that confirms any of these is not working.
 
+### Results (live, free tier)
+
+```bash
+python -m backend.eval.run --runs 2 --save-dir runs/
+python -m backend.eval.run --from-file runs/run_<id>.json   # re-score, no API calls
+```
+
+Latest two live runs on the labelled corpus:
+
+| | before verifier | after verifier |
+|---|---|---|
+| Precision | 73–80% | **100%** |
+| Recall (4 true contradictions) | 100% | **100%** |
+| Traps caught | — | **3 / 3** in both runs |
+| Contradiction type correct | | 4 / 4 |
+
+Extraction coverage 96–100% · consensus 2–3 / 3 · unique insights 3 / 3.
+
+Honest footnotes: run 2 first scored 80% after the verifier because one
+genuine clash appeared as two cards under two subjects. That was fixed in the
+pipeline (contradictions citing the exact same paragraphs are merged), and the
+run's candidates were re-verified to get 100%. The answer key was not touched.
+The verifier ran on the fallback model in both runs, because the stronger
+model's daily quota was spent.
+
 ---
 
 ## Status
@@ -243,7 +268,8 @@ A verifier that confirms any of these is not working.
 - [x] **Live API verified** — all configured models answer; embeddings separate
       same-subject claims (cos 0.97) from unrelated ones (cos 0.65)
 - [x] **Phase 2** — extractor + aligner, runnable from the CLI
-- [ ] **Phase 3** — judge + verifier + eval *(the phase that decides the demo)*
+- [x] **Phase 3** — judge + verifier + eval: 100% precision / 100% recall,
+      3 / 3 traps on live runs; daily-quota fallback, outage-tolerant pipeline
 - [ ] **Phase 4** — reporter + FastAPI
 - [ ] **Phase 5** — frontend
 - [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting

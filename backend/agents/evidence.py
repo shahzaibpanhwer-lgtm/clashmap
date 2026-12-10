@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from backend.models.schemas import Claim, EvidenceRef
+from typing import Callable, Hashable
+
+from backend.models.schemas import Claim, EvidenceRef, Finding
+
+#: Types that assert a real disagreement, and so may be merged together.
+HARD_TYPES = frozenset({"DIRECT", "NUMERIC"})
 
 
 def evidence_for(claims: list[Claim]) -> list[EvidenceRef]:
@@ -25,3 +30,39 @@ def clamp_confidence(value: float | None) -> float:
     if value is None:
         return 0.0
     return max(0.0, min(1.0, float(value)))
+
+
+def merge_findings(
+    findings: list[Finding],
+    claims: dict[str, Claim],
+    key: Callable[[Finding], Hashable | None],
+) -> list[Finding]:
+    """Fold findings that share a ``key`` into the first one; ``None`` = never merge.
+
+    The more confident finding leads (its type, status and reason are kept);
+    ties keep the earlier one. Claims and evidence are combined, and the merged
+    finding keeps the first finding's id and position.
+    """
+    merged: list[Finding] = []
+    index: dict[Hashable, int] = {}
+    for finding in findings:
+        k = key(finding)
+        if k is None or k not in index:
+            if k is not None:
+                index[k] = len(merged)
+            merged.append(finding)
+            continue
+
+        slot = index[k]
+        lead, other = merged[slot], finding
+        if other.confidence > lead.confidence:
+            lead, other = other.model_copy(update={"finding_id": lead.finding_id}), lead
+        claim_ids = list(dict.fromkeys(lead.claim_ids + other.claim_ids))
+        merged[slot] = lead.model_copy(
+            update={
+                "claim_ids": claim_ids,
+                "evidence": evidence_for([claims[i] for i in claim_ids if i in claims]),
+                "rationale": f"{lead.rationale} Also: {other.rationale}",
+            }
+        )
+    return merged

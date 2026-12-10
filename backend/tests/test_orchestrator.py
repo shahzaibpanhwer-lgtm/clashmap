@@ -149,3 +149,55 @@ def test_stop_after_halts_the_pipeline():
     assert result.status is AnalysisStatus.COMPLETE
     assert result.findings == []
     assert provider.calls_for(JudgeOutput) == []
+
+
+def _clash(fid, ids, ctype, confidence):
+    from backend.models.schemas import Finding
+
+    return Finding(finding_id=fid, kind="CONTRADICTION", contradiction_type=ctype,
+                   subject=fid, claim_ids=ids, confidence=confidence, rationale=fid)
+
+
+def _claim(cid, doc_id):
+    from backend.models.schemas import Claim
+
+    return Claim(claim_id=cid, doc_id=doc_id, text=cid, quote=cid,
+                 paragraph_index=0, subject="s")
+
+
+def _verify(findings, claims, docs):
+    from backend.models.schemas import AnalysisResult
+    from backend.pipeline.trace import Tracer
+
+    pipe, _ = pipeline()
+    result = AnalysisResult(analysis_id="x", claims=claims, findings=findings,
+                            documents=[d.meta for d in docs])
+    tracer = Tracer()
+    out = pipe._verify(result, docs, tracer)
+    return out, tracer.snapshot()[0]
+
+
+def test_one_clash_under_two_subjects_becomes_one_card():
+    claims = [_claim(c, c[0]) for c in ("a_c01", "a_c02", "b_c01", "b_c02")]
+    findings = [
+        _clash("g1_f1", ["a_c01", "b_c01"], "DIRECT", 0.9),
+        _clash("g2_f1", ["a_c02", "b_c02"], "NUMERIC", 0.8),
+    ]
+    out, step = _verify(findings, claims, [doc("a"), doc("b")])
+
+    (merged,) = out
+    assert merged.finding_id == "g1_f1"
+    assert merged.claim_ids == ["a_c01", "b_c01", "a_c02", "b_c02"]
+    assert step.detail["duplicates_merged"] == 1
+    assert step.detail["confirmed"] == 1
+
+
+def test_clashes_sharing_only_one_source_paragraph_stay_separate():
+    claims = [_claim(c, c[0]) for c in ("a_c01", "b_c01", "c_c01")]
+    findings = [
+        _clash("g1_f1", ["a_c01", "b_c01"], "NUMERIC", 0.9),
+        _clash("g2_f1", ["a_c01", "c_c01"], "NUMERIC", 0.9),
+    ]
+    out, step = _verify(findings, claims, [doc("a"), doc("b"), doc("c")])
+    assert len(out) == 2
+    assert "duplicates_merged" not in step.detail
