@@ -221,6 +221,48 @@ Analyses run in the background, at most `MAX_PARALLEL_ANALYSES` at once (the
 free-tier quota is shared, so more would only make each slower). Results are
 stored under `.data/` (`STORAGE_BACKEND=local`).
 
+### Run the web app
+
+With the API running on port 8000, in a second terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open <http://localhost:5173>. Vite proxies `/api` to the API (set
+`CLASHMAP_API` to point it elsewhere). From the start page, either **Watch
+recorded run** (~12 s, no quota used) or **Run live**, or drop 2–4 of your own
+documents. The analysis page shows, top to bottom:
+
+- **Pipeline** — six agent tiles that light up as each starts and ends, with
+  calls, self-corrections, time spent waiting for quota and model fallbacks.
+- **Verifier headline** — how many of the judge's candidate contradictions the
+  verifier overruled, and why. Candidates appear as *Awaiting verification*
+  the moment the judge rules; the cards then flip to *Confirmed*, move to
+  *Explained differences*, or drop into *Rejected false alarms*.
+- **Executive summary + ranked takeaways**, each linking to its evidence.
+- **Contradiction cards** — type (DIRECT / NUMERIC / TEMPORAL / CONDITIONAL),
+  confidence, and each source's paragraph side by side with the quote
+  highlighted, its paragraph number and character offsets, and the surrounding
+  paragraphs on demand.
+- **Source matrix**, agreements, single-source insights and the per-agent trace.
+
+The design reads like an analyst's marked-up working paper: black ink on white,
+**highlighter yellow** on every quoted passage, **red** where sources truly
+clash, **steel blue** where a clash was explained away. The signature graphic
+is the **clash map**: sources on a time axis (oldest left), each contradiction
+an arc above it, each agreement an arc below. Arcs being checked march like a
+pen hovering; when the verifier rules they redraw solid red or fade to a dotted
+steel line, and the finding cards glide from *Contradictions* to *Explained*.
+Motion respects the system's reduced-motion setting.
+
+```bash
+cd frontend && npm test        # logic tests (Vitest)
+cd frontend && npm run build   # typecheck + production build into frontend/dist
+```
+
 ### Replay: demo insurance
 
 A live run depends on Gemini's free tier, which can be out of quota or
@@ -261,6 +303,8 @@ backend/
   tests/
     fixtures/  synthetic corpus + answer_key.json
 frontend/      React + Vite + TypeScript + Tailwind
+  src/pages/   start page (samples, upload, recent) · analysis page
+  src/components/  pipeline, finding cards, evidence view, matrix, report
 ```
 
 ---
@@ -324,7 +368,8 @@ model's daily quota was spent.
       3 / 3 traps on live runs; daily-quota fallback, outage-tolerant pipeline
 - [x] **Phase 4** — reporter (summary, ranked takeaways, matrix; verified
       findings only), FastAPI, local storage, background jobs, recorded replay
-- [ ] **Phase 5** — frontend
+- [x] **Phase 5** — frontend: live pipeline view, verifier headline, side-by-side
+      evidence with highlighted quotes, matrix, upload, recorded replay
 - [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting
 - [ ] **Phase 7** — polish, demo script
 
