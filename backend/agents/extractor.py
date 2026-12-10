@@ -189,20 +189,27 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
         return claims, dropped
 
 
-#: Paragraphs shorter than this are headings, bylines or date lines.
-_SUBSTANTIVE_CHARS = 80
+#: Lines that carry document structure rather than assertions.
+_STRUCTURAL_PREFIXES = ("published", "date:", "as of", "by ", "source:", "author")
+#: Fewer words than this cannot make a checkable claim.
+_MIN_CLAIM_WORDS = 5
 
 
 def _is_substantive(text: str) -> bool:
-    """True if a paragraph is body prose that ought to contain a claim."""
+    """True if a paragraph is body prose that ought to contain a claim.
+
+    Judged on structure, not length: a one-sentence paragraph such as "Indian
+    jewellery demand will weaken in 2027." is short but entirely substantive,
+    and skipping it in the gap pass would silently cost recall.
+    """
     stripped = text.strip()
-    if len(stripped) < _SUBSTANTIVE_CHARS:
-        return False
     if stripped.startswith("#"):
         return False
     if stripped.startswith("**") and stripped.endswith("**"):
         return False
-    return True
+    if stripped.lower().startswith(_STRUCTURAL_PREFIXES):
+        return False
+    return len(stripped.split()) >= _MIN_CLAIM_WORDS
 
 
 def _renumber(claims: list[Claim], doc_id: str) -> list[Claim]:

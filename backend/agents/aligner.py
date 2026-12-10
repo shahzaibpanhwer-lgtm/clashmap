@@ -6,8 +6,9 @@ O(n^2) LLM calls and does not survive contact with a real corpus. Instead:
 1. Embed every claim once.
 2. **Block**: for each claim, keep only its top-k nearest neighbours *in other
    documents*, above a similarity threshold.
-3. Union-find those surviving edges into connected components.
-4. Ask the model to confirm only the components that result.
+3. Cluster those surviving edges with average linkage (single linkage lets
+   unrelated subjects chain together through one shared neighbour).
+4. Ask the model to confirm only the clusters that result.
 
 For 40 claims that is roughly 60 confirmations instead of 780 blind pairs, and
 the ratio improves as the corpus grows -- which is the scalability story.
@@ -37,30 +38,6 @@ class AlignmentDecision(BaseModel):
         default_factory=list, description="Claims answering a different question."
     )
     reasoning: str = Field(default="", description="One sentence.")
-
-
-class UnionFind:
-    """Disjoint-set over claim indices."""
-
-    def __init__(self, size: int) -> None:
-        self._parent = list(range(size))
-
-    def find(self, x: int) -> int:
-        while self._parent[x] != x:
-            self._parent[x] = self._parent[self._parent[x]]  # path halving
-            x = self._parent[x]
-        return x
-
-    def union(self, a: int, b: int) -> None:
-        ra, rb = self.find(a), self.find(b)
-        if ra != rb:
-            self._parent[max(ra, rb)] = min(ra, rb)
-
-    def groups(self) -> dict[int, list[int]]:
-        out: dict[int, list[int]] = {}
-        for i in range(len(self._parent)):
-            out.setdefault(self.find(i), []).append(i)
-        return out
 
 
 class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
@@ -94,7 +71,15 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
             groups_proposed=len(multi),
         )
 
-        groups = self.confirm(data, components, vectors, ctx)
+        stats = _new_stats()
+        groups = self.confirm(data, components, vectors, ctx, stats=stats)
+        ctx.step.detail(
+            groups_confirmed=stats["groups_confirmed"],
+            groups_rejected=stats["groups_rejected"],
+            claims_excluded=stats["claims_excluded"],
+            reclustered_rounds=stats["reclustered_rounds"],
+            singletons=sum(1 for g in groups if len(g.claim_ids) == 1),
+        )
         ctx.step.set_outputs(len(groups))
         return groups
 
@@ -205,86 +190,101 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
 
     # -- step 4: confirm ---------------------------------------------------
 
+    #: How many times claims ejected from a group may be re-clustered and
+    #: re-confirmed. One round recovers genuine pairs that were merged into the
+    #: wrong neighbourhood; beyond that, returns diminish and calls add up.
+    MAX_RECLUSTER_DEPTH = 1
+
     def confirm(
         self,
         claims: list[Claim],
         components: list[list[int]],
         vectors: np.ndarray,
         ctx: RunContext,
+        depth: int = 0,
+        stats: dict[str, int] | None = None,
     ) -> list[ClaimGroup]:
-        """Ask the model to confirm each multi-claim group; keep singletons."""
-        groups: list[ClaimGroup] = []
-        excluded_total = 0
-        rejected = 0
+        """Ask the model to confirm every multi-claim group.
 
-        for index, members in enumerate(sorted(components, key=lambda m: m[0])):
+        Nothing reaches the judge on embedding similarity alone: a group is
+        either confirmed by the model here, or broken back into singletons.
+        """
+        stats = stats if stats is not None else _new_stats()
+        groups: list[ClaimGroup] = []
+
+        for members in sorted(components, key=lambda m: m[0]):
+            index = stats["next_index"]
+            stats["next_index"] += 1
+
             if len(members) == 1:
                 groups.append(_singleton(claims[members[0]], index))
                 continue
 
-            members_claims = [claims[i] for i in members]
-            decision = self._ask(members_claims, ctx)
+            member_claims = [claims[i] for i in members]
+            decision = self._ask(member_claims, ctx)
 
-            keep = members
-            subject = _fallback_subject(members_claims)
-            confirmed = False
-
-            if decision is not None and decision.same_subject:
-                dropped = set(decision.excluded_claim_ids)
-                remaining = [
-                    i for i in members if claims[i].claim_id not in dropped
-                ]
-                # Never let an over-eager exclusion destroy the group.
-                if len(remaining) >= 2:
-                    excluded_total += len(members) - len(remaining)
-                    keep = remaining
-                subject = decision.subject.strip().lower() or subject
-                confirmed = True
-            elif decision is not None:
-                rejected += 1
-
-            if confirmed:
-                groups.append(
-                    ClaimGroup(
-                        group_id=f"g{index:02d}",
-                        claim_ids=[claims[i].claim_id for i in keep],
-                        subject=subject,
-                        similarity=_mean_similarity(vectors, keep),
-                        confirmed_by_llm=True,
+            if decision is None or not decision.same_subject:
+                if decision is not None:
+                    stats["groups_rejected"] += 1
+                groups.extend(
+                    self._recluster(
+                        claims, members, vectors, ctx, depth, stats, rejected=True
                     )
                 )
-                # Claims excluded from a group must be re-clustered among
-                # THEMSELVES before being treated as singletons: two claims
-                # ejected from the same group are often a genuine pair that
-                # was merged into the wrong neighbourhood.
-                leftover = [i for i in members if i not in keep]
-                groups.extend(
-                    self._recluster(claims, leftover, vectors, ctx, index)
-                )
-            else:
-                groups.extend(
-                    self._recluster(claims, members, vectors, ctx, index)
-                )
+                continue
 
-        ctx.step.detail(
-            groups_confirmed=sum(1 for g in groups if g.confirmed_by_llm),
-            groups_rejected=rejected,
-            claims_excluded=excluded_total,
-            singletons=sum(1 for g in groups if len(g.claim_ids) == 1),
-        )
+            dropped = set(decision.excluded_claim_ids)
+            keep = [i for i in members if claims[i].claim_id not in dropped]
+            # Never let an over-eager exclusion destroy the group.
+            if len(keep) < 2 or len({claims[i].doc_id for i in keep}) < 2:
+                keep = members
+
+            stats["groups_confirmed"] += 1
+            stats["claims_excluded"] += len(members) - len(keep)
+            groups.append(
+                ClaimGroup(
+                    group_id=f"g{index:02d}",
+                    claim_ids=[claims[i].claim_id for i in keep],
+                    subject=decision.subject.strip().lower()
+                    or _fallback_subject([claims[i] for i in keep]),
+                    similarity=_mean_similarity(vectors, keep),
+                    confirmed_by_llm=True,
+                )
+            )
+
+            # Claims ejected from a group are re-clustered among THEMSELVES:
+            # two claims ejected together are often a genuine pair that was
+            # merged into the wrong neighbourhood.
+            leftover = [i for i in members if i not in keep]
+            groups.extend(self._recluster(claims, leftover, vectors, ctx, depth, stats))
+
         return groups
 
     def _recluster(
         self,
         claims: list[Claim],
         indices: list[int],
-        vectors: "np.ndarray",
+        vectors: np.ndarray,
         ctx: RunContext,
-        index: int,
+        depth: int,
+        stats: dict[str, int],
+        rejected: bool = False,
     ) -> list[ClaimGroup]:
-        """Re-group claims that fell out of a rejected or corrected group."""
-        if len(indices) < 2:
-            return [_singleton(claims[i], index) for i in indices]
+        """Re-cluster claims that fell out of a group, then re-confirm them.
+
+        ``rejected`` means ``indices`` is a group the model just refused as a
+        whole, as opposed to the leftovers ejected from a group it accepted.
+        """
+
+        def singletons() -> list[ClaimGroup]:
+            out = []
+            for i in indices:
+                out.append(_singleton(claims[i], stats["next_index"]))
+                stats["next_index"] += 1
+            return out
+
+        if len(indices) < 2 or depth >= self.MAX_RECLUSTER_DEPTH:
+            return singletons()
 
         threshold = ctx.settings.align_similarity_threshold
         similarity = vectors @ vectors.T
@@ -296,26 +296,23 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
             and float(similarity[a, b]) >= threshold
         ]
         if not sub_edges:
-            return [_singleton(claims[i], index) for i in indices]
+            return singletons()
 
-        out: list[ClaimGroup] = []
-        for sub, members in enumerate(
-            self.components(vectors, sub_edges, threshold)
-        ):
-            members = [i for i in members if i in indices]
-            if len(members) < 2:
-                out.extend(_singleton(claims[i], index) for i in members)
-                continue
-            out.append(
-                ClaimGroup(
-                    group_id=f"g{index:02d}r{sub}",
-                    claim_ids=[claims[i].claim_id for i in members],
-                    subject=_fallback_subject([claims[i] for i in members]),
-                    similarity=_mean_similarity(vectors, members),
-                    confirmed_by_llm=False,
-                )
-            )
-        return out
+        wanted = set(indices)
+        sub_components = [
+            [i for i in members if i in wanted]
+            for members in self.components(vectors, sub_edges, threshold)
+        ]
+        sub_components = [m for m in sub_components if m]
+
+        # Re-asking about the exact group the model just rejected is a wasted
+        # call with a known answer. (Leftovers from an accepted group are a
+        # different case: they have never been asked about on their own.)
+        if rejected and any(set(m) == wanted for m in sub_components):
+            return singletons()
+
+        stats["reclustered_rounds"] += 1
+        return self.confirm(claims, sub_components, vectors, ctx, depth + 1, stats)
 
     def _ask(
         self, claims: list[Claim], ctx: RunContext
@@ -351,6 +348,16 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
 # --------------------------------------------------------------------------
 # helpers
 # --------------------------------------------------------------------------
+
+
+def _new_stats() -> dict[str, int]:
+    return {
+        "next_index": 0,
+        "groups_confirmed": 0,
+        "groups_rejected": 0,
+        "claims_excluded": 0,
+        "reclustered_rounds": 0,
+    }
 
 
 def _singleton(claim: Claim, index: int) -> ClaimGroup:

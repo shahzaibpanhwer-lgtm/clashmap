@@ -147,8 +147,19 @@ Two traps worth knowing about:
 pytest
 ```
 
-106 tests should pass. Everything above runs **without** an API key except
-`list_models`.
+All tests should pass. They run **without** an API key: agents are tested
+against a scripted offline provider (`backend/tests/fakes.py`).
+
+### Run the pipeline
+
+```bash
+python -m backend.scripts.run
+```
+
+Runs the bundled gold sample and prints the claims, the cross-source groups and
+the per-agent trace. Use `--files a.pdf b.md` for your own documents,
+`--stop-after extractor` to see just the claims, `--save out.json` to keep the
+full result.
 
 ---
 
@@ -201,7 +212,7 @@ A verifier that confirms any of these is not working.
 - [x] **Phase 1** — labelled corpus + answer key, ingest, unit normalization
 - [x] **Live API verified** — all configured models answer; embeddings separate
       same-subject claims (cos 0.97) from unrelated ones (cos 0.65)
-- [ ] **Phase 2** — extractor + aligner
+- [x] **Phase 2** — extractor + aligner, runnable from the CLI
 - [ ] **Phase 3** — judge + verifier + eval *(the phase that decides the demo)*
 - [ ] **Phase 4** — reporter + FastAPI
 - [ ] **Phase 5** — frontend

@@ -278,3 +278,38 @@ def test_embed_batches_large_inputs():
 def test_embed_short_circuits_on_empty_input():
     provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
     assert provider.embed([]) == []  # no client needed
+
+
+def test_client_is_built_once_under_concurrent_first_use(monkeypatch):
+    """Regression: racing threads each built a client; the orphan's cleanup
+    closed the connection the survivor was using mid-request."""
+    import threading
+    import time
+
+    from google import genai
+
+    built = []
+
+    class SlowClient:
+        def __init__(self, api_key):
+            time.sleep(0.05)  # widen the race window
+            built.append(self)
+
+    monkeypatch.setattr(genai, "Client", SlowClient)
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+
+    seen = []
+    barrier = threading.Barrier(8)
+
+    def grab():
+        barrier.wait()
+        seen.append(provider.client)
+
+    threads = [threading.Thread(target=grab) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert len(built) == 1
+    assert all(c is built[0] for c in seen)

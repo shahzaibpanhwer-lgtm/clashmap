@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Sequence, TypeVar
@@ -92,12 +93,24 @@ class GeminiProvider(LLMProvider):
     def __init__(self, settings: Settings | None = None) -> None:
         self.settings = settings or get_settings()
         self._client: Any = None
+        self._client_lock = threading.Lock()
 
     # -- client ------------------------------------------------------------
 
     @property
     def client(self) -> Any:
-        if self._client is None:
+        """The shared Gemini client, built once even under concurrent first use.
+
+        The lock matters: agents fan out across threads, and without it two
+        threads can each build a client, one overwriting the other. The
+        orphaned client's cleanup then closes the HTTP connection the first
+        thread is still using ("client has been closed").
+        """
+        if self._client is not None:
+            return self._client
+        with self._client_lock:
+            if self._client is not None:
+                return self._client
             from google import genai
 
             key = self.settings.gemini_api_key.strip()
