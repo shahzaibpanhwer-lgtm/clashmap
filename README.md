@@ -249,6 +249,15 @@ documents. The analysis page shows, top to bottom:
   paragraphs on demand.
 - **Source matrix**, agreements, single-source insights and the per-agent trace.
 
+The design reads like an analyst's marked-up working paper: black ink on white,
+**highlighter yellow** on every quoted passage, **red** where sources truly
+clash, **steel blue** where a clash was explained away. The signature graphic
+is the **clash map**: sources on a time axis (oldest left), each contradiction
+an arc above it, each agreement an arc below. Arcs being checked march like a
+pen hovering; when the verifier rules they redraw solid red or fade to a dotted
+steel line, and the finding cards glide from *Contradictions* to *Explained*.
+Motion respects the system's reduced-motion setting.
+
 ```bash
 cd frontend && npm test        # logic tests (Vitest)
 cd frontend && npm run build   # typecheck + production build into frontend/dist

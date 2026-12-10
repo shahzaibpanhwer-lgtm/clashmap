@@ -107,25 +107,6 @@ export function verifierHeadline(result: AnalysisResult): VerifierHeadline {
   };
 }
 
-/** What the badge on a contradiction says about verification. */
-export function verificationLabel(
-  f: Finding,
-  verifierRan: boolean,
-): { text: string; tone: "ok" | "wait" | "warn" | "info" | "muted" } {
-  switch (f.verifier_status) {
-    case "CONFIRMED":
-      return { text: "Confirmed by verifier", tone: "ok" };
-    case "DOWNGRADED":
-      return { text: "Explained by verifier", tone: "info" };
-    case "REJECTED":
-      return { text: "Rejected by verifier", tone: "muted" };
-    default:
-      return verifierRan
-        ? { text: "Unverified", tone: "warn" }
-        : { text: "Awaiting verification", tone: "wait" };
-  }
-}
-
 // -- evidence ------------------------------------------------------------------
 
 export interface Segment {
@@ -270,9 +251,157 @@ export function checkUploads(files: File[], maxDocuments = 4, maxMb = 10): strin
 
 // -- prose cleanup --------------------------------------------------------------
 
-const CLAIM_ID_REF = /\s*\((?:[\w-]+_c\d+)(?:\s*(?:,|and)\s*[\w-]+_c\d+)*\)/g;
+// claim ids (gold_2027_a_c06) or document ids (gold_2027_a): snake_case tokens with two or more underscores
+const ID = "[a-z0-9-]+(?:_[a-z0-9-]+){2,}";
+const CLAIM_ID_REF = new RegExp(`\\s*\\(${ID}(?:\\s*(?:,|and)\\s*${ID})*\\)`, "gi");
 
 /** Model prose sometimes cites internal claim ids, e.g. "Aurum (gold_2027_a_c06)". Drop them for display. */
 export function cleanProse(text: string | null | undefined): string {
   return (text ?? "").replace(CLAIM_ID_REF, "").replace(/\s{2,}/g, " ").trim();
+}
+
+// -- verifier state per finding --------------------------------------------------
+
+export type RulingState = "confirmed" | "explained" | "rejected" | "checking" | "unverified";
+
+/** The verifier's ruling on a contradiction candidate, as one display state. */
+export function rulingState(f: Finding, verifierRan: boolean): RulingState {
+  switch (f.verifier_status) {
+    case "CONFIRMED":
+      return "confirmed";
+    case "DOWNGRADED":
+      return "explained";
+    case "REJECTED":
+      return "rejected";
+    default:
+      return verifierRan ? "unverified" : "checking";
+  }
+}
+
+// -- the clash map: sources on a time axis, findings as arcs ---------------------
+
+export type ArcState = "clash" | "checking" | "explained" | "rejected" | "agree";
+
+export interface MapNode {
+  meta: DocumentMeta;
+  /** Single-source insights raised by this document. */
+  unique: number;
+}
+
+export interface MapArc {
+  key: string;
+  findingId: string;
+  subject: string;
+  from: number;
+  to: number;
+  side: "above" | "below";
+  state: ArcState;
+  /** Nesting depth among arcs joining the same two sources on the same side. */
+  level: number;
+}
+
+const ARC_ORDER: Record<ArcState, number> = { clash: 0, checking: 1, explained: 2, rejected: 3, agree: 0 };
+
+function arcState(f: Finding): ArcState {
+  if (f.kind === "CONSENSUS") return "agree";
+  if (f.verifier_status === "REJECTED") return "rejected";
+  if (f.verifier_status === "DOWNGRADED") return "explained";
+  if (f.verifier_status === "CONFIRMED") return "clash";
+  return "checking";
+}
+
+/**
+ * Sources ordered oldest to newest; each contradiction an arc above the axis
+ * between the sources it involves, each agreement an arc below. A finding
+ * across three sources joins neighbours, so no arc passes under a label.
+ */
+export function clashMapLayout(
+  metas: DocumentMeta[],
+  findings: Finding[],
+  claims: Map<string, Claim>,
+): { nodes: MapNode[]; arcs: MapArc[] } {
+  const ordered = metas
+    .map((meta, i) => ({ meta, i }))
+    .sort((a, b) => {
+      const pa = a.meta.published ?? "￿";
+      const pb = b.meta.published ?? "￿";
+      return pa === pb ? a.i - b.i : pa < pb ? -1 : 1;
+    })
+    .map(({ meta }) => meta);
+  const position = new Map(ordered.map((m, i) => [m.doc_id, i]));
+  const unique = new Map<string, number>();
+  const raw: Omit<MapArc, "level">[] = [];
+
+  for (const f of findings) {
+    const docs = [...new Set(f.claim_ids.map((id) => claims.get(id)?.doc_id))]
+      .filter((d): d is string => !!d && position.has(d))
+      .map((d) => position.get(d)!)
+      .sort((a, b) => a - b);
+    if (f.kind === "UNIQUE") {
+      const doc = ordered[docs[0]]?.doc_id;
+      if (doc) unique.set(doc, (unique.get(doc) ?? 0) + 1);
+      continue;
+    }
+    const state = arcState(f);
+    for (let i = 0; i + 1 < docs.length; i++) {
+      raw.push({
+        key: `${f.finding_id}:${docs[i]}`,
+        findingId: f.finding_id,
+        subject: f.subject,
+        from: docs[i],
+        to: docs[i + 1],
+        side: state === "agree" ? "below" : "above",
+        state,
+      });
+    }
+  }
+
+  raw.sort((a, b) => ARC_ORDER[a.state] - ARC_ORDER[b.state] || a.findingId.localeCompare(b.findingId));
+  const depth = new Map<string, number>();
+  const arcs = raw.map((arc) => {
+    const slot = `${arc.side}:${arc.from}:${arc.to}`;
+    const level = depth.get(slot) ?? 0;
+    depth.set(slot, level + 1);
+    return { ...arc, level };
+  });
+  return { nodes: ordered.map((meta) => ({ meta, unique: unique.get(meta.doc_id) ?? 0 })), arcs };
+}
+
+// -- the page's headline: the finding, in a sentence -----------------------------
+
+const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+export function headlineFor(result: AnalysisResult): { title: string; sub: string } {
+  const h = verifierHeadline(result);
+  const judged = result.trace.some((s) => s.agent === "judge" && s.status === "OK");
+  const genuine = result.findings.filter((f) => f.kind === "CONTRADICTION" && verdictOf(f) === "contradiction").length;
+
+  if (result.status === "FAILED")
+    return { title: "The analysis did not finish", sub: result.error ?? "An agent failed." };
+  if (!judged)
+    return {
+      title: result.documents.length ? `Reading ${plural(result.documents.length, "source")}` : "Reading the sources",
+      sub: "Each agent's work appears below as it finishes.",
+    };
+  if (!h.ran)
+    return {
+      title: h.candidates
+        ? `${plural(h.candidates, "possible contradiction")} found`
+        : "No possible contradictions found",
+      sub: h.candidates
+        ? "The verifier is now checking each one for differences in timing, units and stated conditions."
+        : "The judge found nothing for the verifier to check.",
+    };
+
+  const title = genuine
+    ? `The sources genuinely disagree on ${plural(genuine, "point")}`
+    : "No genuine contradictions between these sources";
+  let sub: string;
+  if (!h.candidates) sub = "The judge found no candidate contradictions.";
+  else if (h.overruled)
+    sub = `The verifier overruled ${h.overruled} of ${plural(h.candidates, "apparent clash", "apparent clashes")}: ${h.downgraded} explained by timing or conditions, ${h.rejected} rejected.`;
+  else
+    sub = `All ${plural(h.candidates, "apparent clash", "apparent clashes")} held up when the verifier checked ${h.candidates === 1 ? "it" : "them"}.`;
+  if (h.unverified) sub += ` ${plural(h.unverified, "candidate")} could not be verified.`;
+  return { title, sub };
 }

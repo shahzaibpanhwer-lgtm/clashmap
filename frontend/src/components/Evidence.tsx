@@ -1,59 +1,104 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { evidenceColumns, highlightQuote, sourceName } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument, Paragraph } from "../types";
-import { cx } from "./ui";
+import { prettyDate } from "./ClashMap";
+import { cx, EASE } from "./ui";
 
-function Highlighted({ paragraph, claim }: { paragraph: Paragraph; claim: Claim }) {
+function Highlighted({ paragraph, claim, delay }: { paragraph: Paragraph; claim: Claim; delay: number }) {
   const { segments } = highlightQuote(paragraph, claim.quote, claim.char_start, claim.char_end);
   return (
     <>
-      {segments.map((s, i) => (s.mark ? <mark key={i} className="quote">{s.text}</mark> : <span key={i}>{s.text}</span>))}
+      {segments.map((s, i) =>
+        s.mark ? (
+          <mark key={i} className="quote" style={{ ["--sweep-delay" as string]: `${delay}s` }}>
+            {s.text}
+          </mark>
+        ) : (
+          <span key={i}>{s.text}</span>
+        ),
+      )}
     </>
   );
 }
 
 function Facets({ claim }: { claim: Claim }) {
   const facets: string[] = [];
-  if (claim.norm_value != null && claim.norm_unit) facets.push(`${claim.norm_value.toLocaleString()} ${claim.norm_unit.replace(/_/g, " ")}`);
+  if (claim.norm_value != null && claim.norm_unit)
+    facets.push(`${claim.norm_value.toLocaleString()} ${claim.norm_unit.replace(/_/g, " ")}`);
   if (claim.time_ref) facets.push(claim.time_ref);
+  if (!facets.length && !claim.conditions) return null;
   return (
-    <div className="mt-2 flex flex-wrap gap-1.5">
+    <div className="mt-3 flex flex-wrap gap-1.5 text-[13px]">
       {facets.map((f) => (
-        <span key={f} className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-600">{f}</span>
+        <span key={f} className="rounded-md bg-paper px-2 py-0.5 font-semibold text-ink ring-1 ring-rule tabular-nums">
+          {f}
+        </span>
       ))}
       {claim.conditions && (
-        <span className="rounded bg-sky-50 px-1.5 py-0.5 text-[11px] text-sky-800 ring-1 ring-inset ring-sky-600/20">
-          if: {claim.conditions}
+        <span className="rounded-md bg-paper px-2 py-0.5 text-steel ring-1 ring-steel/40">
+          {/^(if|should|when|unless|assuming)\b/i.test(claim.conditions) ? (
+            claim.conditions
+          ) : (
+            <>
+              <span className="font-bold">If</span> {claim.conditions}
+            </>
+          )}
         </span>
       )}
     </div>
   );
 }
 
-function EvidenceItem({ claim, paragraph, document }: { claim: Claim; paragraph: Paragraph | null; document: IngestedDocument | null }) {
+function EvidenceItem({
+  claim,
+  paragraph,
+  document,
+  delay,
+}: {
+  claim: Claim;
+  paragraph: Paragraph | null;
+  document: IngestedDocument | null;
+  delay: number;
+}) {
   const [context, setContext] = useState(false);
   const around = (offset: number) =>
     document?.paragraphs.find((p) => p.paragraph_index === claim.paragraph_index + offset) ?? null;
   const before = around(-1);
   const after = around(1);
+  const fold = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 } };
 
   return (
-    <div className="text-sm leading-relaxed">
-      {context && before && <p className="mb-2 text-slate-400">{before.text}</p>}
-      {paragraph ? (
-        <p className="text-slate-700"><Highlighted paragraph={paragraph} claim={claim} /></p>
-      ) : (
-        <p className="text-slate-700"><mark className="quote">{claim.quote}</mark></p>
-      )}
-      {context && after && <p className="mt-2 text-slate-400">{after.text}</p>}
+    <div className="text-[15px] leading-[1.65]">
+      <AnimatePresence initial={false}>
+        {context && before && (
+          <motion.p key="before" {...fold} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden pb-3 text-faint">
+            {before.text}
+          </motion.p>
+        )}
+      </AnimatePresence>
+      <p className="text-ink/85">
+        {paragraph ? (
+          <Highlighted paragraph={paragraph} claim={claim} delay={delay} />
+        ) : (
+          <mark className="quote">{claim.quote}</mark>
+        )}
+      </p>
+      <AnimatePresence initial={false}>
+        {context && after && (
+          <motion.p key="after" {...fold} transition={{ duration: 0.3, ease: EASE }} className="overflow-hidden pt-3 text-faint">
+            {after.text}
+          </motion.p>
+        )}
+      </AnimatePresence>
       <Facets claim={claim} />
-      <div className="mt-2 flex items-center gap-3 text-[11px] text-slate-400">
-        <span>
-          ¶ {claim.paragraph_index}
-          {claim.char_start != null && ` · chars ${claim.char_start}–${claim.char_end}`}
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-pencil">
+        <span className="tabular-nums" title="Where the quote sits in the parsed document">
+          Paragraph {claim.paragraph_index}
+          {claim.char_start != null && `, characters ${claim.char_start}–${claim.char_end}`}
         </span>
         {(before || after) && (
-          <button type="button" onClick={() => setContext((v) => !v)} className="text-indigo-600 hover:underline">
+          <button type="button" onClick={() => setContext((v) => !v)} className="font-semibold text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink">
             {context ? "Hide context" : "Show context"}
           </button>
         )}
@@ -75,17 +120,24 @@ export function EvidencePanel({
   documents: Map<string, IngestedDocument>;
 }) {
   const columns = evidenceColumns(finding, claims, metas, documents);
+  let n = 0;
   return (
-    <div className={cx("grid gap-px overflow-hidden rounded-lg bg-slate-200", columns.length > 1 ? "md:grid-cols-2" : "", columns.length > 2 ? "xl:grid-cols-3" : "")}>
-      {columns.map(({ meta, items }) => (
-        <div key={meta.doc_id} className="bg-slate-50/70 p-4">
-          <div className="mb-2 flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold text-slate-800">{sourceName(meta)}</span>
-            <span className="shrink-0 text-xs text-slate-500">{meta.published ?? "undated"}</span>
+    <div
+      className={cx(
+        "grid overflow-hidden rounded-2xl bg-wash",
+        columns.length > 1 && "md:grid-cols-2 md:divide-x md:divide-rule",
+        columns.length > 2 && "xl:grid-cols-3",
+      )}
+    >
+      {columns.map(({ meta, items }, ci) => (
+        <div key={meta.doc_id} className={cx("min-w-0 p-5", ci > 0 && "max-md:border-t max-md:border-rule")}>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <span className="text-[14px] font-bold text-ink">{sourceName(meta)}</span>
+            <span className="shrink-0 text-[13px] text-pencil">{prettyDate(meta.published)}</span>
           </div>
-          <div className="space-y-4">
+          <div className="space-y-5">
             {items.map((item) => (
-              <EvidenceItem key={item.claim.claim_id} {...item} />
+              <EvidenceItem key={item.claim.claim_id} {...item} delay={0.2 + 0.25 * n++} />
             ))}
           </div>
         </div>

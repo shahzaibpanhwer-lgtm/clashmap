@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
 import { isTerminal } from "./logic";
 import type { AnalysisResult, IngestedDocument } from "./types";
@@ -83,20 +83,4 @@ export function useAnalysis(id: string): AnalysisState {
   }, [id]);
 
   return { result, documents, error };
-}
-
-/** True for a moment after `value` changes from `from` to anything else. */
-export function useChangedFrom<T>(value: T, from: T, ms = 1600): boolean {
-  const previous = useRef(value);
-  const [flash, setFlash] = useState(false);
-  useEffect(() => {
-    if (previous.current === from && value !== from) {
-      setFlash(true);
-      const t = window.setTimeout(() => setFlash(false), ms);
-      previous.current = value;
-      return () => window.clearTimeout(t);
-    }
-    previous.current = value;
-  }, [value, from, ms]);
-  return flash;
 }

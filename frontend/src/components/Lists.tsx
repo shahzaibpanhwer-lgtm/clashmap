@@ -1,126 +1,156 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { cleanProse, formatDuration, STAGE_LABEL, sourceName } from "../logic";
-import type { Claim, DocumentMeta, Finding, TraceStep } from "../types";
+import type { Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "../types";
 import { EvidencePanel } from "./Evidence";
-import { Badge, Card, findingAnchor, TypeBadge } from "./ui";
+import { capital, cx, EASE, findingAnchor, TypeLabel } from "./ui";
 
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-/** Consensus or unique insights: compact rows, evidence one click away. */
+/** Agreements or single-source points: compact rows, evidence one click away. */
 export function FindingList({
   findings,
   claims,
   metas,
   documents,
-  showSources = true,
 }: {
   findings: Finding[];
   claims: Map<string, Claim>;
   metas: DocumentMeta[];
-  documents: Parameters<typeof EvidencePanel>[0]["documents"];
-  showSources?: boolean;
+  documents: Map<string, IngestedDocument>;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const names = new Map(metas.map((m) => [m.doc_id, sourceName(m)]));
   return (
-    <Card className="divide-y divide-slate-100">
+    <div className="divide-y divide-rule">
       {findings.map((f) => {
         const docs = [...new Set(f.claim_ids.map((id) => claims.get(id)?.doc_id).filter(Boolean))] as string[];
         const isOpen = open === f.finding_id;
+        const text = f.kind === "UNIQUE" ? claims.get(f.claim_ids[0])?.text : cleanProse(f.rationale);
         return (
-          <div key={f.finding_id} id={findingAnchor(f.finding_id)} className="scroll-mt-6 px-5 py-3">
+          <div key={f.finding_id} id={findingAnchor(f.finding_id)} className="scroll-mt-8 rounded-xl py-4">
             <button
               type="button"
               onClick={() => setOpen(isOpen ? null : f.finding_id)}
-              className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-1 text-left"
+              className="group grid w-full gap-x-6 gap-y-1 text-left md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_auto]"
               aria-expanded={isOpen}
             >
-              <span className="font-medium">{capital(f.subject)}</span>
-              {showSources &&
-                docs.map((d) => (
-                  <Badge key={d}>{names.get(d) ?? d}</Badge>
-                ))}
-              <span className="ml-auto text-xs text-indigo-600">{isOpen ? "Hide evidence" : "Evidence"}</span>
+              <span>
+                <span className="block text-[15px] font-bold leading-snug">{capital(f.subject)}</span>
+                <span className="block text-[13px] text-pencil">{docs.map((d) => names.get(d) ?? d).join(", ")}</span>
+              </span>
+              <span className="text-[15px] leading-relaxed text-ink/80">{text}</span>
+              <span className="text-[13px] font-semibold text-ink underline decoration-ink/25 underline-offset-4 group-hover:decoration-ink">
+                {isOpen ? "Hide evidence" : "Evidence"}
+              </span>
             </button>
-            {f.kind === "UNIQUE" ? (
-              <p className="mt-1 text-sm text-slate-600">{claims.get(f.claim_ids[0])?.text}</p>
-            ) : (
-              f.rationale && <p className="mt-1 text-sm text-slate-600">{cleanProse(f.rationale)}</p>
-            )}
-            {isOpen && (
-              <div className="mt-3">
-                <EvidencePanel finding={f} claims={claims} metas={metas} documents={documents} />
-              </div>
-            )}
+            <AnimatePresence initial={false}>
+              {isOpen && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.35, ease: EASE }}
+                  className="overflow-hidden"
+                >
+                  <div className="pt-4">
+                    <EvidencePanel finding={f} claims={claims} metas={metas} documents={documents} />
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         );
       })}
-    </Card>
+    </div>
   );
 }
 
-/** What the verifier threw out, and why. Collapsed: present, never hidden. */
+/** What the verifier threw out, struck through like a crossed-out line in an audit. */
 export function RejectedList({ findings }: { findings: Finding[] }) {
   return (
-    <details className="group rounded-xl border border-slate-200 bg-white shadow-sm">
-      <summary className="cursor-pointer list-none px-5 py-3 text-sm font-medium text-slate-700">
-        <span className="mr-2 inline-block transition-transform group-open:rotate-90">▸</span>
-        {findings.length} candidate{findings.length === 1 ? "" : "s"} rejected by the verifier
-        <span className="ml-2 font-normal text-slate-500">— flagged by the judge, not real disagreements</span>
-      </summary>
-      <ul className="divide-y divide-slate-100 border-t border-slate-100">
-        {findings.map((f) => (
-          <li key={f.finding_id} id={findingAnchor(f.finding_id)} className="scroll-mt-6 px-5 py-3 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-medium">{capital(f.subject)}</span>
-              <span className="text-xs text-slate-500">judge said</span>
-              <TypeBadge type={f.original_contradiction_type ?? f.contradiction_type} />
-            </div>
-            <p className="mt-1 text-slate-600">{cleanProse(f.verifier_reason)}</p>
-          </li>
-        ))}
-      </ul>
-    </details>
+    <ul className="divide-y divide-rule">
+      {findings.map((f) => (
+        <motion.li
+          layoutId={f.finding_id}
+          key={f.finding_id}
+          id={findingAnchor(f.finding_id)}
+          transition={{ layout: { duration: 0.7, ease: EASE } }}
+          className="grid scroll-mt-8 gap-x-6 gap-y-1 rounded-xl py-4 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]"
+        >
+          <span>
+            <span className="block text-[15px] font-bold leading-snug text-pencil line-through decoration-clash decoration-2">
+              {capital(f.subject)}
+            </span>
+            <span className="text-[13px] text-pencil">
+              Judge said <TypeLabel type={f.original_contradiction_type ?? f.contradiction_type} />
+            </span>
+          </span>
+          <span className="text-[15px] leading-relaxed text-ink/80">{cleanProse(f.verifier_reason)}</span>
+        </motion.li>
+      ))}
+    </ul>
   );
 }
 
 /** Per-agent accounting: the agentic behaviour, auditable. */
 export function TraceTable({ trace }: { trace: TraceStep[] }) {
   const total = trace.reduce((sum, s) => sum + (s.duration_ms ?? 0), 0);
+  const [open, setOpen] = useState(false);
   return (
-    <details className="group rounded-xl border border-slate-200 bg-white shadow-sm">
-      <summary className="cursor-pointer list-none px-5 py-3 text-sm font-medium text-slate-700">
-        <span className="mr-2 inline-block transition-transform group-open:rotate-90">▸</span>
-        Agent trace <span className="font-normal text-slate-500">— models, calls, self-corrections, tokens, time ({formatDuration(total)} total)</span>
-      </summary>
-      <div className="overflow-x-auto border-t border-slate-100">
-        <table className="w-full min-w-[760px] text-sm">
-          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <tr>
-              {["Agent", "Model", "In → out", "Calls", "Self-corr.", "Tokens in / out", "Quota wait", "Time"].map((h) => (
-                <th key={h} className="px-4 py-2 font-medium">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 tabular-nums">
-            {trace.map((s) => (
-              <tr key={s.step_index}>
-                <td className="px-4 py-2 font-medium">{STAGE_LABEL[s.agent]}</td>
-                <td className="px-4 py-2 text-slate-600">
-                  {s.model ?? "—"}
-                  {s.detail.model_fallback && <span className="block text-[11px] text-amber-700">fallback from {String(s.detail.model_fallback).split(" -> ")[0]}</span>}
-                </td>
-                <td className="px-4 py-2">{s.inputs_count} → {s.outputs_count}</td>
-                <td className="px-4 py-2">{s.llm_calls}</td>
-                <td className="px-4 py-2">{s.retries}</td>
-                <td className="px-4 py-2">{s.prompt_tokens ?? 0} / {s.output_tokens ?? 0}</td>
-                <td className="px-4 py-2">{Number(s.detail.quota_wait_s ?? 0)} s</td>
-                <td className="px-4 py-2">{formatDuration(s.duration_ms)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </details>
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full flex-wrap items-baseline gap-x-4 gap-y-1 text-left"
+      >
+        <span className="text-[24px] font-bold tracking-[-0.02em]">Agent trace</span>
+        <span className="text-[14px] text-pencil">
+          Models, calls, self-corrections, tokens and time for every agent. {formatDuration(total)} in total.
+        </span>
+        <span className="ml-auto text-[13px] font-semibold underline decoration-ink/25 underline-offset-4">{open ? "Hide" : "Show"}</span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.35, ease: EASE }}
+            className="overflow-hidden"
+          >
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[760px] text-[14px]">
+                <thead className="border-b border-ink text-left">
+                  <tr>
+                    {["Agent", "Model", "In → out", "Calls", "Self-corrections", "Tokens in / out", "Quota wait", "Time"].map((h) => (
+                      <th key={h} className="py-2 pr-4 font-bold">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="tabular-nums">
+                  {trace.map((s) => (
+                    <tr key={s.step_index} className="border-b border-rule">
+                      <td className="py-2.5 pr-4 font-semibold">{STAGE_LABEL[s.agent]}</td>
+                      <td className="py-2.5 pr-4 text-ink/80">
+                        {s.model ?? "—"}
+                        {s.detail.model_fallback && (
+                          <span className="block text-[13px] text-pencil">fallback from {String(s.detail.model_fallback).split(" -> ")[0]}</span>
+                        )}
+                      </td>
+                      <td className="py-2.5 pr-4">{s.inputs_count} → {s.outputs_count}</td>
+                      <td className="py-2.5 pr-4">{s.llm_calls}</td>
+                      <td className={cx("py-2.5 pr-4", s.retries > 0 && "font-bold")}>{s.retries}</td>
+                      <td className="py-2.5 pr-4">{(s.prompt_tokens ?? 0).toLocaleString()} / {(s.output_tokens ?? 0).toLocaleString()}</td>
+                      <td className="py-2.5 pr-4">{Number(s.detail.quota_wait_s ?? 0)} s</td>
+                      <td className="py-2.5 pr-4">{formatDuration(s.duration_ms)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }

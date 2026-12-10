@@ -1,61 +1,8 @@
-import type { VerifierHeadline } from "../logic";
+import { motion } from "motion/react";
 import type { Finding, Takeaway } from "../types";
-import { Card, findingAnchor, jumpTo } from "./ui";
+import { capital, EASE, findingAnchor, jumpTo } from "./ui";
 
-/** The verifier's effect, as the headline: how many of the judge's calls it overruled. */
-export function HeadlineStats({
-  headline,
-  counts,
-}: {
-  headline: VerifierHeadline;
-  counts: { contradictions: number; explained: number; consensus: number; unique: number };
-}) {
-  const tiles = [
-    { label: "Genuine contradictions", value: counts.contradictions, tone: "text-rose-700", target: "contradictions" },
-    { label: "Explained differences", value: counts.explained, tone: "text-sky-700", target: "explained" },
-    { label: "Points of agreement", value: counts.consensus, tone: "text-emerald-700", target: "consensus" },
-    { label: "Single-source insights", value: counts.unique, tone: "text-slate-700", target: "unique" },
-  ];
-  return (
-    <div className="grid gap-3 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-      <Card className="border-indigo-200 bg-indigo-50/50 p-4">
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">Verifier</p>
-        {headline.ran ? (
-          <>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
-              {headline.overruled} of {headline.candidates}
-            </p>
-            <p className="text-sm text-slate-600">
-              candidate contradictions overruled
-              {headline.overruled > 0 && (
-                <span className="text-slate-500">
-                  {" "}({headline.downgraded} explained by timing or conditions, {headline.rejected} rejected
-                  {headline.deterministic > 0 && `, ${headline.deterministic} by unit-normalized figures`})
-                </span>
-              )}
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 text-sm text-slate-500">
-            {headline.candidates ? `${headline.candidates} candidates awaiting verification…` : "Waiting for the judge…"}
-          </p>
-        )}
-      </Card>
-      {tiles.map((t) => (
-        <button
-          key={t.label}
-          type="button"
-          onClick={() => jumpTo(t.target)}
-          className="rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-slate-300"
-        >
-          <p className={`text-2xl font-semibold tabular-nums ${t.tone}`}>{t.value}</p>
-          <p className="text-sm text-slate-600">{t.label}</p>
-        </button>
-      ))}
-    </div>
-  );
-}
-
+/** The reporter's brief: summary prose, then ranked takeaways with hanging numerals. */
 export function Summary({
   summary,
   takeaways,
@@ -66,37 +13,47 @@ export function Summary({
   findings: Map<string, Finding>;
 }) {
   return (
-    <Card className="p-5">
-      <h2 className="text-lg font-semibold tracking-tight">Executive summary</h2>
-      <p className="mt-2 leading-relaxed text-slate-700">{summary}</p>
+    <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+      <motion.p
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.6 }}
+        className="max-w-[68ch] text-[17px] leading-[1.7] text-ink/85"
+      >
+        {summary}
+      </motion.p>
       {takeaways.length > 0 && (
-        <>
-          <h3 className="mt-5 text-sm font-semibold uppercase tracking-wide text-slate-500">Takeaways</h3>
-          <ol className="mt-2 space-y-2">
-            {takeaways.map((t) => (
-              <li key={t.takeaway_id} className="flex gap-3">
-                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-slate-900 text-[11px] font-semibold text-white">
-                  {t.rank}
-                </span>
-                <div className="text-sm leading-relaxed text-slate-700">
-                  {t.text}{" "}
-                  {t.finding_ids.map((id) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => jumpTo(findingAnchor(id))}
-                      className="ml-1 rounded bg-slate-100 px-1.5 text-[11px] text-slate-600 hover:bg-indigo-100 hover:text-indigo-700"
-                      title={findings.get(id)?.subject}
-                    >
-                      evidence ↗
-                    </button>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </>
+        <ol className="space-y-4">
+          {takeaways.map((t, i) => (
+            <motion.li
+              key={t.takeaway_id}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.45, ease: EASE, delay: 0.1 + i * 0.08 }}
+              className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-2"
+            >
+              <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-ink tabular-nums">{t.rank}</span>
+              <div className="text-[15px] leading-relaxed text-ink/85">
+                {t.text}
+                {t.finding_ids.length > 0 && (
+                  <span className="mt-1 flex flex-wrap gap-x-3">
+                    {t.finding_ids.map((id) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => jumpTo(findingAnchor(id))}
+                        className="text-[13px] font-semibold text-ink underline decoration-mark decoration-[3px] underline-offset-4 hover:bg-mark/40"
+                      >
+                        Evidence: {capital(findings.get(id)?.subject ?? "finding")}
+                      </button>
+                    ))}
+                  </span>
+                )}
+              </div>
+            </motion.li>
+          ))}
+        </ol>
       )}
-    </Card>
+    </div>
   );
 }

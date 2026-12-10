@@ -1,29 +1,30 @@
 import { sourceName } from "../logic";
 import type { Claim, DocumentMeta, MatrixRow, MatrixVerdict } from "../types";
-import { cx, findingAnchor, jumpTo, TypeBadge } from "./ui";
+import { prettyDate } from "./ClashMap";
+import { capital, cx, findingAnchor, jumpTo, TypeLabel } from "./ui";
 
-const VERDICT: Record<MatrixVerdict, { label: string; dot: string; row: string }> = {
-  contradiction: { label: "Contradiction", dot: "bg-rose-500", row: "" },
-  explained: { label: "Explained", dot: "bg-sky-500", row: "" },
-  consensus: { label: "Agreement", dot: "bg-emerald-500", row: "" },
-  unique: { label: "Single source", dot: "bg-slate-400", row: "" },
-  rejected: { label: "Rejected", dot: "bg-slate-300", row: "opacity-60" },
+const VERDICT: Record<MatrixVerdict, { label: string; mark: string }> = {
+  contradiction: { label: "Contradiction", mark: "bg-clash" },
+  explained: { label: "Explained", mark: "bg-steel" },
+  consensus: { label: "Agreement", mark: "bg-ink" },
+  unique: { label: "One source", mark: "bg-faint" },
+  rejected: { label: "Rejected", mark: "bg-rule" },
 };
 
-const clip = (s: string, n = 140) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+const clip = (s: string, n = 150) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
 /** Who says what on each subject. Click a row to jump to its evidence. */
 export function Matrix({ rows, metas, claims }: { rows: MatrixRow[]; metas: DocumentMeta[]; claims: Map<string, Claim> }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
-      <table className="w-full min-w-[720px] border-collapse text-sm">
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[720px] border-collapse text-[14px]">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-            <th className="w-56 px-4 py-2 font-medium">Subject</th>
+          <tr className="border-b border-ink text-left align-bottom">
+            <th className="w-60 py-2 pr-4 font-bold">Subject</th>
             {metas.map((m) => (
-              <th key={m.doc_id} className="px-4 py-2 font-medium">
+              <th key={m.doc_id} className="px-4 py-2 font-bold">
                 {sourceName(m)}
-                <span className="block font-normal normal-case tracking-normal text-slate-400">{m.published}</span>
+                <span className="block text-[13px] font-medium text-pencil">{prettyDate(m.published)}</span>
               </th>
             ))}
           </tr>
@@ -35,29 +36,36 @@ export function Matrix({ rows, metas, claims }: { rows: MatrixRow[]; metas: Docu
               <tr
                 key={row.row_id}
                 onClick={() => jumpTo(findingAnchor(row.finding_id))}
-                className={cx("cursor-pointer border-b border-slate-100 align-top last:border-0 hover:bg-slate-50", v.row)}
+                className={cx(
+                  "cursor-pointer border-b border-rule align-top transition-colors hover:bg-wash",
+                  row.verdict === "rejected" && "text-faint",
+                )}
               >
-                <td className="px-4 py-3">
-                  <div className="flex items-start gap-2">
-                    <span className={cx("mt-1.5 h-2 w-2 shrink-0 rounded-full", v.dot)} title={v.label} />
+                <td className="py-3 pr-4">
+                  <div className="flex items-start gap-3">
+                    <span className={cx("mt-1.5 h-3 w-1 shrink-0 rounded-full", v.mark)} title={v.label} />
                     <div>
-                      <p className="font-medium leading-snug">{row.subject}</p>
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                      <p className={cx("font-semibold leading-snug", row.verdict === "rejected" && "line-through")}>
+                        {capital(row.subject)}
+                      </p>
+                      <p className="mt-0.5 flex gap-2 text-[13px] text-pencil">
                         {v.label}
-                        {row.verdict !== "consensus" && row.verdict !== "unique" && <TypeBadge type={row.contradiction_type} />}
-                      </div>
+                        {(row.verdict === "contradiction" || row.verdict === "explained") && (
+                          <TypeLabel type={row.contradiction_type} standing={row.verdict === "contradiction"} />
+                        )}
+                      </p>
                     </div>
                   </div>
                 </td>
                 {metas.map((m) => {
                   const ids = row.cells[m.doc_id] ?? [];
                   return (
-                    <td key={m.doc_id} className="px-4 py-3 text-slate-600">
+                    <td key={m.doc_id} className="px-4 py-3 leading-snug text-ink/80">
                       {ids.length === 0 ? (
-                        <span className="text-slate-300">—</span>
+                        <span className="text-rule">—</span>
                       ) : (
                         ids.map((id) => (
-                          <p key={id} className="leading-snug [&+&]:mt-1">
+                          <p key={id} className="[&+&]:mt-1.5">
                             {clip(claims.get(id)?.text ?? "")}
                           </p>
                         ))

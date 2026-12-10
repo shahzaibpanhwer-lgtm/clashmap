@@ -1,15 +1,13 @@
-import { useChangedFrom } from "../hooks";
-import { cleanProse, verificationLabel } from "../logic";
+import { motion } from "motion/react";
+import { cleanProse, rulingState } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument } from "../types";
 import { EvidencePanel } from "./Evidence";
-import { Badge, Card, cx, findingAnchor, Pct, TypeBadge } from "./ui";
-
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+import { capital, EASE, findingAnchor, Pct, Stamp, TypeLabel } from "./ui";
 
 /**
  * A contradiction candidate: what the sources say, how it was ruled, and the
- * evidence side by side. The verifier's ruling leads; the judge's original
- * call is shown when the verifier changed it.
+ * evidence side by side. The card keeps its identity (layoutId) when the
+ * verifier moves it from "Contradictions" to "Explained", so it glides there.
  */
 export function FindingCard({
   finding,
@@ -24,39 +22,47 @@ export function FindingCard({
   metas: DocumentMeta[];
   documents: Map<string, IngestedDocument>;
 }) {
-  const label = verificationLabel(finding, verifierRan);
-  const ruled = useChangedFrom(finding.verifier_status, "NOT_CHECKED");
+  const state = rulingState(finding, verifierRan);
+  const standing = state !== "explained" && state !== "rejected";
   const changedType =
     finding.original_contradiction_type && finding.original_contradiction_type !== finding.contradiction_type;
   const reason = cleanProse(finding.verifier_reason || finding.rationale);
 
   return (
-    <Card id={findingAnchor(finding.finding_id)} className={cx("p-5", ruled && "just-ruled")}>
-      <div className="flex flex-wrap items-center gap-2">
-        <TypeBadge type={finding.contradiction_type} />
-        <Badge tone={label.tone}>{label.text}</Badge>
-        <span className="ml-auto text-xs text-slate-500">
-          confidence <Pct value={finding.confidence} />
+    <motion.article
+      layoutId={finding.finding_id}
+      layout="position"
+      id={findingAnchor(finding.finding_id)}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: EASE, layout: { duration: 0.7, ease: EASE } }}
+      className="scroll-mt-8 py-6 first:pt-0 [&+&]:border-t [&+&]:border-rule"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <TypeLabel type={finding.contradiction_type} standing={standing} />
+        <Stamp state={state} />
+        <span className="ml-auto text-[13px] text-pencil">
+          Confidence <span className="font-bold text-ink"><Pct value={finding.confidence} /></span>
         </span>
       </div>
 
-      <h3 className="mt-3 text-base font-semibold">{capital(finding.subject)}</h3>
+      <h3 className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.01em]">{capital(finding.subject)}</h3>
 
       {changedType && (
-        <p className="mt-1 text-sm text-slate-500">
-          Judge flagged <span className="font-medium text-slate-700">{finding.original_contradiction_type}</span>
-          {" → "}verifier ruled <span className="font-medium text-slate-700">{finding.contradiction_type}</span>
+        <p className="mt-1.5 text-[14px] text-pencil">
+          The judge called it <span className="font-bold text-clash">{capital(finding.original_contradiction_type!.toLowerCase())}</span>
           {finding.original_confidence != null && (
-            <> (judge confidence <Pct value={finding.original_confidence} />)</>
+            <> at <Pct value={finding.original_confidence} /></>
           )}
+          ; the verifier ruled it <span className="font-bold text-steel">{capital(finding.contradiction_type!.toLowerCase())}</span>.
         </p>
       )}
 
-      {reason && <p className="mt-2 text-sm text-slate-700">{reason}</p>}
+      {reason && <p className="mt-2 max-w-[75ch] text-[15px] leading-relaxed text-ink/80">{reason}</p>}
 
-      <div className="mt-4">
+      <div className="mt-5">
         <EvidencePanel finding={finding} claims={claims} metas={metas} documents={documents} />
       </div>
-    </Card>
+    </motion.article>
   );
 }

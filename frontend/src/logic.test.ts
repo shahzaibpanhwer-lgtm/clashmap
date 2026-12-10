@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   bucketFindings,
   checkUploads,
+  clashMapLayout,
   cleanProse,
+  headlineFor,
+  rulingState,
   evidenceColumns,
   highlightQuote,
   stageSummary,
-  verificationLabel,
   verifierHeadline,
 } from "./logic";
 import type { AnalysisResult, Claim, Finding, IngestedDocument, TraceStep } from "./types";
@@ -92,14 +94,6 @@ describe("verifierHeadline", () => {
   });
 });
 
-describe("verificationLabel", () => {
-  it("says 'awaiting' while the verifier runs and 'unverified' after", () => {
-    const f = finding("a", { verifier_status: "NOT_CHECKED" });
-    expect(verificationLabel(f, false).text).toBe("Awaiting verification");
-    expect(verificationLabel(f, true).text).toBe("Unverified");
-  });
-});
-
 describe("highlightQuote", () => {
   const paragraph = { paragraph_index: 3, text: "Intro. Gold averages $3,450/oz in 2027. Outro.", char_start: 100, char_end: 146 };
 
@@ -174,5 +168,75 @@ describe("cleanProse", () => {
     );
     expect(cleanProse("Prices fell (sharply) in 2026.")).toBe("Prices fell (sharply) in 2026.");
     expect(cleanProse(null)).toBe("");
+    expect(cleanProse("Aurum Capital Research (gold_2027_a), and Meridian (gold_2027_c) agree.")).toBe(
+      "Aurum Capital Research, and Meridian agree.",
+    );
+  });
+});
+
+const meta = (doc_id: string, published: string | null) =>
+  ({ doc_id, title: doc_id, source_name: doc_id.toUpperCase(), published }) as never;
+const claim = (claim_id: string, doc_id: string) => ({ claim_id, doc_id }) as Claim;
+
+describe("clashMapLayout", () => {
+  const claims = new Map(
+    [claim("a1", "a"), claim("b1", "b"), claim("c1", "c"), claim("a2", "a"), claim("c2", "c")].map((c) => [c.claim_id, c]),
+  );
+  const metas = [meta("c", "2026-06-01"), meta("a", "2026-01-01"), meta("b", "2026-03-01")];
+
+  it("orders sources oldest first and nests arcs between the same pair", () => {
+    const { nodes, arcs } = clashMapLayout(
+      metas,
+      [
+        finding("f1", { claim_ids: ["a1", "b1"] }),
+        finding("f2", { claim_ids: ["a2", "b1"], verifier_status: "DOWNGRADED" }),
+        finding("f3", { kind: "CONSENSUS", claim_ids: ["a1", "c1"] }),
+        finding("f4", { kind: "UNIQUE", claim_ids: ["c2"] }),
+      ],
+      claims,
+    );
+    expect(nodes.map((n) => n.meta.doc_id)).toEqual(["a", "b", "c"]);
+    expect(nodes[2].unique).toBe(1);
+    const f1 = arcs.find((a) => a.findingId === "f1")!;
+    const f2 = arcs.find((a) => a.findingId === "f2")!;
+    expect([f1.from, f1.to, f1.state, f1.level]).toEqual([0, 1, "clash", 0]);
+    expect([f2.state, f2.level]).toEqual(["explained", 1]);
+    expect(arcs.find((a) => a.findingId === "f3")).toMatchObject({ from: 0, to: 2, side: "below", state: "agree" });
+  });
+
+  it("joins a three-source finding between neighbours only", () => {
+    const { arcs } = clashMapLayout(metas, [finding("f", { claim_ids: ["c1", "a1", "b1"], verifier_status: "NOT_CHECKED" })], claims);
+    expect(arcs.map((a) => [a.from, a.to, a.state])).toEqual([
+      [0, 1, "checking"],
+      [1, 2, "checking"],
+    ]);
+  });
+});
+
+describe("headlineFor", () => {
+  const docs = [meta("a", null), meta("b", null)];
+  const run = (findings: Finding[], trace: TraceStep[]) =>
+    ({ findings, trace, documents: docs, status: "RUNNING", error: null }) as unknown as AnalysisResult;
+
+  it("follows the pipeline from reading to the verified finding", () => {
+    expect(headlineFor(run([], [step("ingest")])).title).toBe("Reading 2 sources");
+    const candidates = [finding("x", { verifier_status: "NOT_CHECKED" }), finding("y", { verifier_status: "NOT_CHECKED" })];
+    expect(headlineFor(run(candidates, [step("judge")])).title).toBe("2 possible contradictions found");
+    const ruled = [finding("x"), finding("y", { verifier_status: "DOWNGRADED" })];
+    const done = headlineFor(run(ruled, [step("judge"), step("verifier")]));
+    expect(done.title).toBe("The sources genuinely disagree on 1 point");
+    expect(done.sub).toBe("The verifier overruled 1 of 2 apparent clashes: 1 explained by timing or conditions, 0 rejected.");
+  });
+
+  it("says so plainly when nothing holds up", () => {
+    const done = headlineFor(run([finding("x", { verifier_status: "REJECTED" })], [step("judge"), step("verifier")]));
+    expect(done.title).toBe("No genuine contradictions between these sources");
+  });
+});
+
+describe("rulingState", () => {
+  it("distinguishes waiting from unverified", () => {
+    expect(rulingState(finding("x", { verifier_status: "NOT_CHECKED" }), false)).toBe("checking");
+    expect(rulingState(finding("x", { verifier_status: "NOT_CHECKED" }), true)).toBe("unverified");
   });
 });
