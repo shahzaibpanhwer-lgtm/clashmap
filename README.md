@@ -78,10 +78,32 @@ flowchart LR
 | **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **strong** |
 | **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | strong |
 
-The verifier differs from the judge on three axes at once, by design: a
-stronger model, more context (full surrounding paragraphs, not just the claim),
-and a prompt biased toward rejection. If it saw the same input as the judge,
-agreement would be meaningless.
+The verifier differs from the judge on purpose. If it saw the same input as
+the judge, agreement would be meaningless:
+
+- **More context.** It reads the surrounding paragraphs, not just the claim.
+- **Tools the judge doesn't have.** Plain Python computes the facts: figures
+  after unit normalization (and the % gap), stated conditions, which source is
+  newer and by how many days, and *revision cues* — update language like
+  "following the March cut, we now see…" in the newer claim's own paragraph.
+  Matching figures are rejected in code without a model call.
+- **A procedure, not a vibe.** The model doesn't pick a status. It answers one
+  field per check — same subject? figures equivalent? different conditions?
+  does the newer source cite a development the older one predates? different
+  periods? can both be true? — and code applies them in a fixed order:
+
+  | First check that fires | Result |
+  |---|---|
+  | not the same subject, or figures equivalent, or both can be true | `REJECTED` |
+  | different stated conditions | `DOWNGRADED` → `CONDITIONAL` |
+  | older view predates a development the newer source cites *and* a revision cue is present | `DOWNGRADED` → `TEMPORAL` |
+  | different time periods | `DOWNGRADED` → `TEMPORAL` |
+  | otherwise | `CONFIRMED` |
+
+  The rule that decided each finding is counted in the trace. This is the fix
+  for a real failure: asked for a status directly, the fast model went from
+  "the figures differ" to `CONFIRMED` on an outdated forecast, every time.
+- **A stronger model**, when quota allows (see model tiers below).
 
 Alignment is blocked rather than quadratic: claims are embedded, each one is
 compared only with its top-k nearest neighbours in *other* documents above a
