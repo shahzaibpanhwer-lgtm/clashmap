@@ -7,6 +7,7 @@ written by different people in parallel and tested in isolation.
 
 from __future__ import annotations
 
+import re
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import lru_cache
@@ -34,6 +35,34 @@ def load_prompt(name: str) -> str:
     if not path.exists():
         raise FileNotFoundError(f"prompt template not found: {path}")
     return path.read_text(encoding="utf-8")
+
+
+_PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
+
+
+def render_prompt(name: str, **values: object) -> str:
+    """Render a prompt template, substituting ``{{token}}`` placeholders.
+
+    Deliberately not ``str.format``: every prompt here contains JSON examples,
+    and single braces would make formatting blow up (or worse, silently eat a
+    brace). ``{{token}}`` never occurs in JSON.
+    """
+    template = load_prompt(name)
+    missing: list[str] = []
+
+    def replace(match: "re.Match[str]") -> str:
+        key = match.group(1)
+        if key not in values:
+            missing.append(key)
+            return match.group(0)
+        return str(values[key])
+
+    rendered = _PLACEHOLDER.sub(replace, template)
+    if missing:
+        raise KeyError(
+            f"prompt '{name}' has unfilled placeholder(s): {sorted(set(missing))}"
+        )
+    return rendered
 
 
 @dataclass

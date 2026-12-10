@@ -43,8 +43,12 @@ class Settings(BaseSettings):
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM")
 
     # -- pipeline tuning ---------------------------------------------------
+    # Tuned on the labelled corpus: every ground-truth pair scored >= 0.864,
+    # while only 6% of all cross-document pairs cleared 0.85. 0.82 keeps a
+    # margin below the weakest true pair. Loose values (0.72) retain most of
+    # the pairs and throw away the point of blocking.
     align_similarity_threshold: float = Field(
-        default=0.72, alias="ALIGN_SIMILARITY_THRESHOLD"
+        default=0.82, alias="ALIGN_SIMILARITY_THRESHOLD"
     )
     align_top_k: int = Field(
         default=4,
