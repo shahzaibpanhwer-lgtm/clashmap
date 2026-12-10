@@ -14,11 +14,13 @@ import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
-from typing import Callable
+from typing import Callable, TypeVar
 
 from backend.agents.aligner import AlignerAgent
 from backend.agents.base import RunContext
 from backend.agents.extractor import ExtractorAgent
+from backend.agents.judge import JudgeAgent, JudgeTask
+from backend.agents.verifier import VerificationTask, VerifierAgent
 from backend.config import Settings, get_settings
 from backend.llm.provider import LLMProvider, get_provider
 from backend.models.schemas import (
@@ -26,6 +28,7 @@ from backend.models.schemas import (
     AnalysisResult,
     AnalysisStatus,
     Claim,
+    Finding,
     IngestedDocument,
 )
 from backend.pipeline.trace import Tracer
@@ -39,7 +42,12 @@ STAGES: tuple[AgentName, ...] = (
     AgentName.INGEST,
     AgentName.EXTRACTOR,
     AgentName.ALIGNER,
+    AgentName.JUDGE,
+    AgentName.VERIFIER,
 )
+
+T = TypeVar("T")
+R = TypeVar("R")
 
 
 class PipelineError(RuntimeError):
@@ -58,6 +66,8 @@ class Pipeline:
         self.provider = provider or get_provider(self.settings)
         self.extractor = ExtractorAgent()
         self.aligner = AlignerAgent()
+        self.judge = JudgeAgent()
+        self.verifier = VerifierAgent()
 
     def run(
         self,
@@ -98,6 +108,16 @@ class Pipeline:
                 return self._finish(result, tracer, publish)
 
             result.groups = self._align(result.claims, tracer)
+            publish()
+            if stop_after is AgentName.ALIGNER:
+                return self._finish(result, tracer, publish)
+
+            result.findings = self._judge(result, tracer)
+            publish()
+            if stop_after is AgentName.JUDGE:
+                return self._finish(result, tracer, publish)
+
+            result.findings = self._verify(result, documents, tracer)
             publish()
             return self._finish(result, tracer, publish)
 
@@ -153,6 +173,100 @@ class Pipeline:
             step.note(f"{multi} cross-source groups, {len(groups) - multi} single-source")
             return groups
 
+    def _judge(self, result: AnalysisResult, tracer: Tracer) -> list[Finding]:
+        with tracer.step(AgentName.JUDGE, message="Judging groups") as step:
+            claims = {c.claim_id: c for c in result.claims}
+            tasks = [
+                JudgeTask(
+                    group=group,
+                    claims=[claims[i] for i in group.claim_ids if i in claims],
+                    documents=result.documents,
+                )
+                for group in result.groups
+            ]
+            step.set_inputs(len(tasks))
+            ctx = RunContext(provider=self.provider, settings=self.settings, step=step)
+
+            def judge_one(task: JudgeTask) -> list[Finding]:
+                try:
+                    return self.judge.run(task, ctx)
+                except Exception as exc:  # noqa: BLE001 - one group must not sink the run
+                    logger.warning("judge failed on %s: %s", task.group.group_id, exc)
+                    step.increment("groups_failed")
+                    return []
+
+            findings = [f for batch in self._map(judge_one, tasks) for f in batch]
+
+            counts = _count_kinds(findings)
+            step.detail(
+                groups=len(tasks),
+                groups_needing_judgement=sum(
+                    1 for t in tasks if len({c.doc_id for c in t.claims}) > 1
+                ),
+                consensus=counts["CONSENSUS"],
+                contradiction_candidates=counts["CONTRADICTION"],
+                unique=counts["UNIQUE"],
+            )
+            step.set_outputs(len(findings))
+            step.note(
+                f"{counts['CONTRADICTION']} candidate contradictions, "
+                f"{counts['CONSENSUS']} consensus, {counts['UNIQUE']} unique"
+            )
+            return findings
+
+    def _verify(
+        self,
+        result: AnalysisResult,
+        documents: list[IngestedDocument],
+        tracer: Tracer,
+    ) -> list[Finding]:
+        with tracer.step(AgentName.VERIFIER, message="Verifying contradictions") as step:
+            claims = {c.claim_id: c for c in result.claims}
+            candidates = [f for f in result.findings if f.kind == "CONTRADICTION"]
+            step.set_inputs(len(candidates))
+            ctx = RunContext(provider=self.provider, settings=self.settings, step=step)
+
+            def verify_one(finding: Finding) -> Finding:
+                cited = [claims[i] for i in finding.claim_ids if i in claims]
+                used = {c.doc_id for c in cited}
+                task = VerificationTask(
+                    finding=finding,
+                    claims=cited,
+                    documents=[d for d in documents if d.meta.doc_id in used],
+                )
+                return self.verifier.run(task, ctx)
+
+            verified = {f.finding_id: f for f in self._map(verify_one, candidates)}
+            findings = [verified.get(f.finding_id, f) for f in result.findings]
+
+            statuses = {"CONFIRMED": 0, "DOWNGRADED": 0, "REJECTED": 0, "NOT_CHECKED": 0}
+            for f in verified.values():
+                statuses[f.verifier_status] += 1
+            step.detail(
+                candidates=len(candidates),
+                confirmed=statuses["CONFIRMED"],
+                downgraded=statuses["DOWNGRADED"],
+                rejected=statuses["REJECTED"],
+                not_checked=statuses["NOT_CHECKED"],
+            )
+            step.set_outputs(statuses["CONFIRMED"])
+            step.note(
+                f"{len(candidates)} candidates: {statuses['CONFIRMED']} confirmed, "
+                f"{statuses['DOWNGRADED']} downgraded, {statuses['REJECTED']} rejected"
+                + (f", {statuses['NOT_CHECKED']} unchecked" if statuses["NOT_CHECKED"] else "")
+            )
+            return findings
+
+    # -- helpers -------------------------------------------------------------
+
+    def _map(self, fn: Callable[[T], R], items: list[T]) -> list[R]:
+        """Run ``fn`` over ``items`` concurrently, preserving order."""
+        if not items:
+            return []
+        workers = max(1, min(self.settings.max_concurrency, len(items)))
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            return list(pool.map(fn, items))
+
     # -- completion --------------------------------------------------------
 
     @staticmethod
@@ -163,3 +277,10 @@ class Pipeline:
         result.completed_at = datetime.now(timezone.utc)
         publish()
         return result
+
+
+def _count_kinds(findings: list[Finding]) -> dict[str, int]:
+    counts = {"CONSENSUS": 0, "CONTRADICTION": 0, "UNIQUE": 0}
+    for f in findings:
+        counts[f.kind] += 1
+    return counts

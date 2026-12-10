@@ -1,0 +1,94 @@
+"""Judge agent tests, offline."""
+
+import pytest
+from pydantic import ValidationError
+
+from backend.agents.base import RunContext
+from backend.agents.judge import JudgeAgent, JudgedRelation, JudgeOutput, JudgeTask
+from backend.models.schemas import AgentName, Claim, ClaimGroup, DocumentMeta
+from backend.tests.fakes import FakeProvider, make_settings, make_step
+
+DOCS = [
+    DocumentMeta(doc_id="a", title="A", source_name="Aurum", published="2026-01-14"),
+    DocumentMeta(doc_id="b", title="B", source_name="Northbridge", published="2026-03-03"),
+]
+
+
+def claim(cid, doc, text, **kw):
+    return Claim(claim_id=cid, doc_id=doc, text=text, quote=text, paragraph_index=0,
+                 subject="2027 gold price", **kw)
+
+
+A = claim("a1", "a", "Gold averages $3,450/oz in 2027", norm_value=3450, norm_unit="usd_per_oz")
+B = claim("b1", "b", "Gold averages $2,900/oz in 2027", norm_value=2900, norm_unit="usd_per_oz")
+
+
+def run(claims, relations=None):
+    provider = FakeProvider({JudgeOutput: lambda p: JudgeOutput(relations=relations or [])})
+    _, step, manager = make_step(AgentName.JUDGE)
+    task = JudgeTask(
+        group=ClaimGroup(group_id="g01", claim_ids=[c.claim_id for c in claims], subject="2027 gold price"),
+        claims=claims,
+        documents=DOCS,
+    )
+    findings = JudgeAgent().run(task, RunContext(provider=provider, settings=make_settings(), step=step))
+    manager.__exit__(None, None, None)
+    return findings, provider
+
+
+def rel(verdict, ids, ctype=None, conf=0.8):
+    return JudgedRelation(verdict=verdict, claim_ids=ids, contradiction_type=ctype,
+                          confidence=conf, rationale="r")
+
+
+def test_single_source_group_is_unique_without_a_model_call():
+    findings, provider = run([A])
+    assert [f.kind for f in findings] == ["UNIQUE"]
+    assert provider.prompts == []
+    assert "Aurum" in findings[0].rationale
+
+
+def test_contradiction_becomes_finding_with_evidence():
+    findings, _ = run([A, B], [rel("CONTRADICT", ["a1", "b1"], "NUMERIC", 0.9)])
+    (f,) = findings
+    assert f.kind == "CONTRADICTION" and f.contradiction_type == "NUMERIC"
+    assert f.verifier_status == "NOT_CHECKED"
+    assert {e.doc_id for e in f.evidence} == {"a", "b"}
+    assert f.confidence == 0.9
+
+
+def test_agreement_becomes_consensus_with_no_type():
+    findings, _ = run([A, B], [rel("AGREE", ["a1", "b1"], "DIRECT")])
+    assert findings[0].kind == "CONSENSUS"
+    assert findings[0].contradiction_type is None
+
+
+def test_invented_claim_ids_are_ignored():
+    findings, _ = run([A, B], [rel("CONTRADICT", ["a1", "b1", "zz99"], "NUMERIC")])
+    assert findings[0].claim_ids == ["a1", "b1"]
+
+
+def test_relation_citing_one_document_is_dropped():
+    findings, _ = run([A, B], [rel("CONTRADICT", ["a1"], "NUMERIC")])
+    assert findings == []
+
+
+def test_confidence_is_clamped():
+    findings, _ = run([A, B], [rel("AGREE", ["a1", "b1"], conf=1.4)])
+    assert findings[0].confidence == 1.0
+
+
+def test_contradict_without_type_fails_validation():
+    """Triggers provider self-correction rather than a silently untyped finding."""
+    with pytest.raises(ValidationError, match="contradiction_type is required"):
+        JudgedRelation(verdict="CONTRADICT", claim_ids=["a1"], confidence=0.5, rationale="r")
+
+
+def test_prompt_carries_dates_and_conditions_but_not_normalized_figures():
+    """Normalized figures are the verifier's tool, not the judge's."""
+    conditional = claim("b2", "b", "Gold tests $3,800 if DXY < 95", conditions="If the dollar index falls below 95")
+    _, provider = run([A, conditional], [rel("AGREE", ["a1", "b2"])])
+    prompt = provider.calls_for(JudgeOutput)[0]
+    assert "published 2026-01-14" in prompt and "published 2026-03-03" in prompt
+    assert "stated condition: If the dollar index falls below 95" in prompt
+    assert "usd_per_oz" not in prompt

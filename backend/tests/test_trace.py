@@ -80,3 +80,19 @@ def test_detail_dict_is_merged():
         "pairs_considered": 120,
         "pairs_kept": 14,
     }
+
+
+def test_increment_is_atomic_across_threads():
+    import threading
+
+    tracer = Tracer()
+    with tracer.step(AgentName.VERIFIER) as step:
+        threads = [
+            threading.Thread(target=lambda: [step.increment("n") for _ in range(500)])
+            for _ in range(8)
+        ]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    assert tracer.snapshot()[0].detail["n"] == 4000

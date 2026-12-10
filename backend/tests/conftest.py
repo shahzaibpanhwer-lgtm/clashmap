@@ -59,3 +59,14 @@ def sample_pdf() -> bytes:
             "Central banks added 1,180 tonnes last year.",
         ]
     )
+
+
+@pytest.fixture(autouse=True)
+def _unlimited_rate_limiter(monkeypatch):
+    """The real limiter is process-wide and paces calls to free-tier quotas.
+
+    Tests call fake models many times a second; they must never block on it.
+    """
+    from backend.llm import ratelimit
+
+    monkeypatch.setattr(ratelimit, "_shared", ratelimit.RateLimiter({}, default=None))

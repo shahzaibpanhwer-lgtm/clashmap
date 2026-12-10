@@ -61,6 +61,7 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
             prompt_tokens=result.usage.prompt_tokens,
             output_tokens=result.usage.output_tokens,
             retries=result.usage.retries,
+            throttled_s=result.usage.throttled_s,
         )
 
         claims, dropped = self.ground(result.data.claims, data)
@@ -120,6 +121,7 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
             prompt_tokens=result.usage.prompt_tokens,
             output_tokens=result.usage.output_tokens,
             retries=result.usage.retries,
+            throttled_s=result.usage.throttled_s,
         )
 
         extra, _ = self.ground(result.data.claims, document)

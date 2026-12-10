@@ -341,6 +341,7 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
             prompt_tokens=result.usage.prompt_tokens,
             output_tokens=result.usage.output_tokens,
             retries=result.usage.retries,
+            throttled_s=result.usage.throttled_s,
         )
         return result.data
 

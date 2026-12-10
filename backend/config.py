@@ -64,7 +64,19 @@ class Settings(BaseSettings):
     max_concurrency: int = Field(default=4, alias="MAX_CONCURRENCY")
 
     # -- resilience --------------------------------------------------------
-    llm_max_attempts: int = Field(default=4, alias="LLM_MAX_ATTEMPTS")
+    llm_max_attempts: int = Field(default=6, alias="LLM_MAX_ATTEMPTS")
+    llm_max_sleep: float = Field(default=90.0, alias="LLM_MAX_SLEEP")
+    # Requests per minute, per model. Defaults are the free-tier quotas this
+    # project was built against; raise them if billing is enabled.
+    model_rpm: str = Field(
+        default="gemini-3.5-flash-lite:15,gemini-3.6-flash:5,gemini-embedding-2:100",
+        alias="MODEL_RPM",
+    )
+    default_rpm: int = Field(
+        default=10,
+        alias="DEFAULT_RPM",
+        description="Limit for models not named in MODEL_RPM. 0 disables.",
+    )
     llm_backoff_base: float = Field(default=1.5, alias="LLM_BACKOFF_BASE")
     llm_timeout_s: float = Field(default=120.0, alias="LLM_TIMEOUT_S")
 

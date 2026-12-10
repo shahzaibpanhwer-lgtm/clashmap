@@ -1,0 +1,166 @@
+"""Verifier agent tests, offline."""
+
+import pytest
+from pydantic import ValidationError
+
+from backend.agents.base import RunContext
+from backend.agents.verifier import (
+    VerificationTask,
+    VerifierAgent,
+    VerifierDecision,
+    _parse_date,
+    compare_figures,
+)
+from backend.ingest.parsers import build_document
+from backend.models.schemas import AgentName, Claim, Finding
+from backend.tests.fakes import FakeProvider, make_settings, make_step
+
+DOC_A = build_document(
+    "# A\n\nPublished: 2026-01-14\n\n## Rates\n\nFor end-2026 we see the fed funds rate finishing at 4.25%.",
+    doc_id="a",
+)
+DOC_C = build_document(
+    "# C\n\nPublished: 2026-06-22\n\n## Rates\n\nFollowing the March cut, we now see the fed funds rate ending 2026 at 3.75%. This replaces our January projection of 4.25%.",
+    doc_id="c",
+)
+
+
+def claim(cid, doc, quote, value=None, unit=None, **kw):
+    return Claim(claim_id=cid, doc_id=doc, text=quote, quote=quote, paragraph_index=3,
+                 subject="s", norm_value=value, norm_unit=unit, **kw)
+
+
+def finding(ctype="NUMERIC", ids=("a1", "c1")):
+    return Finding(finding_id="f1", kind="CONTRADICTION", contradiction_type=ctype,
+                   subject="fed funds rate end-2026", claim_ids=list(ids),
+                   confidence=0.9, rationale="Different figures.")
+
+
+def run(claims, f, decide=None):
+    def default(prompt):
+        raise AssertionError("model should not have been called")
+
+    provider = FakeProvider({VerifierDecision: decide or default})
+    tracer, step, manager = make_step(AgentName.VERIFIER)
+    out = VerifierAgent().run(
+        VerificationTask(finding=f, claims=claims, documents=[DOC_A, DOC_C]),
+        RunContext(provider=provider, settings=make_settings(), step=step),
+    )
+    manager.__exit__(None, None, None)
+    return out, provider, tracer.snapshot()[0]
+
+
+def test_scale_trap_is_rejected_without_a_model_call():
+    """GT-T3: 1,180 tonnes and 1.18kt are the same number. No LLM needed."""
+    claims = [
+        claim("a1", "a", "Central banks added 1,180 tonnes", 1180, "tonne"),
+        claim("c1", "c", "purchases totalled roughly 1.18kt", 1180, "tonne"),
+    ]
+    out, provider, step = run(claims, finding("NUMERIC"))
+    assert out.verifier_status == "REJECTED"
+    assert "same figure" in out.verifier_reason
+    assert provider.prompts == []
+    assert step.detail["deterministic_rejections"] == 1
+    assert out.original_confidence == 0.9
+
+
+def test_differing_figures_go_to_the_model_with_the_gap_stated():
+    claims = [
+        claim("a1", "a", "fed funds rate finishing at 4.25%", 4.25, "percent"),
+        claim("c1", "c", "fed funds rate ending 2026 at 3.75%", 3.75, "percent"),
+    ]
+    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="TEMPORAL",
+                                        confidence=0.9, reason="C replaces A's January view.")
+    out, provider, _ = run(claims, finding("NUMERIC"), decide)
+    prompt = provider.calls_for(VerifierDecision)[0]
+    assert "DIFFER by 11.8%" in prompt
+    assert out.verifier_status == "DOWNGRADED"
+    assert out.contradiction_type == "TEMPORAL"
+    assert out.original_contradiction_type == "NUMERIC"
+
+
+def test_prompt_includes_surrounding_context_and_which_source_is_newer():
+    """The verifier must see what the judge did not: the paragraph around the quote."""
+    claims = [
+        claim("a1", "a", "fed funds rate finishing at 4.25%", 4.25, "percent"),
+        claim("c1", "c", "fed funds rate ending 2026 at 3.75%", 3.75, "percent"),
+    ]
+    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="TEMPORAL",
+                                        confidence=0.9, reason="r")
+    _, provider, _ = run(claims, finding(), decide)
+    prompt = provider.calls_for(VerifierDecision)[0]
+    assert "This replaces our January projection" in prompt
+    assert "## Rates" in prompt
+    assert "c is the newer source, by 159 days" in prompt
+
+
+def test_opposed_stances_are_not_auto_rejected_on_a_matching_figure():
+    claims = [
+        claim("a1", "a", "rates rise to 4%", 4, "percent", stance="positive"),
+        claim("c1", "c", "rates fall to 4%", 4, "percent", stance="negative"),
+    ]
+    decide = lambda p: VerifierDecision(status="CONFIRMED", contradiction_type="DIRECT",
+                                        confidence=0.7, reason="r")
+    out, provider, _ = run(claims, finding("DIRECT"), decide)
+    assert len(provider.prompts) == 1
+    assert out.verifier_status == "CONFIRMED"
+
+
+def test_conditions_are_surfaced_as_facts():
+    claims = [
+        claim("a1", "a", "gold tests $3,800", 3800, "usd_per_oz", conditions="If DXY < 95"),
+        claim("c1", "c", "gold retreats to $2,600", 2600, "usd_per_oz", conditions="Should DXY > 105"),
+    ]
+    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="CONDITIONAL",
+                                        confidence=0.95, reason="Opposite scenarios.")
+    out, provider, _ = run(claims, finding("NUMERIC"), decide)
+    prompt = provider.calls_for(VerifierDecision)[0]
+    assert "Stated condition for a1: 'If DXY < 95'" in prompt
+    assert out.contradiction_type == "CONDITIONAL"
+
+
+def test_model_failure_is_marked_unchecked_not_confirmed():
+    claims = [
+        claim("a1", "a", "x at 4.25%", 4.25, "percent"),
+        claim("c1", "c", "x at 3.75%", 3.75, "percent"),
+    ]
+
+    def boom(prompt):
+        raise RuntimeError("quota")
+
+    out, _, _ = run(claims, finding(), boom)
+    assert out.verifier_status == "NOT_CHECKED"
+    assert out.is_live  # shown, flagged, never silently dropped
+    assert "unavailable" in out.verifier_reason
+
+
+@pytest.mark.parametrize(
+    ("status", "ctype"),
+    [("CONFIRMED", "TEMPORAL"), ("CONFIRMED", "CONDITIONAL"),
+     ("DOWNGRADED", "DIRECT"), ("DOWNGRADED", "NUMERIC")],
+)
+def test_inconsistent_rulings_fail_validation(status, ctype):
+    """These feed back to the model via self-correction."""
+    with pytest.raises(ValidationError):
+        VerifierDecision(status=status, contradiction_type=ctype, confidence=0.5, reason="r")
+
+
+def test_compare_figures_only_pairs_across_documents():
+    claims = [
+        claim("a1", "a", "x", 10, "tonne"),
+        claim("a2", "a", "y", 99, "tonne"),
+        claim("c1", "c", "z", 10, "tonne"),
+    ]
+    results = compare_figures(claims, tolerance=0.02)
+    pairs = {(r.left.claim_id, r.right.claim_id): r.result for r in results}
+    assert pairs == {("a1", "c1"): "AGREE", ("a2", "c1"): "DIFFER"}
+
+
+@pytest.mark.parametrize(
+    ("raw", "iso"),
+    [("2026-06-22", "2026-06-22"), ("14 January 2026", "2026-01-14"),
+     ("March 2026", "2026-03-01"), ("not a date", None), (None, None)],
+)
+def test_parse_date(raw, iso):
+    parsed = _parse_date(raw)
+    assert (parsed.isoformat() if parsed else None) == iso

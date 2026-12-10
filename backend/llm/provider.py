@@ -24,6 +24,7 @@ from typing import Any, Sequence, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from backend.config import Settings, get_settings
+from backend.llm.ratelimit import RateLimiter, shared_limiter
 from backend.llm.retry import retry_call
 
 logger = logging.getLogger("clashmap.llm")
@@ -43,6 +44,7 @@ class Usage:
     output_tokens: int = 0
     calls: int = 0
     retries: int = 0
+    throttled_s: float = 0.0
 
 
 @dataclass
@@ -90,8 +92,13 @@ class GeminiProvider(LLMProvider):
     #: Inputs per embed request. Modest, to stay inside request limits.
     EMBED_BATCH = 64
 
-    def __init__(self, settings: Settings | None = None) -> None:
+    def __init__(
+        self, settings: Settings | None = None, limiter: RateLimiter | None = None
+    ) -> None:
         self.settings = settings or get_settings()
+        self.limiter = limiter or shared_limiter(
+            self.settings.model_rpm, self.settings.default_rpm or None
+        )
         self._client: Any = None
         self._client_lock = threading.Lock()
 
@@ -146,6 +153,7 @@ class GeminiProvider(LLMProvider):
             )
 
         def call(contents: str) -> Any:
+            usage.throttled_s += self.limiter.acquire(model)
             return self.client.models.generate_content(
                 model=model, contents=contents, config=build_config()
             )
@@ -158,6 +166,7 @@ class GeminiProvider(LLMProvider):
                 lambda: call(current),
                 max_attempts=self.settings.llm_max_attempts,
                 base=self.settings.llm_backoff_base,
+                max_sleep=self.settings.llm_max_sleep,
                 label=f"generate[{model}]",
             )
             usage.calls += 1
@@ -224,6 +233,7 @@ class GeminiProvider(LLMProvider):
             ]
 
             def call(contents: Any = contents) -> Any:
+                self.limiter.acquire(model)
                 return self.client.models.embed_content(
                     model=model,
                     contents=contents,
@@ -236,6 +246,7 @@ class GeminiProvider(LLMProvider):
                 call,
                 max_attempts=self.settings.llm_max_attempts,
                 base=self.settings.llm_backoff_base,
+                max_sleep=self.settings.llm_max_sleep,
                 label=f"embed[{model}]",
             )
             embeddings = list(response.embeddings or [])

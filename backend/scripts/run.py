@@ -64,6 +64,9 @@ def print_result(result: AnalysisResult) -> None:
                 c = claims[cid]
                 print(f"     {c.doc_id:<14} \"{c.quote[:78]}\"")
 
+    if result.findings:
+        print_findings(result)
+
     print(f"\n{'=' * 72}\nTRACE\n{'=' * 72}")
     for step in result.trace:
         tokens = (
@@ -80,6 +83,50 @@ def print_result(result: AnalysisResult) -> None:
             print(f"             {step.message}")
         for key, value in step.detail.items():
             print(f"             · {key}: {value}")
+
+
+STATUS_MARK = {
+    "CONFIRMED": "CONFIRMED ",
+    "DOWNGRADED": "DOWNGRADED",
+    "REJECTED": "REJECTED  ",
+    "NOT_CHECKED": "UNCHECKED ",
+}
+
+
+def print_findings(result: AnalysisResult) -> None:
+    claims = {c.claim_id: c for c in result.claims}
+    candidates = [f for f in result.findings if f.kind == "CONTRADICTION"]
+    consensus = [f for f in result.findings if f.kind == "CONSENSUS"]
+    unique = [f for f in result.findings if f.kind == "UNIQUE"]
+
+    print(f"\n{'=' * 72}\nCONTRADICTION CANDIDATES ({len(candidates)}) -> verifier\n{'=' * 72}")
+    order = {"CONFIRMED": 0, "DOWNGRADED": 1, "NOT_CHECKED": 2, "REJECTED": 3}
+    for f in sorted(candidates, key=lambda f: (order[f.verifier_status], -f.confidence)):
+        judged = f.original_contradiction_type or f.contradiction_type
+        final = f.contradiction_type
+        retyped = f" -> {final}" if judged != final else ""
+        print(
+            f"\n  [{STATUS_MARK[f.verifier_status]}] {f.subject}"
+            f"\n      judge: {judged} @ {f.original_confidence if f.original_confidence is not None else f.confidence:.2f}"
+            f"{retyped}   verifier conf: {f.confidence:.2f}"
+        )
+        for cid in f.claim_ids:
+            c = claims.get(cid)
+            if c:
+                print(f"      {c.doc_id:<14} \"{c.quote[:70]}\"")
+        if f.verifier_reason:
+            print(f"      why: {f.verifier_reason}")
+
+    print(f"\n{'=' * 72}\nCONSENSUS ({len(consensus)})\n{'=' * 72}")
+    for f in consensus:
+        docs = sorted({claims[i].doc_id for i in f.claim_ids if i in claims})
+        print(f"  {f.subject}  ({len(docs)} sources)  conf {f.confidence:.2f}")
+
+    print(f"\n{'=' * 72}\nUNIQUE ({len(unique)})\n{'=' * 72}")
+    for f in unique:
+        c = claims.get(f.claim_ids[0])
+        if c:
+            print(f"  {c.doc_id:<14} {c.subject}")
 
 
 def main(argv: list[str] | None = None) -> int:

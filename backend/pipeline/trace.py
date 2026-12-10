@@ -54,17 +54,27 @@ class StepHandle:
         with self._lock:
             self._step.detail.update(kwargs)
 
+    def increment(self, key: str, by: int = 1) -> None:
+        """Atomically add to a counter in ``detail``; agents fan out across threads."""
+        with self._lock:
+            current = self._step.detail.get(key, 0)
+            self._step.detail[key] = int(current) + by
+
     def record_llm_call(
         self,
         *,
         prompt_tokens: int | None = None,
         output_tokens: int | None = None,
         retries: int = 0,
+        throttled_s: float = 0.0,
     ) -> None:
         """Accumulate usage from one LLM call (thread-safe: agents fan out)."""
         with self._lock:
             self._step.llm_calls += 1
             self._step.retries += retries
+            if throttled_s > 0:
+                waited = int(self._step.detail.get("quota_wait_s", 0))
+                self._step.detail["quota_wait_s"] = waited + round(throttled_s)
             if prompt_tokens:
                 self._step.prompt_tokens = (self._step.prompt_tokens or 0) + prompt_tokens
             if output_tokens:
