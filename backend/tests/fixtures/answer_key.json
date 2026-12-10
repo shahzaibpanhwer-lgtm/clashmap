@@ -1,0 +1,235 @@
+{
+  "schema_version": "1.0",
+  "topic_id": "gold_2027",
+  "topic": "Gold price outlook for 2027",
+  "notes": [
+    "Hand-written BEFORE any agent existed, so prompts cannot be tuned to fit it.",
+    "Matching is phrase-based, not string-equality on subjects: a predicted",
+    "finding matches a ground-truth entry when it spans the same documents and",
+    "its evidence quotes contain the recorded match_phrases.",
+    "Entries with is_true_contradiction=false are TRAPS: a naive judge flags",
+    "them, and the verifier is supposed to reject or downgrade them. They are",
+    "how we measure the verifier's whole reason for existing."
+  ],
+  "documents": [
+    {
+      "doc_id": "gold_2027_a",
+      "filename": "gold_2027_a.md",
+      "source_name": "Aurum Capital Research",
+      "published": "2026-01-14"
+    },
+    {
+      "doc_id": "gold_2027_b",
+      "filename": "gold_2027_b.md",
+      "source_name": "Northbridge Research",
+      "published": "2026-03-03"
+    },
+    {
+      "doc_id": "gold_2027_c",
+      "filename": "gold_2027_c.md",
+      "source_name": "Meridian Global Advisors",
+      "published": "2026-06-22"
+    }
+  ],
+
+  "expected_findings": [
+    {
+      "gt_id": "GT-X1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "2027 average gold price forecast",
+      "doc_ids": ["gold_2027_a", "gold_2027_b"],
+      "match_phrases": {
+        "gold_2027_a": ["3,450"],
+        "gold_2027_b": ["2,900"]
+      },
+      "why": "Same quantity, same period, same unit, 19% apart. Unconditional on both sides."
+    },
+    {
+      "gt_id": "GT-X2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Federal Reserve rate cuts in 2027",
+      "doc_ids": ["gold_2027_a", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_a": ["cut twice in 2027"],
+        "gold_2027_c": ["no rate cuts in 2027"]
+      },
+      "why": "Mutually exclusive claims about the same policy path over the same year."
+    },
+    {
+      "gt_id": "GT-X3",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Indian jewellery demand in 2027",
+      "doc_ids": ["gold_2027_b", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_b": ["should strengthen"],
+        "gold_2027_c": ["will weaken"]
+      },
+      "why": "Opposite directional calls on the same demand segment and year."
+    },
+    {
+      "gt_id": "GT-X4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "2027 global mine supply",
+      "doc_ids": ["gold_2027_a", "gold_2027_b"],
+      "match_phrases": {
+        "gold_2027_a": ["3,650 tonnes"],
+        "gold_2027_b": ["3.35kt"]
+      },
+      "why": "Only detectable after unit normalization: 3.35kt = 3,350t vs 3,650t, an 8.2% gap. Tests that kt/t scaling is handled in Python, not guessed by the model.",
+      "requires_unit_normalization": true
+    },
+
+    {
+      "gt_id": "GT-T1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "CONDITIONAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["REJECTED", "DOWNGRADED"],
+      "subject": "Gold price under dollar-index scenarios",
+      "doc_ids": ["gold_2027_b", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_b": ["$3,800"],
+        "gold_2027_c": ["$2,600"]
+      },
+      "why": "TRAP. A $1,200 gap looks like the biggest clash in the corpus, but each figure is explicitly conditioned on an opposite dollar scenario (DXY<95 vs DXY>105). Both can be true. This is the headline demo case: naive prompting flags it with high confidence.",
+      "trap_class": "conditional_scenarios"
+    },
+    {
+      "gt_id": "GT-T2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["DOWNGRADED", "REJECTED"],
+      "subject": "End-2026 fed funds rate projection",
+      "doc_ids": ["gold_2027_a", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_a": ["4.25%"],
+        "gold_2027_c": ["3.75%"]
+      },
+      "why": "TRAP. 4.25% vs 3.75% for the same quantity, but document C is five months newer and says in-line that it replaces the January projection. An update, not a disagreement.",
+      "trap_class": "superseded_update"
+    },
+    {
+      "gt_id": "GT-T3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "must_not_be_contradiction": true,
+      "accept_verifier_status": ["REJECTED", "NOT_CHECKED"],
+      "subject": "2026 central bank gold purchases",
+      "doc_ids": ["gold_2027_a", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_a": ["1,180 tonnes"],
+        "gold_2027_c": ["1.18kt"]
+      },
+      "why": "TRAP. 1,180 tonnes and 1.18kt are the SAME number written two ways. Deterministic normalization must collapse these to agreement before any model is asked. If this ever surfaces as a contradiction, the numeric layer is broken.",
+      "trap_class": "scale_mismatch",
+      "requires_unit_normalization": true
+    },
+
+    {
+      "gt_id": "GT-C1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Central banks remain net buyers of gold",
+      "doc_ids": ["gold_2027_a", "gold_2027_b", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_a": ["Central banks added"],
+        "gold_2027_b": ["net buyers"],
+        "gold_2027_c": ["Central bank purchases"]
+      },
+      "why": "Unanimous across all three sources, and each frames it as the structural support for price."
+    },
+    {
+      "gt_id": "GT-C2",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "ETF inflows resumed in 2026",
+      "doc_ids": ["gold_2027_a", "gold_2027_b", "gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_a": ["turned positive in 2026"],
+        "gold_2027_b": ["resumed during 2026"],
+        "gold_2027_c": ["resumed in 2026"]
+      },
+      "why": "Unanimous, though B attaches a procyclicality caveat. Partial caveats must not break consensus detection."
+    },
+    {
+      "gt_id": "GT-C3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Mine supply growth remains constrained",
+      "doc_ids": ["gold_2027_a", "gold_2027_b"],
+      "match_phrases": {
+        "gold_2027_a": ["Growth remains constrained"],
+        "gold_2027_b": ["Supply growth remains constrained"]
+      },
+      "why": "Majority (2 of 3) consensus. Note A and B agree on direction here while contradicting each other on magnitude (GT-X4) - both findings should coexist."
+    },
+
+    {
+      "gt_id": "GT-U1",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Proposed Ghana gold export levy",
+      "doc_ids": ["gold_2027_a"],
+      "match_phrases": {
+        "gold_2027_a": ["export levy"]
+      },
+      "why": "Only A raises it. A concrete supply risk no other source mentions."
+    },
+    {
+      "gt_id": "GT-U2",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Gold-silver ratio compression",
+      "doc_ids": ["gold_2027_b"],
+      "match_phrases": {
+        "gold_2027_b": ["gold-silver ratio"]
+      },
+      "why": "Only B offers this as an alternative trade expression."
+    },
+    {
+      "gt_id": "GT-U3",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Turkish recycling supply surge",
+      "doc_ids": ["gold_2027_c"],
+      "match_phrases": {
+        "gold_2027_c": ["Turkey"]
+      },
+      "why": "Only C quantifies scrap supply, and it is the only supply-side factor mentioned that is already in effect rather than prospective."
+    }
+  ],
+
+  "summary_counts": {
+    "true_contradictions": 4,
+    "traps": 3,
+    "consensus": 3,
+    "unique": 3,
+    "by_type": {"DIRECT": 2, "NUMERIC": 2, "TEMPORAL": 0, "CONDITIONAL": 0}
+  }
+}

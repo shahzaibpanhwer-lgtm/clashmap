@@ -1,0 +1,124 @@
+"""Pipeline tracing.
+
+Every agent runs inside a ``Tracer.step(...)`` context. The resulting list of
+``TraceStep`` is what the UI animates, and what shows judges that this is a
+multi-step agent pipeline rather than one prompt: per-agent counts, model used,
+token spend, retries (self-correction) and timings.
+
+The tracer is mutated live, so a polling ``GET /analyses/{id}/trace`` sees
+progress while the run is still going.
+"""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from typing import Iterator
+
+from backend.models.schemas import AgentName, TraceStep
+
+logger = logging.getLogger("clashmap.trace")
+
+
+class StepHandle:
+    """Handle given to an agent so it can report what it did."""
+
+    def __init__(self, step: TraceStep, lock: threading.Lock) -> None:
+        self._step = step
+        self._lock = lock
+
+    @property
+    def step(self) -> TraceStep:
+        return self._step
+
+    def set_inputs(self, n: int) -> None:
+        with self._lock:
+            self._step.inputs_count = n
+
+    def set_outputs(self, n: int) -> None:
+        with self._lock:
+            self._step.outputs_count = n
+
+    def set_model(self, model: str) -> None:
+        with self._lock:
+            self._step.model = model
+
+    def note(self, message: str) -> None:
+        with self._lock:
+            self._step.message = message
+
+    def detail(self, **kwargs: int | str | float) -> None:
+        with self._lock:
+            self._step.detail.update(kwargs)
+
+    def record_llm_call(
+        self,
+        *,
+        prompt_tokens: int | None = None,
+        output_tokens: int | None = None,
+        retries: int = 0,
+    ) -> None:
+        """Accumulate usage from one LLM call (thread-safe: agents fan out)."""
+        with self._lock:
+            self._step.llm_calls += 1
+            self._step.retries += retries
+            if prompt_tokens:
+                self._step.prompt_tokens = (self._step.prompt_tokens or 0) + prompt_tokens
+            if output_tokens:
+                self._step.output_tokens = (self._step.output_tokens or 0) + output_tokens
+
+
+class Tracer:
+    """Collects ``TraceStep``s for one analysis run."""
+
+    def __init__(self) -> None:
+        self._steps: list[TraceStep] = []
+        self._lock = threading.Lock()
+
+    @property
+    def steps(self) -> list[TraceStep]:
+        with self._lock:
+            return list(self._steps)
+
+    def snapshot(self) -> list[TraceStep]:
+        """Deep-ish copy safe to serialize while the run is in flight."""
+        with self._lock:
+            return [s.model_copy(deep=True) for s in self._steps]
+
+    @contextmanager
+    def step(self, agent: AgentName, *, message: str = "") -> Iterator[StepHandle]:
+        with self._lock:
+            step = TraceStep(
+                step_index=len(self._steps), agent=agent, message=message
+            )
+            self._steps.append(step)
+        handle = StepHandle(step, self._lock)
+        started = time.perf_counter()
+        logger.info("[%s] start", agent.value)
+        try:
+            yield handle
+        except Exception as exc:  # noqa: BLE001 - recorded then re-raised
+            with self._lock:
+                step.status = "FAILED"
+                step.error = f"{type(exc).__name__}: {exc}"
+                step.finished_at = datetime.now(timezone.utc)
+                step.duration_ms = int((time.perf_counter() - started) * 1000)
+            logger.exception("[%s] failed", agent.value)
+            raise
+        else:
+            with self._lock:
+                step.status = "OK"
+                step.finished_at = datetime.now(timezone.utc)
+                step.duration_ms = int((time.perf_counter() - started) * 1000)
+            logger.info(
+                "[%s] ok in %sms (in=%d out=%d llm=%d retries=%d)",
+                agent.value,
+                step.duration_ms,
+                step.inputs_count,
+                step.outputs_count,
+                step.llm_calls,
+                step.retries,
+            )

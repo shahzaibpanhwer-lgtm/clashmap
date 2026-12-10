@@ -1,0 +1,92 @@
+"""Runtime configuration, loaded from environment / .env.
+
+Model names are deliberately NOT hardcoded in agent code -- Gemini model IDs
+change often. Run ``python -m backend.scripts.list_models`` to see what your
+key actually serves, then set these.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+BACKEND_ROOT = Path(__file__).resolve().parent
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(REPO_ROOT / ".env", BACKEND_ROOT / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # -- credentials -------------------------------------------------------
+    gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
+    gcp_project_id: str = Field(default="", alias="GCP_PROJECT_ID")
+
+    # -- models ------------------------------------------------------------
+    # Cheap+fast for high-volume per-document work.
+    extractor_model: str = Field(default="gemini-3.8-flash", alias="EXTRACTOR_MODEL")
+    aligner_model: str = Field(default="gemini-3.8-flash", alias="ALIGNER_MODEL")
+    judge_model: str = Field(default="gemini-3.8-flash", alias="JUDGE_MODEL")
+    # Stronger model for the verifier: it must be able to overrule the judge.
+    verifier_model: str = Field(
+        default="gemini-3.1-pro-preview", alias="VERIFIER_MODEL"
+    )
+    reporter_model: str = Field(default="gemini-3.1-pro-preview", alias="REPORTER_MODEL")
+    embedding_model: str = Field(default="gemini-embedding-2", alias="EMBEDDING_MODEL")
+    embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM")
+
+    # -- pipeline tuning ---------------------------------------------------
+    align_similarity_threshold: float = Field(
+        default=0.72, alias="ALIGN_SIMILARITY_THRESHOLD"
+    )
+    align_top_k: int = Field(
+        default=4,
+        alias="ALIGN_TOP_K",
+        description="Neighbours considered per claim, per other document.",
+    )
+    numeric_tolerance: float = Field(
+        default=0.02,
+        alias="NUMERIC_TOLERANCE",
+        description="Relative gap below which two figures count as agreeing.",
+    )
+    max_documents: int = Field(default=4, alias="MAX_DOCUMENTS")
+    max_concurrency: int = Field(default=4, alias="MAX_CONCURRENCY")
+
+    # -- resilience --------------------------------------------------------
+    llm_max_attempts: int = Field(default=4, alias="LLM_MAX_ATTEMPTS")
+    llm_backoff_base: float = Field(default=1.5, alias="LLM_BACKOFF_BASE")
+    llm_timeout_s: float = Field(default=120.0, alias="LLM_TIMEOUT_S")
+
+    # -- storage -----------------------------------------------------------
+    storage_backend: str = Field(
+        default="local", alias="STORAGE_BACKEND", description="'local' or 'firestore'"
+    )
+    local_storage_dir: Path = Field(
+        default=REPO_ROOT / ".data", alias="LOCAL_STORAGE_DIR"
+    )
+    gcs_bucket: str = Field(default="", alias="GCS_BUCKET")
+
+    # -- app ---------------------------------------------------------------
+    cors_origins: str = Field(
+        default="http://localhost:5173,http://127.0.0.1:5173", alias="CORS_ORIGINS"
+    )
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def has_api_key(self) -> bool:
+        return bool(self.gemini_api_key.strip())
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]

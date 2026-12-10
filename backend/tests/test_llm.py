@@ -1,0 +1,232 @@
+"""Tests for transport retry and schema self-correction.
+
+Both run entirely offline against a fake client, so the resilience behaviour is
+verified without spending quota -- and stays verified on a laptop with no key.
+"""
+
+import pytest
+from pydantic import BaseModel
+
+from backend.config import Settings
+from backend.llm.provider import GeminiProvider, LLMError
+from backend.llm.retry import is_retryable, retry_call
+
+
+class Answer(BaseModel):
+    subject: str
+    confidence: float
+
+
+# -- retry_call ------------------------------------------------------------
+
+
+class Boom(Exception):
+    def __init__(self, code: int) -> None:
+        super().__init__(f"http {code}")
+        self.code = code
+
+
+def test_retry_call_returns_first_success():
+    calls = []
+    assert retry_call(lambda: (calls.append(1), "ok")[1], sleep=lambda _: None) == "ok"
+    assert len(calls) == 1
+
+
+def test_retry_call_retries_then_succeeds():
+    attempts = {"n": 0}
+
+    def flaky():
+        attempts["n"] += 1
+        if attempts["n"] < 3:
+            raise Boom(429)
+        return "ok"
+
+    assert retry_call(flaky, sleep=lambda _: None) == "ok"
+    assert attempts["n"] == 3
+
+
+def test_retry_call_gives_up_after_max_attempts():
+    with pytest.raises(Boom):
+        retry_call(lambda: (_ for _ in ()).throw(Boom(503)), max_attempts=2, sleep=lambda _: None)
+
+
+def test_retry_call_does_not_retry_client_errors():
+    """A bad model name must fail loudly, not burn four attempts of quota."""
+    attempts = {"n": 0}
+
+    def bad_request():
+        attempts["n"] += 1
+        raise Boom(404)
+
+    with pytest.raises(Boom):
+        retry_call(bad_request, sleep=lambda _: None)
+    assert attempts["n"] == 1
+
+
+def test_retry_call_sleeps_with_growing_backoff():
+    slept: list[float] = []
+    with pytest.raises(Boom):
+        retry_call(
+            lambda: (_ for _ in ()).throw(Boom(500)),
+            max_attempts=4,
+            base=2.0,
+            sleep=slept.append,
+        )
+    assert len(slept) == 3
+    assert slept[0] < slept[-1]  # jittered, but trending up
+
+
+@pytest.mark.parametrize(
+    ("exc", "expected"),
+    [
+        (Boom(429), True),
+        (Boom(503), True),
+        (Boom(400), False),
+        (Boom(401), False),
+        (TimeoutError("slow"), True),
+        (RuntimeError("model is overloaded"), True),
+        (RuntimeError("invalid argument"), False),
+    ],
+)
+def test_is_retryable(exc, expected):
+    assert is_retryable(exc) is expected
+
+
+# -- structured generation + self-correction -------------------------------
+
+
+class FakeResponse:
+    def __init__(self, *, parsed=None, text=None, prompt_tokens=10, output_tokens=5):
+        self.parsed = parsed
+        self.text = text
+        self.usage_metadata = type(
+            "U",
+            (),
+            {
+                "prompt_token_count": prompt_tokens,
+                "candidates_token_count": output_tokens,
+            },
+        )()
+
+
+class FakeModels:
+    def __init__(self, responses):
+        self._responses = list(responses)
+        self.prompts: list[str] = []
+
+    def generate_content(self, *, model, contents, config):
+        self.prompts.append(contents)
+        result = self._responses.pop(0)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+
+class FakeClient:
+    def __init__(self, responses):
+        self.models = FakeModels(responses)
+
+
+def build_provider(responses) -> tuple[GeminiProvider, FakeClient]:
+    # Near-zero backoff: the sleep behaviour is covered by the retry_call
+    # tests above, and real sleeps have no place in a unit suite.
+    provider = GeminiProvider(
+        Settings(GEMINI_API_KEY="test", LLM_BACKOFF_BASE=0.001)
+    )
+    client = FakeClient(responses)
+    provider._client = client
+    return provider, client
+
+
+def test_generate_structured_returns_parsed_object():
+    answer = Answer(subject="gold", confidence=0.9)
+    provider, client = build_provider([FakeResponse(parsed=answer)])
+
+    result = provider.generate_structured(
+        prompt="p", schema=Answer, model="fake-model"
+    )
+
+    assert result.data is answer
+    assert result.usage.calls == 1
+    assert result.usage.retries == 0
+    assert result.usage.prompt_tokens == 10
+    assert len(client.models.prompts) == 1
+
+
+def test_generate_structured_falls_back_to_raw_json():
+    """Some responses arrive unparsed; valid JSON in .text is still fine."""
+    provider, _ = build_provider(
+        [FakeResponse(text='{"subject": "gold", "confidence": 0.5}')]
+    )
+    result = provider.generate_structured(
+        prompt="p", schema=Answer, model="fake-model"
+    )
+    assert result.data.subject == "gold"
+    assert result.usage.retries == 0
+
+
+def test_generate_structured_self_corrects_once():
+    """The headline behaviour: a bad response is re-asked with the error."""
+    provider, client = build_provider(
+        [
+            FakeResponse(text='{"subject": "gold"}'),  # missing confidence
+            FakeResponse(parsed=Answer(subject="gold", confidence=0.7)),
+        ]
+    )
+
+    result = provider.generate_structured(
+        prompt="original prompt", schema=Answer, model="fake-model"
+    )
+
+    assert result.data.confidence == 0.7
+    assert result.usage.calls == 2
+    assert result.usage.retries == 1
+
+    repair = client.models.prompts[1]
+    assert "original prompt" in repair
+    assert "did not satisfy the required JSON schema" in repair
+    assert "confidence" in repair  # the validation error was fed back
+    assert '{"subject": "gold"}' in repair  # and so was the bad output
+
+
+def test_generate_structured_gives_up_after_second_failure():
+    provider, client = build_provider(
+        [FakeResponse(text="not json at all"), FakeResponse(text="still not json")]
+    )
+    with pytest.raises(LLMError, match="invalid output twice"):
+        provider.generate_structured(prompt="p", schema=Answer, model="fake-model")
+    assert len(client.models.prompts) == 2
+
+
+def test_generate_structured_retries_transport_errors_transparently():
+    provider, client = build_provider(
+        [Boom(503), FakeResponse(parsed=Answer(subject="gold", confidence=0.1))]
+    )
+    result = provider.generate_structured(
+        prompt="p", schema=Answer, model="fake-model"
+    )
+    assert result.data.subject == "gold"
+    # A transport retry is not a self-correction: it must not inflate the count.
+    assert result.usage.retries == 0
+
+
+def test_embed_returns_vectors():
+    class FakeEmbedding:
+        def __init__(self, values):
+            self.values = values
+
+    class EmbedModels:
+        def embed_content(self, *, model, contents, config):
+            return type(
+                "R", (), {"embeddings": [FakeEmbedding([0.1, 0.2]) for _ in contents]}
+            )()
+
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    provider._client = type("C", (), {"models": EmbedModels()})()
+
+    assert provider.embed(["a", "b"]) == [[0.1, 0.2], [0.1, 0.2]]
+
+
+def test_embed_short_circuits_on_empty_input():
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    assert provider.embed([]) == []  # no client needed

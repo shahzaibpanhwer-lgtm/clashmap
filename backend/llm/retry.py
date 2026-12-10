@@ -1,0 +1,84 @@
+"""Retry helpers for flaky LLM transport.
+
+Two distinct failure modes, deliberately handled separately:
+
+* **Transport failures** (429 rate limit, 5xx, timeouts) -- retry the identical
+  request with exponential backoff and jitter.
+* **Schema-validation failures** -- the model answered, but the answer did not
+  fit the Pydantic schema. Retrying identically is pointless; the provider
+  instead feeds the validation error back into the prompt. That lives in
+  ``provider.py`` and is counted as a *self-correction* in the trace.
+"""
+
+from __future__ import annotations
+
+import logging
+import random
+import time
+from typing import Callable, TypeVar
+
+logger = logging.getLogger("clashmap.llm.retry")
+
+T = TypeVar("T")
+
+# HTTP codes worth retrying: rate limited, or a transient server problem.
+RETRYABLE_STATUS = {408, 409, 429, 500, 502, 503, 504}
+
+
+def is_retryable(exc: BaseException) -> bool:
+    """True if ``exc`` looks transient rather than a bug in our request."""
+    code = getattr(exc, "code", None)
+    if isinstance(code, int):
+        return code in RETRYABLE_STATUS
+    if isinstance(exc, (TimeoutError, ConnectionError)):
+        return True
+    text = f"{type(exc).__name__} {exc}".lower()
+    markers = (
+        "deadline",
+        "timeout",
+        "unavailable",
+        "overloaded",
+        "rate limit",
+        "resource_exhausted",
+        "too many requests",
+        "connection reset",
+        "temporarily",
+    )
+    return any(m in text for m in markers)
+
+
+def retry_call(
+    fn: Callable[[], T],
+    *,
+    max_attempts: int = 4,
+    base: float = 1.5,
+    max_sleep: float = 30.0,
+    label: str = "llm",
+    sleep: Callable[[float], None] = time.sleep,
+) -> T:
+    """Call ``fn``, retrying transient failures with exponential backoff.
+
+    Non-retryable errors (bad request, auth, not-found) are raised immediately
+    so a typo in a model name fails loudly instead of burning the quota.
+    """
+    last: BaseException | None = None
+    for attempt in range(1, max_attempts + 1):
+        try:
+            return fn()
+        except BaseException as exc:  # noqa: BLE001 - re-raised below
+            last = exc
+            if not is_retryable(exc) or attempt == max_attempts:
+                raise
+            delay = min(base ** attempt, max_sleep)
+            delay *= 0.5 + random.random()  # jitter: avoid thundering herd
+            logger.warning(
+                "%s attempt %d/%d failed (%s); retrying in %.1fs",
+                label,
+                attempt,
+                max_attempts,
+                type(exc).__name__,
+                delay,
+            )
+            sleep(delay)
+    assert last is not None
+    raise last
