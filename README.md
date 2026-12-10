@@ -1,1 +1,177 @@
-# clashmap
+# ClashMap
+
+**Multi-source document synthesis & contradiction detection agent.**
+S&P Global PS-04 · BuilderSpace Challenge 2026
+
+Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
+they genuinely contradict each other, and what each one uniquely says — with
+every claim linked back to the exact sentence it came from.
+
+---
+
+## Why this isn't just prompting
+
+Ask an LLM "do these documents contradict each other?" and it will say yes far
+too often. It flags updated forecasts as disagreements, treats scenarios with
+different stated conditions as clashes, and cannot reliably tell `1,180 tonnes`
+from `1.18kt`. Three design decisions address that directly.
+
+**1. A verifier that can overrule the judge.** Every candidate contradiction is
+re-examined by a separate agent that runs on a stronger model, sees the full
+surrounding paragraphs rather than the bare claim, and is prompted to look for
+reasons to reject. It returns `CONFIRMED`, `REJECTED` or `DOWNGRADED`. The UI
+shows what it threw out and why — the rejection count is the headline number.
+
+**2. A contradiction taxonomy.** Every finding is typed, because the four types
+mean different things to an analyst:
+
+| Type | Meaning | Really a contradiction? |
+|---|---|---|
+| `DIRECT` | Opposite claims — "prices rise" vs "prices fall" | Yes |
+| `NUMERIC` | Different figures for the same quantity | Yes, once units are normalized |
+| `TEMPORAL` | Different time frames, or an older vs newer statement | Usually an **update** |
+| `CONDITIONAL` | Both hold under different stated conditions | **No** — downgraded or rejected |
+
+**3. Evidence-first.** Every claim carries its exact quote plus document id,
+paragraph index and character offsets, so the UI can show both sides in
+context. A quote that cannot be located in its source document is treated as a
+hallucination and dropped.
+
+### Numbers are compared in Python, not by the model
+
+The single highest-value piece of determinism in the system. `backend/ingest/normalize.py`
+parses figures into `(value, canonical_unit)` and compares them with tolerance:
+
+```
+1,180 tonnes  vs  1.18kt   →  AGREE      (same number, two notations)
+3,650 tonnes  vs  3.35kt   →  DIFFER     (8.2% apart — a real disagreement)
+15%           vs  90 tonnes →  INCOMPARABLE
+```
+
+The agents propose; this module disposes.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Upload 2-4 docs] --> I[Ingest]
+    I -->|paragraphs + offsets| E[Extractor]
+    E -->|atomic claims| A[Aligner]
+    A -->|candidate groups| J[Judge]
+    J -->|candidate findings| V[Verifier]
+    V -->|verified findings| R[Reporter]
+    R --> O[Summary · matrix · evidence · takeaways]
+
+    N[normalize.py<br/>deterministic units] -.-> J
+    N -.-> V
+    T[(Trace)] -.- E & A & J & V & R
+```
+
+| Agent | Job | Model lane |
+|---|---|---|
+| **Ingest** | Parse PDF/TXT/MD/JSON, split into paragraphs with char offsets | — |
+| **Extractor** | Pull atomic claims with subject, value, unit, time, conditions, quote | Flash |
+| **Aligner** | Embed claims, block by similarity, group what's about the same subject | Flash + embeddings |
+| **Judge** | Per group: `AGREE` / `CONTRADICT` / `UNIQUE`, with type and confidence | Flash |
+| **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **Pro** |
+| **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | Pro |
+
+Alignment is blocked rather than quadratic: claims are embedded, each one is
+compared only with its top-k nearest neighbours in *other* documents above a
+similarity threshold, and the LLM is asked to confirm only the groups that
+survive. For 40 claims that's ~60 confirmations instead of 780 blind pairs.
+
+---
+
+## Quick start
+
+Requires Python 3.11+.
+
+```bash
+git clone <repo> && cd clashmap
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+```bash
+cp .env.example .env
+```
+
+Add your Gemini API key to `.env` (get one at https://aistudio.google.com/apikey).
+
+Then confirm the model IDs in `.env` are ones your key can actually serve —
+Gemini model names change often, so never trust a default:
+
+```bash
+python -m backend.scripts.list_models
+```
+
+```bash
+pytest
+```
+
+106 tests should pass. Everything above runs **without** an API key except
+`list_models`.
+
+---
+
+## Repository layout
+
+```
+backend/
+  agents/      extractor · aligner · judge · verifier · reporter
+    prompts/   versioned prompt templates (*.md) — tune without touching Python
+  app/         FastAPI routes
+  pipeline/    orchestrator + trace logging
+  models/      Pydantic schemas (the contract between agents)
+  ingest/      parsing, chunking, quote location, unit normalization
+  llm/         Gemini provider, retry, self-correction
+  storage/     local-file and Firestore backends
+  eval/        scores the pipeline against the answer key
+  tests/
+    fixtures/  synthetic corpus + answer_key.json
+frontend/      React + Vite + TypeScript + Tailwind
+```
+
+---
+
+## The labelled test set
+
+`backend/tests/fixtures/` holds three synthetic advisor reports on the 2027
+gold outlook, plus `answer_key.json` recording 13 expected findings: 4 true
+contradictions, 3 traps, 3 consensus points and 3 unique insights.
+
+**The answer key was written before any agent existed.** That ordering is
+deliberate — if the corpus were authored after seeing pipeline output, the
+prompts would be tuned to fit it and the eval numbers would mean nothing.
+
+The three traps are the interesting part, because each one is a false positive
+that naive prompting produces:
+
+| Trap | What it looks like | What it is |
+|---|---|---|
+| `GT-T1` | `$3,800/oz` vs `$2,600/oz` — a $1,200 gap | Two scenarios, explicitly conditioned on opposite dollar paths |
+| `GT-T2` | `4.25%` vs `3.75%` for the same quantity | The newer document says in-line that it supersedes the older |
+| `GT-T3` | `1,180 tonnes` vs `1.18kt` | The same number written two ways |
+
+A verifier that confirms any of these is not working.
+
+---
+
+## Status
+
+- [x] **Phase 0** — schemas, config, Gemini provider, retry + self-correction, trace
+- [x] **Phase 1** — labelled corpus + answer key, ingest, unit normalization
+- [ ] **Phase 2** — extractor + aligner
+- [ ] **Phase 3** — judge + verifier + eval *(the phase that decides the demo)*
+- [ ] **Phase 4** — reporter + FastAPI
+- [ ] **Phase 5** — frontend
+- [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting
+- [ ] **Phase 7** — polish, demo script
+
+## Out of scope for the MVP
+
+User accounts, learning from feedback, more than 4 documents, OCR for scanned
+PDFs, multi-language.

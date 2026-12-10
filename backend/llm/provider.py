@@ -1,0 +1,215 @@
+"""Gemini access: structured generation + embeddings.
+
+Everything the agents need from an LLM goes through ``LLMProvider``. Agents
+never touch the SDK directly, which keeps them unit-testable against
+``FakeProvider`` and means a model/provider swap is a one-file change.
+
+Two behaviours matter for the demo:
+
+* **Structured output.** We pass a Pydantic model as the response schema, so we
+  parse JSON rather than scraping prose.
+* **Self-correction.** If the response still fails validation, we re-ask once
+  with the validation error appended, and count the retry in the trace.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
+from typing import Any, Sequence, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from backend.config import Settings, get_settings
+from backend.llm.retry import retry_call
+
+logger = logging.getLogger("clashmap.llm")
+
+TModel = TypeVar("TModel", bound=BaseModel)
+
+
+class LLMError(RuntimeError):
+    """Raised when a call cannot be salvaged by retry or self-correction."""
+
+
+@dataclass
+class Usage:
+    """Token accounting for one logical call (including any retry)."""
+
+    prompt_tokens: int = 0
+    output_tokens: int = 0
+    calls: int = 0
+    retries: int = 0
+
+
+@dataclass
+class StructuredResult:
+    """A validated model plus what it cost."""
+
+    data: Any
+    usage: Usage = field(default_factory=Usage)
+
+
+REPAIR_TEMPLATE = """Your previous response did not satisfy the required JSON schema.
+
+Validation errors:
+{errors}
+
+Your previous response:
+{previous}
+
+Return ONLY corrected JSON matching the schema. Do not explain the fix."""
+
+
+class LLMProvider(ABC):
+    """Interface the agents program against."""
+
+    @abstractmethod
+    def generate_structured(
+        self,
+        *,
+        prompt: str,
+        schema: type[TModel],
+        model: str,
+        system_instruction: str | None = None,
+        temperature: float = 0.0,
+    ) -> StructuredResult: ...
+
+    @abstractmethod
+    def embed(
+        self, texts: Sequence[str], *, model: str | None = None
+    ) -> list[list[float]]: ...
+
+
+class GeminiProvider(LLMProvider):
+    """Real Gemini-backed provider."""
+
+    def __init__(self, settings: Settings | None = None) -> None:
+        self.settings = settings or get_settings()
+        self._client: Any = None
+
+    # -- client ------------------------------------------------------------
+
+    @property
+    def client(self) -> Any:
+        if self._client is None:
+            from google import genai
+
+            key = self.settings.gemini_api_key.strip()
+            if not key:
+                # In a proxied cloud session the real key is injected into the
+                # request header; the SDK still refuses to construct without
+                # something here.
+                key = "placeholder-key-injected-by-proxy"
+            self._client = genai.Client(api_key=key)
+        return self._client
+
+    # -- generation --------------------------------------------------------
+
+    def generate_structured(
+        self,
+        *,
+        prompt: str,
+        schema: type[TModel],
+        model: str,
+        system_instruction: str | None = None,
+        temperature: float = 0.0,
+    ) -> StructuredResult:
+        from google.genai import types
+
+        usage = Usage()
+
+        def build_config() -> Any:
+            return types.GenerateContentConfig(
+                response_mime_type="application/json",
+                response_schema=schema,
+                temperature=temperature,
+                system_instruction=system_instruction,
+            )
+
+        def call(contents: str) -> Any:
+            return self.client.models.generate_content(
+                model=model, contents=contents, config=build_config()
+            )
+
+        raw_text = ""
+        current = prompt
+        # attempt 0 = original ask, attempt 1 = self-correction with the error
+        for attempt in range(2):
+            response = retry_call(
+                lambda: call(current),
+                max_attempts=self.settings.llm_max_attempts,
+                base=self.settings.llm_backoff_base,
+                label=f"generate[{model}]",
+            )
+            usage.calls += 1
+            self._tally(usage, response)
+
+            parsed = getattr(response, "parsed", None)
+            if isinstance(parsed, schema):
+                usage.retries = attempt
+                return StructuredResult(data=parsed, usage=usage)
+
+            raw_text = (getattr(response, "text", None) or "").strip()
+            try:
+                return StructuredResult(
+                    data=schema.model_validate(json.loads(raw_text)), usage=usage
+                )
+            except (ValidationError, json.JSONDecodeError) as exc:
+                if attempt == 1:
+                    raise LLMError(
+                        f"{model} returned invalid output twice: {exc}"
+                    ) from exc
+                logger.warning("%s: invalid output, self-correcting", model)
+                usage.retries += 1
+                current = (
+                    prompt
+                    + "\n\n"
+                    + REPAIR_TEMPLATE.format(
+                        errors=str(exc)[:2000], previous=raw_text[:4000]
+                    )
+                )
+
+        raise LLMError(f"{model} produced no valid output")
+
+    @staticmethod
+    def _tally(usage: Usage, response: Any) -> None:
+        meta = getattr(response, "usage_metadata", None)
+        if meta is None:
+            return
+        usage.prompt_tokens += getattr(meta, "prompt_token_count", 0) or 0
+        usage.output_tokens += getattr(meta, "candidates_token_count", 0) or 0
+
+    # -- embeddings --------------------------------------------------------
+
+    def embed(
+        self, texts: Sequence[str], *, model: str | None = None
+    ) -> list[list[float]]:
+        from google.genai import types
+
+        if not texts:
+            return []
+        model = model or self.settings.embedding_model
+
+        def call() -> Any:
+            return self.client.models.embed_content(
+                model=model,
+                contents=list(texts),
+                config=types.EmbedContentConfig(
+                    output_dimensionality=self.settings.embedding_dim
+                ),
+            )
+
+        response = retry_call(
+            call,
+            max_attempts=self.settings.llm_max_attempts,
+            base=self.settings.llm_backoff_base,
+            label=f"embed[{model}]",
+        )
+        return [list(e.values) for e in response.embeddings]
+
+
+def get_provider(settings: Settings | None = None) -> LLMProvider:
+    return GeminiProvider(settings)
