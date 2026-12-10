@@ -18,6 +18,7 @@ axes at once:
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from itertools import combinations
@@ -76,6 +77,96 @@ class VerifierDecision(BaseModel):
         return self
 
 
+class VerifierChecks(BaseModel):
+    """What the verifier model answers: one field per check, in order.
+
+    The model does not pick the status. It answers each question, and
+    ``decide`` applies them in a fixed order. That makes the procedure
+    auditable and stops a model from jumping from "the figures differ"
+    straight to "confirmed" without considering dates or conditions -- which
+    the fast model did when asked for a status directly.
+    """
+
+    same_subject: bool = Field(
+        description="True if the claims concern the same quantity, entity or question."
+    )
+    figures_equivalent: bool = Field(
+        description="True if the figures match once units are normalized; false if none."
+    )
+    different_conditions: bool = Field(
+        description="True if each claim rests on a different stated condition or scenario."
+    )
+    newer_source_cites_development: bool = Field(
+        description=(
+            "True if the newer source names a specific event, decision or data "
+            "release as the basis for its view (e.g. 'following the March cut')."
+        )
+    )
+    older_source_predates_development: bool = Field(
+        description=(
+            "True if the older source was published before that development, so "
+            "it could not have taken it into account."
+        )
+    )
+    different_periods: bool = Field(
+        description="True if the claims are about different time periods."
+    )
+    both_can_be_true: bool = Field(
+        description="True if both claims could hold at the same time."
+    )
+    clash_type: Literal["DIRECT", "NUMERIC"] = Field(
+        description="If a real clash: DIRECT (opposite/exclusive) or NUMERIC (figures)."
+    )
+    confidence: float = Field(description="0 to 1, confidence in these answers.")
+    reason: str = Field(description="One or two sentences for an analyst.")
+
+    def decide(
+        self, judge_type: str | None, revision_cue: bool = False
+    ) -> tuple[VerifierDecision, str]:
+        """Apply the checks in order; return the decision and the deciding rule.
+
+        ``revision_cue`` is the deterministic finding that the newer claim's
+        own paragraph uses update language. The staleness rule needs both it
+        and the model's two timing answers: on its own the model once tied a
+        development mentioned in a *neighbouring* paragraph to the wrong claim
+        and downgraded a real contradiction.
+        """
+        kept = judge_type if judge_type in TRUE_CONTRADICTIONS + EXPLAINED_DIFFERENCES else self.clash_type
+
+        def ruling(status: str, ctype: str, rule: str) -> tuple[VerifierDecision, str]:
+            return (
+                VerifierDecision(
+                    status=status, contradiction_type=ctype,
+                    confidence=self.confidence, reason=self.reason,
+                ),
+                rule,
+            )
+
+        if not self.same_subject:
+            return ruling("REJECTED", kept, "different_subject")
+        if self.figures_equivalent:
+            return ruling("REJECTED", kept, "figures_equivalent")
+        if self.different_conditions:
+            return ruling("DOWNGRADED", "CONDITIONAL", "different_conditions")
+        if (
+            revision_cue
+            and self.newer_source_cites_development
+            and self.older_source_predates_development
+        ):
+            # Two factual questions, combined here rather than asking the model
+            # "is this an update?" -- asked that way, the fast model decided a
+            # source revising its OWN earlier forecast did not count.
+            return ruling("DOWNGRADED", "TEMPORAL", "older_view_predates_development")
+        if self.different_periods:
+            return ruling("DOWNGRADED", "TEMPORAL", "different_periods")
+        if self.both_can_be_true:
+            return ruling("REJECTED", kept, "both_can_be_true")
+        # Confirming does not re-type: "cut twice" vs "no cuts" is DIRECT or
+        # NUMERIC depending on taste, and flipping it adds noise, not signal.
+        confirmed = judge_type if judge_type in TRUE_CONTRADICTIONS else self.clash_type
+        return ruling("CONFIRMED", confirmed, "genuine_clash")
+
+
 @dataclass(frozen=True)
 class NumericComparison:
     """A deterministic comparison of two claims' normalized figures."""
@@ -108,7 +199,7 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
         try:
             result = ctx.provider.generate_structured(
                 prompt=self.build_prompt(data, comparisons),
-                schema=VerifierDecision,
+                schema=VerifierChecks,
                 model=model,
             )
         except Exception as exc:  # noqa: BLE001
@@ -123,7 +214,11 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
             )
 
         ctx.step.record_usage(result.usage)
-        return self.apply(finding, result.data)
+        decision, rule = result.data.decide(
+            finding.contradiction_type, revision_cue=bool(revision_cues(data))
+        )
+        ctx.step.increment(f"rule_{rule}")
+        return self.apply(finding, decision)
 
     # -- deterministic path --------------------------------------------------
 
@@ -193,7 +288,7 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
             blocks.append("\n".join(lines))
 
         return render_prompt(
-            "verifier.v1",
+            "verifier.v2",
             subject=finding.subject,
             judge_type=finding.contradiction_type or "unspecified",
             judge_confidence=f"{finding.confidence:.2f}",
@@ -283,7 +378,65 @@ def describe_facts(task: VerificationTask, comparisons: list[NumericComparison])
                     f"- {newest[0]} is the newer source, by {days} days."
                 )
 
+    lines.extend(revision_cues(task))
+
     return "\n".join(lines) if lines else "- No figures, conditions or dates to compare."
+
+
+#: Language a source uses when it is updating a view in response to news. A
+#: plain-text tool for the verifier, like the unit normalizer: the model is
+#: told it is there, it does not have to notice it.
+_REVISION_CUE = re.compile(
+    r"\b(following|in light of|in the wake of|after the|since the"
+    r"|now (?:see|expect|forecast|project|estimate)s?"
+    r"|revis(?:e|ed|es|ing|ion)|replac(?:e|es|ed|ing)|updat(?:e|ed|es|ing)"
+    r"|supersed\w*|no longer|previously"
+    r"|earlier (?:forecast|projection|view|estimate)s?)\b",
+    re.IGNORECASE,
+)
+_SENTENCE = re.compile(r"(?<=[.!?])\s+")
+
+
+def revision_cues(task: VerificationTask) -> list[str]:
+    """Report revision language in the NEWER source's own paragraph.
+
+    Only the newest dated source is checked: a revision cue matters when the
+    view it updates is older than the sources it is being compared with.
+    """
+    dated = {
+        d.meta.doc_id: (d, _parse_date(d.meta.published))
+        for d in task.documents
+        if any(c.doc_id == d.meta.doc_id for c in task.claims)
+    }
+    known = {doc_id: when for doc_id, (_, when) in dated.items() if when}
+    if len(known) < 2:
+        return []
+    newest = max(known, key=known.get)
+    older = [doc_id for doc_id, when in known.items() if when < known[newest]]
+    if not older:
+        return []
+
+    document = dated[newest][0]
+    found: list[str] = []
+    for claim in task.claims:
+        if claim.doc_id != newest:
+            continue
+        paragraph = document.paragraph(claim.paragraph_index)
+        text = paragraph.text if paragraph else claim.quote
+        for sentence in _SENTENCE.split(text):
+            if _REVISION_CUE.search(sentence) and sentence not in found:
+                found.append(sentence.strip())
+    if not found:
+        return []
+
+    earlier = ", ".join(
+        f"{doc_id} ({dated[doc_id][0].meta.published})" for doc_id in sorted(older)
+    )
+    quoted = " ".join(f'"{s}"' for s in found[:3])
+    return [
+        f"- Revision cue: {newest}, the newer source ({document.meta.published}), "
+        f"frames its view as an update: {quoted} Published earlier: {earlier}."
+    ]
 
 
 def _opposed_stances(claims: list[Claim]) -> bool:

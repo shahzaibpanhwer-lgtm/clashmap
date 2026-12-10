@@ -12,7 +12,7 @@ import re
 from backend.agents.aligner import AlignmentDecision
 from backend.agents.extractor import ExtractedClaim, ExtractorOutput
 from backend.agents.judge import JudgedRelation, JudgeOutput
-from backend.agents.verifier import VerifierDecision
+from backend.agents.verifier import VerifierChecks
 from backend.ingest.parsers import build_document
 from backend.models.schemas import AgentName, AnalysisStatus
 from backend.pipeline.orchestrator import Pipeline
@@ -71,8 +71,11 @@ def pipeline(overrides: dict | None = None) -> tuple[Pipeline, FakeProvider]:
             reasoning="All forecast the 2027 average.",
         ),
         JudgeOutput: judge_says,
-        VerifierDecision: lambda p: VerifierDecision(
-            status="CONFIRMED", contradiction_type="NUMERIC", confidence=0.85,
+        VerifierChecks: lambda p: VerifierChecks(
+            same_subject=True, figures_equivalent=False, different_conditions=False,
+            newer_source_cites_development=False,
+            older_source_predates_development=False, different_periods=False, both_can_be_true=False,
+            clash_type="NUMERIC", confidence=0.85,
             reason="Unconditional forecasts for the same year that differ.",
         ),
     }
@@ -128,10 +131,10 @@ def test_unjudged_subjects_are_reported():
 
 
 def test_unverified_contradictions_are_reported():
-    def verifier_down(prompt: str) -> VerifierDecision:
+    def verifier_down(prompt: str) -> VerifierChecks:
         raise RuntimeError("429 per day")
 
-    pipe, _ = pipeline({VerifierDecision: verifier_down})
+    pipe, _ = pipeline({VerifierChecks: verifier_down})
     result = pipe.run([doc("a"), doc("b")])
 
     (finding,) = result.contradictions()

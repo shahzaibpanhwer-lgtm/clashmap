@@ -7,9 +7,11 @@ from backend.agents.base import RunContext
 from backend.agents.verifier import (
     VerificationTask,
     VerifierAgent,
+    VerifierChecks,
     VerifierDecision,
     _parse_date,
     compare_figures,
+    revision_cues,
 )
 from backend.ingest.parsers import build_document
 from backend.models.schemas import AgentName, Claim, Finding
@@ -30,6 +32,16 @@ def claim(cid, doc, quote, value=None, unit=None, **kw):
                  subject="s", norm_value=value, norm_unit=unit, **kw)
 
 
+def checks(**answers):
+    """Model answers for a genuine clash, overridden per test."""
+    base = dict(same_subject=True, figures_equivalent=False, different_conditions=False,
+                newer_source_cites_development=False,
+                older_source_predates_development=False, different_periods=False,
+                both_can_be_true=False, clash_type="NUMERIC", confidence=0.8, reason="r")
+    base.update(answers)
+    return VerifierChecks(**base)
+
+
 def finding(ctype="NUMERIC", ids=("a1", "c1")):
     return Finding(finding_id="f1", kind="CONTRADICTION", contradiction_type=ctype,
                    subject="fed funds rate end-2026", claim_ids=list(ids),
@@ -40,7 +52,7 @@ def run(claims, f, decide=None):
     def default(prompt):
         raise AssertionError("model should not have been called")
 
-    provider = FakeProvider({VerifierDecision: decide or default})
+    provider = FakeProvider({VerifierChecks: decide or default})
     tracer, step, manager = make_step(AgentName.VERIFIER)
     out = VerifierAgent().run(
         VerificationTask(finding=f, claims=claims, documents=[DOC_A, DOC_C]),
@@ -69,10 +81,9 @@ def test_differing_figures_go_to_the_model_with_the_gap_stated():
         claim("a1", "a", "fed funds rate finishing at 4.25%", 4.25, "percent"),
         claim("c1", "c", "fed funds rate ending 2026 at 3.75%", 3.75, "percent"),
     ]
-    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="TEMPORAL",
-                                        confidence=0.9, reason="C replaces A's January view.")
+    decide = lambda p: checks(newer_source_cites_development=True, older_source_predates_development=True, confidence=0.9, reason="C replaces A's January view.")
     out, provider, _ = run(claims, finding("NUMERIC"), decide)
-    prompt = provider.calls_for(VerifierDecision)[0]
+    prompt = provider.calls_for(VerifierChecks)[0]
     assert "DIFFER by 11.8%" in prompt
     assert out.verifier_status == "DOWNGRADED"
     assert out.contradiction_type == "TEMPORAL"
@@ -85,10 +96,9 @@ def test_prompt_includes_surrounding_context_and_which_source_is_newer():
         claim("a1", "a", "fed funds rate finishing at 4.25%", 4.25, "percent"),
         claim("c1", "c", "fed funds rate ending 2026 at 3.75%", 3.75, "percent"),
     ]
-    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="TEMPORAL",
-                                        confidence=0.9, reason="r")
+    decide = lambda p: checks(newer_source_cites_development=True, older_source_predates_development=True, confidence=0.9, reason="r")
     _, provider, _ = run(claims, finding(), decide)
-    prompt = provider.calls_for(VerifierDecision)[0]
+    prompt = provider.calls_for(VerifierChecks)[0]
     assert "This replaces our January projection" in prompt
     assert "## Rates" in prompt
     assert "c is the newer source, by 159 days" in prompt
@@ -99,8 +109,7 @@ def test_opposed_stances_are_not_auto_rejected_on_a_matching_figure():
         claim("a1", "a", "rates rise to 4%", 4, "percent", stance="positive"),
         claim("c1", "c", "rates fall to 4%", 4, "percent", stance="negative"),
     ]
-    decide = lambda p: VerifierDecision(status="CONFIRMED", contradiction_type="DIRECT",
-                                        confidence=0.7, reason="r")
+    decide = lambda p: checks(clash_type="DIRECT", confidence=0.7, reason="r")
     out, provider, _ = run(claims, finding("DIRECT"), decide)
     assert len(provider.prompts) == 1
     assert out.verifier_status == "CONFIRMED"
@@ -111,10 +120,9 @@ def test_conditions_are_surfaced_as_facts():
         claim("a1", "a", "gold tests $3,800", 3800, "usd_per_oz", conditions="If DXY < 95"),
         claim("c1", "c", "gold retreats to $2,600", 2600, "usd_per_oz", conditions="Should DXY > 105"),
     ]
-    decide = lambda p: VerifierDecision(status="DOWNGRADED", contradiction_type="CONDITIONAL",
-                                        confidence=0.95, reason="Opposite scenarios.")
+    decide = lambda p: checks(different_conditions=True, confidence=0.95, reason="Opposite scenarios.")
     out, provider, _ = run(claims, finding("NUMERIC"), decide)
-    prompt = provider.calls_for(VerifierDecision)[0]
+    prompt = provider.calls_for(VerifierChecks)[0]
     assert "Stated condition for a1: 'If DXY < 95'" in prompt
     assert out.contradiction_type == "CONDITIONAL"
 
@@ -164,3 +172,115 @@ def test_compare_figures_only_pairs_across_documents():
 def test_parse_date(raw, iso):
     parsed = _parse_date(raw)
     assert (parsed.isoformat() if parsed else None) == iso
+
+
+RATES = [
+    claim("a1", "a", "fed funds rate finishing at 4.25%", 4.25, "percent"),
+    claim("c1", "c", "fed funds rate ending 2026 at 3.75%", 3.75, "percent"),
+]
+
+
+def task_for(claims, documents=(DOC_A, DOC_C)):
+    return VerificationTask(finding=finding(), claims=claims, documents=list(documents))
+
+
+def test_revision_cue_in_the_newer_source_is_reported_as_a_fact():
+    (fact,) = revision_cues(task_for(RATES))
+    assert "c, the newer source (2026-06-22)" in fact
+    assert '"Following the March cut' in fact
+    assert "This replaces our January projection" in fact
+    assert "Published earlier: a (2026-01-14)" in fact
+
+
+def test_revision_cue_reaches_the_verifier_prompt():
+    decide = lambda p: checks(newer_source_cites_development=True, older_source_predates_development=True, confidence=0.9, reason="r")
+    _, provider, _ = run(RATES, finding(), decide)
+    assert "Revision cue:" in provider.calls_for(VerifierChecks)[0]
+
+
+def test_revision_language_in_the_OLDER_source_is_not_a_cue():
+    older_revising = build_document(
+        "# A\n\nPublished: 2026-01-14\n\n## Rates\n\nWe have revised our view: the fed funds rate finishes 2026 at 4.25%.",
+        doc_id="a",
+    )
+    plain_newer = build_document(
+        "# C\n\nPublished: 2026-06-22\n\n## Rates\n\nThe fed funds rate will end 2026 at 3.75%.",
+        doc_id="c",
+    )
+    assert revision_cues(task_for(RATES, (older_revising, plain_newer))) == []
+
+
+def test_no_cue_without_two_known_dates():
+    undated = build_document(
+        "# C\n\n## Rates\n\nx\n\nFollowing the March cut, we now see the rate at 3.75%.",
+        doc_id="c",
+    )
+    assert revision_cues(task_for(RATES, (DOC_A, undated))) == []
+
+
+@pytest.mark.parametrize(
+    "answers, status, ctype, rule",
+    [
+        ({}, "CONFIRMED", "NUMERIC", "genuine_clash"),
+        # Confirming keeps the judge's hard type rather than flipping it.
+        ({"clash_type": "DIRECT"}, "CONFIRMED", "NUMERIC", "genuine_clash"),
+        ({"same_subject": False}, "REJECTED", "NUMERIC", "different_subject"),
+        ({"figures_equivalent": True}, "REJECTED", "NUMERIC", "figures_equivalent"),
+        ({"different_conditions": True}, "DOWNGRADED", "CONDITIONAL", "different_conditions"),
+        ({"newer_source_cites_development": True, "older_source_predates_development": True},
+         "DOWNGRADED", "TEMPORAL", "older_view_predates_development"),
+        # A development the older source had already seen does not make it stale.
+        ({"newer_source_cites_development": True}, "CONFIRMED", "NUMERIC", "genuine_clash"),
+        ({"different_periods": True}, "DOWNGRADED", "TEMPORAL", "different_periods"),
+        ({"both_can_be_true": True}, "REJECTED", "NUMERIC", "both_can_be_true"),
+    ],
+)
+def test_checks_decide_the_status(answers, status, ctype, rule):
+    decision, applied = checks(**answers).decide("NUMERIC", revision_cue=True)
+    assert (decision.status, decision.contradiction_type, applied) == (status, ctype, rule)
+
+
+def test_checks_apply_in_order_not_by_majority():
+    """Conditions outrank time: the earliest failing check decides."""
+    decision, rule = checks(
+        different_conditions=True, newer_source_cites_development=True, older_source_predates_development=True, different_periods=True
+    ).decide("NUMERIC")
+    assert (decision.contradiction_type, rule) == ("CONDITIONAL", "different_conditions")
+
+    decision, rule = checks(same_subject=False, different_conditions=True).decide("NUMERIC")
+    assert (decision.status, rule) == ("REJECTED", "different_subject")
+
+
+def test_a_stale_forecast_is_downgraded_even_though_figures_differ():
+    out, _, step = run(RATES, finding("NUMERIC"), lambda p: checks(
+        newer_source_cites_development=True, older_source_predates_development=True))
+    assert (out.verifier_status, out.contradiction_type) == ("DOWNGRADED", "TEMPORAL")
+    assert step.detail["rule_older_view_predates_development"] == 1
+
+
+def test_staleness_needs_the_deterministic_cue_too():
+    """The model's timing answers alone never downgrade a contradiction."""
+    stale = checks(newer_source_cites_development=True, older_source_predates_development=True)
+    assert stale.decide("DIRECT", revision_cue=False)[0].status == "CONFIRMED"
+    assert stale.decide("DIRECT", revision_cue=True)[0].contradiction_type == "TEMPORAL"
+
+
+def test_no_cue_in_the_newer_paragraph_keeps_the_contradiction():
+    plain_newer = build_document(
+        "# C\n\nPublished: 2026-06-22\n\n## Rates\n\nThe fed funds rate will end 2026 at 3.75%.",
+        doc_id="c",
+    )
+    provider = FakeProvider({VerifierChecks: lambda p: checks(
+        newer_source_cites_development=True, older_source_predates_development=True)})
+    tracer, step, manager = make_step(AgentName.VERIFIER)
+    out = VerifierAgent().run(
+        VerificationTask(finding=finding(), claims=RATES, documents=[DOC_A, plain_newer]),
+        RunContext(provider=provider, settings=make_settings(), step=step),
+    )
+    manager.__exit__(None, None, None)
+    assert out.verifier_status == "CONFIRMED"
+
+
+def test_confirming_a_soft_candidate_takes_the_verifiers_type():
+    decision, _ = checks(clash_type="DIRECT").decide("TEMPORAL")
+    assert (decision.status, decision.contradiction_type) == ("CONFIRMED", "DIRECT")
