@@ -331,6 +331,18 @@ class Pipeline:
             )
             return findings
 
+    def rerun_report(self, result: AnalysisResult) -> AnalysisResult:
+        """Run only the reporter again on a finished result (e.g. after a 503)."""
+        old = [s for s in result.trace if s.agent is AgentName.REPORTER]
+        result.trace = [s for s in result.trace if s.agent is not AgentName.REPORTER]
+        result.warnings = [w for w in result.warnings if "without the model" not in w]
+        tracer = Tracer()
+        self._report(result, tracer)
+        (step,) = tracer.snapshot()
+        step.step_index = old[0].step_index if old else len(result.trace)
+        result.trace.append(step)
+        return result
+
     def _report(self, result: AnalysisResult, tracer: Tracer) -> None:
         with tracer.step(AgentName.REPORTER, message="Writing the report") as step:
             ctx = RunContext(provider=self.provider, settings=self.settings, step=step)

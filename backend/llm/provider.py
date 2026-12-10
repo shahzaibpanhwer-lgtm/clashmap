@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import logging
 import threading
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Sequence, TypeVar
@@ -66,8 +67,11 @@ class StructuredResult:
 
 # -- daily-quota fallback ----------------------------------------------------
 
-_exhausted: set[str] = set()
+#: model -> when its daily quota was found spent. Entries expire, so a
+#: long-running server tries the model again after the quota resets.
+_exhausted: dict[str, float] = {}
 _exhausted_lock = threading.Lock()
+EXHAUSTION_TTL_S = 3600.0
 
 
 def parse_fallbacks(spec: str) -> dict[str, str]:
@@ -82,14 +86,20 @@ def parse_fallbacks(spec: str) -> dict[str, str]:
     return chain
 
 
-def mark_exhausted(model: str) -> None:
+def mark_exhausted(model: str, now: float | None = None) -> None:
     with _exhausted_lock:
-        _exhausted.add(model)
+        _exhausted[model] = time.monotonic() if now is None else now
 
 
-def is_exhausted(model: str) -> bool:
+def is_exhausted(model: str, now: float | None = None) -> bool:
     with _exhausted_lock:
-        return model in _exhausted
+        since = _exhausted.get(model)
+        if since is None:
+            return False
+        if (time.monotonic() if now is None else now) - since > EXHAUSTION_TTL_S:
+            del _exhausted[model]
+            return False
+        return True
 
 
 def reset_exhausted() -> None:

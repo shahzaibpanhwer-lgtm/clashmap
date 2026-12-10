@@ -400,3 +400,12 @@ def test_no_fallback_recorded_on_a_healthy_call():
     result = provider.generate_structured(prompt="p", schema=Answer, model="strong")
     assert result.usage.model == "strong"
     assert result.usage.fallback is None
+
+
+def test_exhaustion_expires_so_a_server_retries_after_the_daily_reset():
+    from backend.llm.provider import EXHAUSTION_TTL_S, is_exhausted
+
+    mark_exhausted("strong", now=1000.0)
+    assert is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S - 1)
+    assert not is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S + 1)
+    assert not is_exhausted("strong", now=1000.0 + 1)  # entry was dropped

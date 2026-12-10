@@ -39,6 +39,9 @@ Every item has an id in square brackets. Cite those ids; never invent one.
 
 Rules:
 - Use only the findings above. Add no facts, forecasts or opinions of your own.
+- Do not explain WHY sources differ unless a quote or a "Why" line above states the
+  reason. "Meridian revised its view following the March cut" is supported;
+  "the sources differ on macroeconomic assumptions" is invented.
 - Every genuine contradiction must be cited by at least one takeaway. Readers act on
   disagreements; leaving one out hides it.
 - Attribute a point only to the sources quoted under it. If two of three sources agree,

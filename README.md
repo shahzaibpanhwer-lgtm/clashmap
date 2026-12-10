@@ -191,6 +191,57 @@ the per-agent trace. Use `--files a.pdf b.md` for your own documents,
 `--stop-after extractor` to see just the claims, `--save out.json` to keep the
 full result.
 
+### Run the API
+
+```bash
+uvicorn backend.app.main:app --reload --port 8000
+```
+
+Interactive docs at <http://localhost:8000/docs>. Everything lives under `/api`:
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/health` | Storage backend, whether a key is configured, model per agent |
+| `GET` | `/api/samples` | Bundled sample topics, and whether a recorded replay exists |
+| `POST` | `/api/analyses` | Upload 2–4 files (`files=@a.pdf`, `.md`, `.txt`, `.json`) → `202` + id |
+| `POST` | `/api/analyses/sample/{topic}?mode=live\|replay` | Analyse a bundled sample → `202` + id |
+| `GET` | `/api/analyses` | Recent analyses, newest first, with finding counts |
+| `GET` | `/api/analyses/{id}` | The full result. Poll it: it updates as each agent starts and ends |
+| `GET` | `/api/analyses/{id}/trace` | Just the per-agent trace |
+| `GET` | `/api/analyses/{id}/documents[/{doc_id}]` | Parsed text + paragraph offsets, for the evidence view |
+
+```bash
+curl -X POST localhost:8000/api/analyses/sample/gold_2027              # live, ~3-5 min
+curl -X POST "localhost:8000/api/analyses/sample/gold_2027?mode=replay" # recorded, ~12 s
+curl -X POST localhost:8000/api/analyses -F files=@a.pdf -F files=@b.md
+curl localhost:8000/api/analyses/<id>
+```
+
+Analyses run in the background, at most `MAX_PARALLEL_ANALYSES` at once (the
+free-tier quota is shared, so more would only make each slower). Results are
+stored under `.data/` (`STORAGE_BACKEND=local`).
+
+### Replay: demo insurance
+
+A live run depends on Gemini's free tier, which can be out of quota or
+returning 503s at exactly the wrong moment. `mode=replay` re-plays a **real
+recorded run** stage by stage in about `REPLAY_SECONDS`: each agent shows as
+running and then finishes, and findings appear as the judge left them before
+the verifier changes them. A replay is always labelled (`mode: "replay"`,
+`replay_of: <recorded id>`) and keeps the run's measured durations; it is
+never passed off as live.
+
+```bash
+python -m backend.scripts.record_demo                       # run live, check, save
+python -m backend.scripts.record_demo --from-analysis <id>  # record a stored run
+python -m backend.scripts.record_demo --from-analysis <id> --redo-report
+```
+
+A recording is refused unless the run completed with no warnings and, on the
+labelled sample, kept every true contradiction and caught every trap.
+`--redo-report` re-runs only the reporter (useful when it fell back after a
+503). The committed recording is at `backend/demo/recordings/gold_2027.json`.
+
 ---
 
 ## Repository layout
@@ -199,12 +250,13 @@ full result.
 backend/
   agents/      extractor · aligner · judge · verifier · reporter
     prompts/   versioned prompt templates (*.md) — tune without touching Python
-  app/         FastAPI routes
+  app/         FastAPI app, background jobs, replay of recorded runs
   pipeline/    orchestrator + trace logging
   models/      Pydantic schemas (the contract between agents)
   ingest/      parsing, chunking, quote location, unit normalization
   llm/         Gemini provider, retry, self-correction
-  storage/     local-file and Firestore backends
+  storage/     storage interface + local JSON store (Firestore in Phase 6)
+  demo/        recorded runs for replay
   eval/        scores the pipeline against the answer key
   tests/
     fixtures/  synthetic corpus + answer_key.json
@@ -270,7 +322,8 @@ model's daily quota was spent.
 - [x] **Phase 2** — extractor + aligner, runnable from the CLI
 - [x] **Phase 3** — judge + verifier + eval: 100% precision / 100% recall,
       3 / 3 traps on live runs; daily-quota fallback, outage-tolerant pipeline
-- [ ] **Phase 4** — reporter + FastAPI
+- [x] **Phase 4** — reporter (summary, ranked takeaways, matrix; verified
+      findings only), FastAPI, local storage, background jobs, recorded replay
 - [ ] **Phase 5** — frontend
 - [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting
 - [ ] **Phase 7** — polish, demo script

@@ -158,3 +158,10 @@ def test_a_contradiction_the_model_skipped_is_added_back():
     assert report.takeaways[1].text == "Sources disagree on price (Aurum vs Northbridge)."
     assert report.takeaways[1].rank == 2
     assert step.detail["contradictions_added"] == 1
+
+
+def test_fallback_names_each_agreed_subject_once():
+    twice = FINDINGS + [finding("banks", "CONSENSUS", ["a2", "b2"], conf=0.5)]
+    report, _, _ = run(lambda p: (_ for _ in ()).throw(RuntimeError("503")), result(twice))
+    assert report.executive_summary.count("banks") == 1
+    assert [t.text for t in report.takeaways].count("Sources agree on banks.") == 1

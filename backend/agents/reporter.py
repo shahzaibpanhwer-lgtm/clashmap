@@ -223,7 +223,9 @@ class ReporterAgent(Agent[AnalysisResult, Report]):
         for f in result.findings:
             by_verdict[verdict_of(f)].append(f)
         clashes = sorted(by_verdict["contradiction"], key=lambda f: -f.confidence)
-        agreed = sorted(by_verdict["consensus"], key=lambda f: -f.confidence)
+        agreed = _one_per_subject(
+            sorted(by_verdict["consensus"], key=lambda f: -f.confidence)
+        )
 
         def sources_of(f: Finding) -> str:
             docs = dict.fromkeys(e.doc_id for e in f.evidence)
@@ -271,6 +273,17 @@ class ReporterAgent(Agent[AnalysisResult, Report]):
                 "the findings plainly."
             ],
         )
+
+
+def _one_per_subject(findings: list[Finding]) -> list[Finding]:
+    seen: set[str] = set()
+    kept = []
+    for f in findings:
+        key = f.subject.strip().lower()
+        if key not in seen:
+            seen.add(key)
+            kept.append(f)
+    return kept
 
 
 def build_matrix(result: AnalysisResult) -> list[MatrixRow]:

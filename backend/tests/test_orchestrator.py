@@ -214,3 +214,16 @@ def test_clashes_sharing_only_one_source_paragraph_stay_separate():
     out, step = _verify(findings, claims, [doc("a"), doc("b"), doc("c")])
     assert len(out) == 2
     assert "duplicates_merged" not in step.detail
+
+
+def test_rerun_report_replaces_a_fallback_report():
+    pipe, provider = pipeline()
+    result = pipe.run([doc("a"), doc("b")])
+    result.executive_summary = "plain"
+    result.warnings.append("The summary was written without the model (ServerError).")
+
+    again = pipe.rerun_report(result)
+    assert again.executive_summary.startswith("Alpha and Beta")
+    assert again.warnings == []
+    assert [s.agent for s in again.trace].count(AgentName.REPORTER) == 1
+    assert again.trace[-1].step_index == 5
