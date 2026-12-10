@@ -10,12 +10,19 @@ Two behaviours matter for the demo:
   parse JSON rather than scraping prose.
 * **Self-correction.** If the response still fails validation, we re-ask once
   with the validation error appended, and count the retry in the trace.
+* **Model fallback.** When a model's *daily* quota is gone (free tier allows
+  some models only 20 requests a day), waiting will not help. The model is
+  marked exhausted for this process and the call moves to the configured
+  fallback (``MODEL_FALLBACKS``). The swap is recorded in the trace, so a
+  degraded run is visible rather than silent.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import threading
+import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any, Sequence, TypeVar
@@ -23,7 +30,8 @@ from typing import Any, Sequence, TypeVar
 from pydantic import BaseModel, ValidationError
 
 from backend.config import Settings, get_settings
-from backend.llm.retry import retry_call
+from backend.llm.ratelimit import RateLimiter, shared_limiter
+from backend.llm.retry import is_daily_quota, retry_call
 
 logger = logging.getLogger("clashmap.llm")
 
@@ -42,6 +50,11 @@ class Usage:
     output_tokens: int = 0
     calls: int = 0
     retries: int = 0
+    throttled_s: float = 0.0
+    #: The model that actually answered.
+    model: str = ""
+    #: "requested -> used" when a daily quota forced a fallback.
+    fallback: str | None = None
 
 
 @dataclass
@@ -50,6 +63,49 @@ class StructuredResult:
 
     data: Any
     usage: Usage = field(default_factory=Usage)
+
+
+# -- daily-quota fallback ----------------------------------------------------
+
+#: model -> when its daily quota was found spent. Entries expire, so a
+#: long-running server tries the model again after the quota resets.
+_exhausted: dict[str, float] = {}
+_exhausted_lock = threading.Lock()
+EXHAUSTION_TTL_S = 3600.0
+
+
+def parse_fallbacks(spec: str) -> dict[str, str]:
+    """``"a>b,b>c"`` -> ``{"a": "b", "b": "c"}``. Blank entries are ignored."""
+    chain: dict[str, str] = {}
+    for item in (spec or "").split(","):
+        if ">" not in item:
+            continue
+        src, dst = (part.strip() for part in item.split(">", 1))
+        if src and dst and src != dst:
+            chain[src] = dst
+    return chain
+
+
+def mark_exhausted(model: str, now: float | None = None) -> None:
+    with _exhausted_lock:
+        _exhausted[model] = time.monotonic() if now is None else now
+
+
+def is_exhausted(model: str, now: float | None = None) -> bool:
+    with _exhausted_lock:
+        since = _exhausted.get(model)
+        if since is None:
+            return False
+        if (time.monotonic() if now is None else now) - since > EXHAUSTION_TTL_S:
+            del _exhausted[model]
+            return False
+        return True
+
+
+def reset_exhausted() -> None:
+    """For tests, and for a long-lived server crossing the daily reset."""
+    with _exhausted_lock:
+        _exhausted.clear()
 
 
 REPAIR_TEMPLATE = """Your previous response did not satisfy the required JSON schema.
@@ -86,15 +142,47 @@ class LLMProvider(ABC):
 class GeminiProvider(LLMProvider):
     """Real Gemini-backed provider."""
 
-    def __init__(self, settings: Settings | None = None) -> None:
+    #: Inputs per embed request. Modest, to stay inside request limits.
+    EMBED_BATCH = 64
+
+    def __init__(
+        self, settings: Settings | None = None, limiter: RateLimiter | None = None
+    ) -> None:
         self.settings = settings or get_settings()
+        self.limiter = limiter or shared_limiter(
+            self.settings.model_rpm, self.settings.default_rpm or None
+        )
         self._client: Any = None
+        self._client_lock = threading.Lock()
+        self.fallbacks = parse_fallbacks(self.settings.model_fallbacks)
+
+    def resolve_model(self, model: str) -> str:
+        """Follow the fallback chain past any model whose daily quota is spent."""
+        seen = {model}
+        while is_exhausted(model) and model in self.fallbacks:
+            nxt = self.fallbacks[model]
+            if nxt in seen:  # misconfigured cycle: stop rather than loop
+                break
+            seen.add(nxt)
+            model = nxt
+        return model
 
     # -- client ------------------------------------------------------------
 
     @property
     def client(self) -> Any:
-        if self._client is None:
+        """The shared Gemini client, built once even under concurrent first use.
+
+        The lock matters: agents fan out across threads, and without it two
+        threads can each build a client, one overwriting the other. The
+        orphaned client's cleanup then closes the HTTP connection the first
+        thread is still using ("client has been closed").
+        """
+        if self._client is not None:
+            return self._client
+        with self._client_lock:
+            if self._client is not None:
+                return self._client
             from google import genai
 
             key = self.settings.gemini_api_key.strip()
@@ -119,7 +207,11 @@ class GeminiProvider(LLMProvider):
     ) -> StructuredResult:
         from google.genai import types
 
-        usage = Usage()
+        requested = model
+        model = self.resolve_model(requested)
+        usage = Usage(model=model)
+        if model != requested:
+            usage.fallback = f"{requested} -> {model}"
 
         def build_config() -> Any:
             return types.GenerateContentConfig(
@@ -130,20 +222,41 @@ class GeminiProvider(LLMProvider):
             )
 
         def call(contents: str) -> Any:
+            usage.throttled_s += self.limiter.acquire(model)
             return self.client.models.generate_content(
                 model=model, contents=contents, config=build_config()
             )
+
+        def call_with_fallback(contents: str) -> Any:
+            nonlocal model
+            while True:
+                try:
+                    return retry_call(
+                        lambda: call(contents),
+                        max_attempts=self.settings.llm_max_attempts,
+                        base=self.settings.llm_backoff_base,
+                        max_sleep=self.settings.llm_max_sleep,
+                        label=f"generate[{model}]",
+                    )
+                except Exception as exc:
+                    if not is_daily_quota(exc):
+                        raise
+                    mark_exhausted(model)
+                    nxt = self.resolve_model(model)
+                    if nxt == model:
+                        raise
+                    logger.warning(
+                        "%s: daily quota exhausted, falling back to %s", model, nxt
+                    )
+                    model = nxt
+                    usage.model = nxt
+                    usage.fallback = f"{requested} -> {nxt}"
 
         raw_text = ""
         current = prompt
         # attempt 0 = original ask, attempt 1 = self-correction with the error
         for attempt in range(2):
-            response = retry_call(
-                lambda: call(current),
-                max_attempts=self.settings.llm_max_attempts,
-                base=self.settings.llm_backoff_base,
-                label=f"generate[{model}]",
-            )
+            response = call_with_fallback(current)
             usage.calls += 1
             self._tally(usage, response)
 
@@ -187,28 +300,57 @@ class GeminiProvider(LLMProvider):
     def embed(
         self, texts: Sequence[str], *, model: str | None = None
     ) -> list[list[float]]:
+        """Embed each text separately, returning exactly one vector per input.
+
+        Note the ``types.Content`` wrapping. A plain ``list[str]`` is read by
+        the API as *parts of a single input*, and comes back as ONE vector for
+        the concatenation -- silently, with no error. That would misalign every
+        claim vector in the aligner while still looking like it worked, so the
+        length check below is deliberate: this fails loudly or not at all.
+        """
         from google.genai import types
 
         if not texts:
             return []
         model = model or self.settings.embedding_model
 
-        def call() -> Any:
-            return self.client.models.embed_content(
-                model=model,
-                contents=list(texts),
-                config=types.EmbedContentConfig(
-                    output_dimensionality=self.settings.embedding_dim
-                ),
-            )
+        vectors: list[list[float]] = []
+        for chunk in _chunks(list(texts), self.EMBED_BATCH):
+            contents = [
+                types.Content(parts=[types.Part(text=t or " ")]) for t in chunk
+            ]
 
-        response = retry_call(
-            call,
-            max_attempts=self.settings.llm_max_attempts,
-            base=self.settings.llm_backoff_base,
-            label=f"embed[{model}]",
-        )
-        return [list(e.values) for e in response.embeddings]
+            def call(contents: Any = contents) -> Any:
+                self.limiter.acquire(model)
+                return self.client.models.embed_content(
+                    model=model,
+                    contents=contents,
+                    config=types.EmbedContentConfig(
+                        output_dimensionality=self.settings.embedding_dim
+                    ),
+                )
+
+            response = retry_call(
+                call,
+                max_attempts=self.settings.llm_max_attempts,
+                base=self.settings.llm_backoff_base,
+                max_sleep=self.settings.llm_max_sleep,
+                label=f"embed[{model}]",
+            )
+            embeddings = list(response.embeddings or [])
+            if len(embeddings) != len(chunk):
+                raise LLMError(
+                    f"{model} returned {len(embeddings)} embeddings for "
+                    f"{len(chunk)} inputs. Claim vectors would be misaligned; "
+                    "refusing to continue."
+                )
+            vectors.extend(list(e.values) for e in embeddings)
+
+        return vectors
+
+
+def _chunks(items: list[Any], size: int) -> list[list[Any]]:
+    return [items[i : i + size] for i in range(0, len(items), size)]
 
 
 def get_provider(settings: Settings | None = None) -> LLMProvider:

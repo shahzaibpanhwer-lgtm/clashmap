@@ -8,7 +8,12 @@ import pytest
 from pydantic import BaseModel
 
 from backend.config import Settings
-from backend.llm.provider import GeminiProvider, LLMError
+from backend.llm.provider import (
+    GeminiProvider,
+    LLMError,
+    mark_exhausted,
+    parse_fallbacks,
+)
 from backend.llm.retry import is_retryable, retry_call
 
 
@@ -113,9 +118,11 @@ class FakeModels:
     def __init__(self, responses):
         self._responses = list(responses)
         self.prompts: list[str] = []
+        self.models_used: list[str] = []
 
     def generate_content(self, *, model, contents, config):
         self.prompts.append(contents)
+        self.models_used.append(model)
         result = self._responses.pop(0)
         if isinstance(result, Exception):
             raise result
@@ -210,15 +217,22 @@ def test_generate_structured_retries_transport_errors_transparently():
     assert result.usage.retries == 0
 
 
-def test_embed_returns_vectors():
-    class FakeEmbedding:
-        def __init__(self, values):
-            self.values = values
+def test_embed_wraps_each_text_in_its_own_content():
+    """Regression: a plain list[str] is read by the API as parts of ONE input.
+
+    It then returns a single vector for the concatenation, with no error, which
+    would misalign every claim vector in the aligner. Each text must be wrapped
+    in its own Content.
+    """
+    captured = {}
 
     class EmbedModels:
         def embed_content(self, *, model, contents, config):
+            captured["contents"] = contents
             return type(
-                "R", (), {"embeddings": [FakeEmbedding([0.1, 0.2]) for _ in contents]}
+                "R",
+                (),
+                {"embeddings": [type("E", (), {"values": [0.1, 0.2]})() for _ in contents]},
             )()
 
     provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
@@ -226,7 +240,172 @@ def test_embed_returns_vectors():
 
     assert provider.embed(["a", "b"]) == [[0.1, 0.2], [0.1, 0.2]]
 
+    contents = captured["contents"]
+    assert len(contents) == 2, "each text needs its own Content"
+    assert not isinstance(contents[0], str), "bare strings get concatenated"
+    assert [c.parts[0].text for c in contents] == ["a", "b"]
+
+
+def test_embed_raises_when_vector_count_does_not_match_inputs():
+    """A silent length mismatch would corrupt every alignment downstream."""
+
+    class ShortModels:
+        def embed_content(self, *, model, contents, config):
+            return type(
+                "R", (), {"embeddings": [type("E", (), {"values": [0.1]})()]}
+            )()
+
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    provider._client = type("C", (), {"models": ShortModels()})()
+
+    with pytest.raises(LLMError, match="misaligned"):
+        provider.embed(["a", "b", "c"])
+
+
+def test_embed_batches_large_inputs():
+    calls = []
+
+    class BatchModels:
+        def embed_content(self, *, model, contents, config):
+            calls.append(len(contents))
+            return type(
+                "R",
+                (),
+                {"embeddings": [type("E", (), {"values": [0.0]})() for _ in contents]},
+            )()
+
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    provider._client = type("C", (), {"models": BatchModels()})()
+
+    vectors = provider.embed([f"t{i}" for i in range(150)])
+    assert len(vectors) == 150
+    assert calls == [64, 64, 22]
+
 
 def test_embed_short_circuits_on_empty_input():
     provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
     assert provider.embed([]) == []  # no client needed
+
+
+def test_client_is_built_once_under_concurrent_first_use(monkeypatch):
+    """Regression: racing threads each built a client; the orphan's cleanup
+    closed the connection the survivor was using mid-request."""
+    import threading
+    import time
+
+    from google import genai
+
+    built = []
+
+    class SlowClient:
+        def __init__(self, api_key):
+            time.sleep(0.05)  # widen the race window
+            built.append(self)
+
+    monkeypatch.setattr(genai, "Client", SlowClient)
+    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+
+    seen = []
+    barrier = threading.Barrier(8)
+
+    def grab():
+        barrier.wait()
+        seen.append(provider.client)
+
+    threads = [threading.Thread(target=grab) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+
+    assert len(built) == 1
+    assert all(c is built[0] for c in seen)
+
+
+# -- daily-quota fallback ----------------------------------------------------
+
+
+class DailyQuota(Exception):
+    """Shaped like the free-tier 429 that waiting cannot fix."""
+
+    code = 429
+
+    def __init__(self) -> None:
+        super().__init__(
+            "429 RESOURCE_EXHAUSTED. Quota exceeded for metric: "
+            "generate_content_free_tier_requests, limit: 20, model: strong, "
+            "description: Generate content requests per day limit exceeded"
+        )
+
+
+def fallback_provider(responses, chain="strong>fast"):
+    provider = GeminiProvider(
+        Settings(
+            _env_file=None,
+            GEMINI_API_KEY="test",
+            LLM_BACKOFF_BASE=0.001,
+            MODEL_FALLBACKS=chain,
+        )
+    )
+    client = FakeClient(responses)
+    provider._client = client
+    return provider, client
+
+
+def test_parse_fallbacks():
+    assert parse_fallbacks("a>b, b > c,,bad,x>x") == {"a": "b", "b": "c"}
+    assert parse_fallbacks("") == {}
+
+
+def test_daily_quota_falls_back_once_and_remembers():
+    ok = Answer(subject="gold", confidence=0.4)
+    provider, client = fallback_provider(
+        [DailyQuota(), FakeResponse(parsed=ok), FakeResponse(parsed=ok)]
+    )
+
+    first = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    second = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+
+    # Exhausted after ONE try (no retrying a daily quota), then never asked again.
+    assert client.models.models_used == ["strong", "fast", "fast"]
+    assert first.usage.model == "fast"
+    assert first.usage.fallback == "strong -> fast"
+    assert second.usage.fallback == "strong -> fast"
+
+
+def test_daily_quota_without_fallback_raises():
+    provider, client = fallback_provider([DailyQuota()], chain="")
+    with pytest.raises(DailyQuota):
+        provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert client.models.models_used == ["strong"]
+
+
+def test_fallback_chain_ends_when_every_model_is_exhausted():
+    provider, client = fallback_provider([DailyQuota(), DailyQuota()])
+    with pytest.raises(DailyQuota):
+        provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert client.models.models_used == ["strong", "fast"]
+
+
+def test_resolve_model_survives_a_cycle():
+    provider, _ = fallback_provider([], chain="a>b,b>a")
+    mark_exhausted("a")
+    mark_exhausted("b")
+    assert provider.resolve_model("a") in {"a", "b"}
+
+
+def test_no_fallback_recorded_on_a_healthy_call():
+    ok = Answer(subject="gold", confidence=0.4)
+    provider, _ = fallback_provider([FakeResponse(parsed=ok)])
+    result = provider.generate_structured(prompt="p", schema=Answer, model="strong")
+    assert result.usage.model == "strong"
+    assert result.usage.fallback is None
+
+
+def test_exhaustion_expires_so_a_server_retries_after_the_daily_reset():
+    from backend.llm.provider import EXHAUSTION_TTL_S, is_exhausted
+
+    mark_exhausted("strong", now=1000.0)
+    assert is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S - 1)
+    assert not is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S + 1)
+    assert not is_exhausted("strong", now=1000.0 + 1)  # entry was dropped

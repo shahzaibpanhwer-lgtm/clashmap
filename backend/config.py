@@ -29,21 +29,26 @@ class Settings(BaseSettings):
     gcp_project_id: str = Field(default="", alias="GCP_PROJECT_ID")
 
     # -- models ------------------------------------------------------------
-    # Cheap+fast for high-volume per-document work.
-    extractor_model: str = Field(default="gemini-3.8-flash", alias="EXTRACTOR_MODEL")
-    aligner_model: str = Field(default="gemini-3.8-flash", alias="ALIGNER_MODEL")
-    judge_model: str = Field(default="gemini-3.8-flash", alias="JUDGE_MODEL")
+    # High-volume lane. These defaults work on a free-tier key;
+    # with billing enabled, gemini-4-hydrogen / gemini-4-carbon are better.
+    extractor_model: str = Field(default="gemini-3.5-flash-lite", alias="EXTRACTOR_MODEL")
+    aligner_model: str = Field(default="gemini-3.5-flash-lite", alias="ALIGNER_MODEL")
+    judge_model: str = Field(default="gemini-3.5-flash-lite", alias="JUDGE_MODEL")
     # Stronger model for the verifier: it must be able to overrule the judge.
     verifier_model: str = Field(
-        default="gemini-3.1-pro-preview", alias="VERIFIER_MODEL"
+        default="gemini-3.6-flash", alias="VERIFIER_MODEL"
     )
-    reporter_model: str = Field(default="gemini-3.1-pro-preview", alias="REPORTER_MODEL")
+    reporter_model: str = Field(default="gemini-3.6-flash", alias="REPORTER_MODEL")
     embedding_model: str = Field(default="gemini-embedding-2", alias="EMBEDDING_MODEL")
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM")
 
     # -- pipeline tuning ---------------------------------------------------
+    # Tuned on the labelled corpus: every ground-truth pair scored >= 0.864,
+    # while only 6% of all cross-document pairs cleared 0.85. 0.82 keeps a
+    # margin below the weakest true pair. Loose values (0.72) retain most of
+    # the pairs and throw away the point of blocking.
     align_similarity_threshold: float = Field(
-        default=0.72, alias="ALIGN_SIMILARITY_THRESHOLD"
+        default=0.82, alias="ALIGN_SIMILARITY_THRESHOLD"
     )
     align_top_k: int = Field(
         default=4,
@@ -59,8 +64,28 @@ class Settings(BaseSettings):
     max_concurrency: int = Field(default=4, alias="MAX_CONCURRENCY")
 
     # -- resilience --------------------------------------------------------
-    llm_max_attempts: int = Field(default=4, alias="LLM_MAX_ATTEMPTS")
-    llm_backoff_base: float = Field(default=1.5, alias="LLM_BACKOFF_BASE")
+    llm_max_attempts: int = Field(default=6, alias="LLM_MAX_ATTEMPTS")
+    llm_max_sleep: float = Field(default=90.0, alias="LLM_MAX_SLEEP")
+    # Requests per minute, per model. Defaults are the free-tier quotas this
+    # project was built against; raise them if billing is enabled.
+    model_rpm: str = Field(
+        default="gemini-3.5-flash-lite:15,gemini-3.6-flash:5,gemini-embedding-2:100",
+        alias="MODEL_RPM",
+    )
+    # When a model's DAILY quota runs out, use this one instead ("a>b,b>c").
+    # Free tier allows gemini-3.6-flash only 20 requests a day.
+    model_fallbacks: str = Field(
+        default="gemini-3.6-flash>gemini-3.5-flash-lite",
+        alias="MODEL_FALLBACKS",
+    )
+    default_rpm: int = Field(
+        default=10,
+        alias="DEFAULT_RPM",
+        description="Limit for models not named in MODEL_RPM. 0 disables.",
+    )
+    # Base 2 over 6 attempts waits ~1 min in total: enough to outlast a typical
+    # "model is experiencing high demand" 503 spike, which 1.5 (~20s) was not.
+    llm_backoff_base: float = Field(default=2.0, alias="LLM_BACKOFF_BASE")
     llm_timeout_s: float = Field(default=120.0, alias="LLM_TIMEOUT_S")
 
     # -- storage -----------------------------------------------------------
@@ -73,6 +98,12 @@ class Settings(BaseSettings):
     gcs_bucket: str = Field(default="", alias="GCS_BUCKET")
 
     # -- app ---------------------------------------------------------------
+    max_upload_mb: float = Field(default=10.0, alias="MAX_UPLOAD_MB")
+    # Analyses run in the background; on the free tier two at once already
+    # share one quota, so more would only make each slower.
+    max_parallel_analyses: int = Field(default=2, alias="MAX_PARALLEL_ANALYSES")
+    # A replay of a recorded run is compressed to about this many seconds.
+    replay_seconds: float = Field(default=12.0, alias="REPLAY_SECONDS")
     cors_origins: str = Field(
         default="http://localhost:5173,http://127.0.0.1:5173", alias="CORS_ORIGINS"
     )

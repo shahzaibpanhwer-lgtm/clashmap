@@ -218,6 +218,25 @@ class Takeaway(BaseModel):
     finding_ids: list[str] = Field(default_factory=list)
 
 
+MatrixVerdict = Literal["contradiction", "explained", "consensus", "unique", "rejected"]
+
+
+class MatrixRow(BaseModel):
+    """One subject across every source: who says what, and how it was ruled.
+
+    ``cells`` maps doc_id -> the claim ids that source contributes; a source
+    with nothing to say on the subject is simply absent.
+    """
+
+    row_id: str
+    finding_id: str
+    subject: str
+    verdict: MatrixVerdict
+    contradiction_type: ContradictionType | None = None
+    verifier_status: VerifierStatus = "NOT_CHECKED"
+    cells: dict[str, list[str]] = Field(default_factory=dict)
+
+
 # --------------------------------------------------------------------------
 # Trace
 # --------------------------------------------------------------------------
@@ -272,8 +291,16 @@ class AnalysisResult(BaseModel):
 
     executive_summary: str = ""
     takeaways: list[Takeaway] = Field(default_factory=list)
+    matrix: list[MatrixRow] = Field(default_factory=list)
     trace: list[TraceStep] = Field(default_factory=list)
     error: str | None = None
+    #: Degradations a reader must know about: a document that could not be
+    #: read, subjects the judge could not rule on, unverified findings.
+    warnings: list[str] = Field(default_factory=list)
+    #: "replay" when this result re-plays a recorded run (demo insurance);
+    #: the UI must say so. ``replay_of`` is the recorded analysis id.
+    mode: Literal["live", "replay"] = "live"
+    replay_of: str | None = None
 
     # -- convenience views used by the API and the UI ----------------------
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import logging
 import random
+import re
 import time
 from typing import Callable, TypeVar
 
@@ -25,8 +26,32 @@ T = TypeVar("T")
 RETRYABLE_STATUS = {408, 409, 429, 500, 502, 503, 504}
 
 
+_RETRY_DELAY = (
+    re.compile(r"retryDelay['\"]?\s*:\s*['\"]?([\d.]+)s"),
+    re.compile(r"retry in ([\d.]+)\s*s", re.IGNORECASE),
+)
+
+
+def server_retry_delay(exc: BaseException) -> float | None:
+    """The wait the server asked for, if it said (Gemini 429s usually do)."""
+    text = str(exc)
+    for pattern in _RETRY_DELAY:
+        match = pattern.search(text)
+        if match:
+            return float(match.group(1))
+    return None
+
+
+def is_daily_quota(exc: BaseException) -> bool:
+    """A per-day quota will not recover by waiting a minute: fail fast."""
+    text = str(exc).lower()
+    return "per day" in text and "per minute" not in text
+
+
 def is_retryable(exc: BaseException) -> bool:
     """True if ``exc`` looks transient rather than a bug in our request."""
+    if is_daily_quota(exc):
+        return False
     code = getattr(exc, "code", None)
     if isinstance(code, int):
         return code in RETRYABLE_STATUS
@@ -52,7 +77,7 @@ def retry_call(
     *,
     max_attempts: int = 4,
     base: float = 1.5,
-    max_sleep: float = 30.0,
+    max_sleep: float = 90.0,
     label: str = "llm",
     sleep: Callable[[float], None] = time.sleep,
 ) -> T:
@@ -69,8 +94,14 @@ def retry_call(
             last = exc
             if not is_retryable(exc) or attempt == max_attempts:
                 raise
-            delay = min(base ** attempt, max_sleep)
-            delay *= 0.5 + random.random()  # jitter: avoid thundering herd
+            asked = server_retry_delay(exc)
+            if asked is not None:
+                # The server knows when quota frees up; guessing shorter just
+                # burns another attempt.
+                delay = min(asked + 1.0 + random.random(), max_sleep)
+            else:
+                delay = min(base ** attempt, max_sleep)
+                delay *= 0.5 + random.random()  # jitter: avoid thundering herd
             logger.warning(
                 "%s attempt %d/%d failed (%s); retrying in %.1fs",
                 label,

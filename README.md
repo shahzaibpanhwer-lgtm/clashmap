@@ -72,11 +72,38 @@ flowchart LR
 | Agent | Job | Model lane |
 |---|---|---|
 | **Ingest** | Parse PDF/TXT/MD/JSON, split into paragraphs with char offsets | — |
-| **Extractor** | Pull atomic claims with subject, value, unit, time, conditions, quote | Flash |
-| **Aligner** | Embed claims, block by similarity, group what's about the same subject | Flash + embeddings |
-| **Judge** | Per group: `AGREE` / `CONTRADICT` / `UNIQUE`, with type and confidence | Flash |
-| **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **Pro** |
-| **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | Pro |
+| **Extractor** | Pull atomic claims with subject, value, unit, time, conditions, quote | fast |
+| **Aligner** | Embed claims, block by similarity, group what's about the same subject | fast + embeddings |
+| **Judge** | Per group: `AGREE` / `CONTRADICT` / `UNIQUE`, with type and confidence | fast |
+| **Verifier** | Re-check every `CONTRADICT` with full context and a stricter prompt | **strong** |
+| **Reporter** | Executive summary, matrix, ranked takeaways — from verified results only | strong |
+
+The verifier differs from the judge on purpose. If it saw the same input as
+the judge, agreement would be meaningless:
+
+- **More context.** It reads the surrounding paragraphs, not just the claim.
+- **Tools the judge doesn't have.** Plain Python computes the facts: figures
+  after unit normalization (and the % gap), stated conditions, which source is
+  newer and by how many days, and *revision cues* — update language like
+  "following the March cut, we now see…" in the newer claim's own paragraph.
+  Matching figures are rejected in code without a model call.
+- **A procedure, not a vibe.** The model doesn't pick a status. It answers one
+  field per check — same subject? figures equivalent? different conditions?
+  does the newer source cite a development the older one predates? different
+  periods? can both be true? — and code applies them in a fixed order:
+
+  | First check that fires | Result |
+  |---|---|
+  | not the same subject, or figures equivalent, or both can be true | `REJECTED` |
+  | different stated conditions | `DOWNGRADED` → `CONDITIONAL` |
+  | older view predates a development the newer source cites *and* a revision cue is present | `DOWNGRADED` → `TEMPORAL` |
+  | different time periods | `DOWNGRADED` → `TEMPORAL` |
+  | otherwise | `CONFIRMED` |
+
+  The rule that decided each finding is counted in the trace. This is the fix
+  for a real failure: asked for a status directly, the fast model went from
+  "the figures differ" to `CONFIRMED` on an outdated forecast, every time.
+- **A stronger model**, when quota allows (see model tiers below).
 
 Alignment is blocked rather than quadratic: claims are embedded, each one is
 compared only with its top-k nearest neighbours in *other* documents above a
@@ -101,19 +128,119 @@ cp .env.example .env
 
 Add your Gemini API key to `.env` (get one at https://aistudio.google.com/apikey).
 
-Then confirm the model IDs in `.env` are ones your key can actually serve —
-Gemini model names change often, so never trust a default:
+Then confirm the model IDs in `.env` are ones your key can actually serve.
+Gemini model names change often, and a key's *quota* varies by billing tier, so
+never trust a default:
 
 ```bash
 python -m backend.scripts.list_models
 ```
 
 ```bash
+python -m backend.scripts.smoke
+```
+
+`list_models` shows what exists; `smoke` proves each configured model will
+actually answer, with structured output and embeddings, and times it. Run both
+on the morning of the event.
+
+### A note on model tiers
+
+The committed defaults are chosen to work on a **free-tier** key:
+
+| Lane | Free tier (default) | With billing enabled |
+|---|---|---|
+| Extractor / Aligner / Judge | `gemini-3.5-flash-lite` | `gemini-4-hydrogen` |
+| Verifier / Reporter | `gemini-3.6-flash` | `gemini-4-carbon` |
+
+A free-tier key reports `limit: 0` for the entire Gemini 4 family — not a
+transient error, a billing state. Enabling billing widens the capability gap
+between judge and verifier, which is the thing the design leans on.
+
+Two traps worth knowing about:
+
+- **`gemini-4-argon` is deprecated** and routes to Carbon from 2026-12-15.
+  Don't configure it.
+- **Avoid `gemini-3.5-flash` for the verifier.** In our probe it called a
+  known-true numeric contradiction ($3,450/oz vs $2,900/oz) *not* a
+  contradiction. `gemini-3.6-flash` got it right.
+- **Free tier allows `gemini-3.6-flash` only 20 requests a day.** That is
+  about two full runs. When a model's *daily* quota is spent the provider
+  switches to `MODEL_FALLBACKS` (default `gemini-3.6-flash>gemini-3.5-flash-lite`)
+  for the rest of the process, and the trace records the swap
+  (`model_fallback`), so a degraded run is visible, never silent. On the
+  labelled corpus the verifier still caught all three traps on the fallback.
+  Per-minute limits are handled separately: the pipeline paces itself to
+  `MODEL_RPM` and honours the server's `retryDelay`.
+
+```bash
 pytest
 ```
 
-106 tests should pass. Everything above runs **without** an API key except
-`list_models`.
+All tests should pass. They run **without** an API key: agents are tested
+against a scripted offline provider (`backend/tests/fakes.py`).
+
+### Run the pipeline
+
+```bash
+python -m backend.scripts.run
+```
+
+Runs the bundled gold sample and prints the claims, the cross-source groups and
+the per-agent trace. Use `--files a.pdf b.md` for your own documents,
+`--stop-after extractor` to see just the claims, `--save out.json` to keep the
+full result.
+
+### Run the API
+
+```bash
+uvicorn backend.app.main:app --reload --port 8000
+```
+
+Interactive docs at <http://localhost:8000/docs>. Everything lives under `/api`:
+
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/health` | Storage backend, whether a key is configured, model per agent |
+| `GET` | `/api/samples` | Bundled sample topics, and whether a recorded replay exists |
+| `POST` | `/api/analyses` | Upload 2–4 files (`files=@a.pdf`, `.md`, `.txt`, `.json`) → `202` + id |
+| `POST` | `/api/analyses/sample/{topic}?mode=live\|replay` | Analyse a bundled sample → `202` + id |
+| `GET` | `/api/analyses` | Recent analyses, newest first, with finding counts |
+| `GET` | `/api/analyses/{id}` | The full result. Poll it: it updates as each agent starts and ends |
+| `GET` | `/api/analyses/{id}/trace` | Just the per-agent trace |
+| `GET` | `/api/analyses/{id}/documents[/{doc_id}]` | Parsed text + paragraph offsets, for the evidence view |
+
+```bash
+curl -X POST localhost:8000/api/analyses/sample/gold_2027              # live, ~3-5 min
+curl -X POST "localhost:8000/api/analyses/sample/gold_2027?mode=replay" # recorded, ~12 s
+curl -X POST localhost:8000/api/analyses -F files=@a.pdf -F files=@b.md
+curl localhost:8000/api/analyses/<id>
+```
+
+Analyses run in the background, at most `MAX_PARALLEL_ANALYSES` at once (the
+free-tier quota is shared, so more would only make each slower). Results are
+stored under `.data/` (`STORAGE_BACKEND=local`).
+
+### Replay: demo insurance
+
+A live run depends on Gemini's free tier, which can be out of quota or
+returning 503s at exactly the wrong moment. `mode=replay` re-plays a **real
+recorded run** stage by stage in about `REPLAY_SECONDS`: each agent shows as
+running and then finishes, and findings appear as the judge left them before
+the verifier changes them. A replay is always labelled (`mode: "replay"`,
+`replay_of: <recorded id>`) and keeps the run's measured durations; it is
+never passed off as live.
+
+```bash
+python -m backend.scripts.record_demo                       # run live, check, save
+python -m backend.scripts.record_demo --from-analysis <id>  # record a stored run
+python -m backend.scripts.record_demo --from-analysis <id> --redo-report
+```
+
+A recording is refused unless the run completed with no warnings and, on the
+labelled sample, kept every true contradiction and caught every trap.
+`--redo-report` re-runs only the reporter (useful when it fell back after a
+503). The committed recording is at `backend/demo/recordings/gold_2027.json`.
 
 ---
 
@@ -123,12 +250,13 @@ pytest
 backend/
   agents/      extractor · aligner · judge · verifier · reporter
     prompts/   versioned prompt templates (*.md) — tune without touching Python
-  app/         FastAPI routes
+  app/         FastAPI app, background jobs, replay of recorded runs
   pipeline/    orchestrator + trace logging
   models/      Pydantic schemas (the contract between agents)
   ingest/      parsing, chunking, quote location, unit normalization
   llm/         Gemini provider, retry, self-correction
-  storage/     local-file and Firestore backends
+  storage/     storage interface + local JSON store (Firestore in Phase 6)
+  demo/        recorded runs for replay
   eval/        scores the pipeline against the answer key
   tests/
     fixtures/  synthetic corpus + answer_key.json
@@ -158,15 +286,44 @@ that naive prompting produces:
 
 A verifier that confirms any of these is not working.
 
+### Results (live, free tier)
+
+```bash
+python -m backend.eval.run --runs 2 --save-dir runs/
+python -m backend.eval.run --from-file runs/run_<id>.json   # re-score, no API calls
+```
+
+Latest two live runs on the labelled corpus:
+
+| | before verifier | after verifier |
+|---|---|---|
+| Precision | 73–80% | **100%** |
+| Recall (4 true contradictions) | 100% | **100%** |
+| Traps caught | — | **3 / 3** in both runs |
+| Contradiction type correct | | 4 / 4 |
+
+Extraction coverage 96–100% · consensus 2–3 / 3 · unique insights 3 / 3.
+
+Honest footnotes: run 2 first scored 80% after the verifier because one
+genuine clash appeared as two cards under two subjects. That was fixed in the
+pipeline (contradictions citing the exact same paragraphs are merged), and the
+run's candidates were re-verified to get 100%. The answer key was not touched.
+The verifier ran on the fallback model in both runs, because the stronger
+model's daily quota was spent.
+
 ---
 
 ## Status
 
 - [x] **Phase 0** — schemas, config, Gemini provider, retry + self-correction, trace
 - [x] **Phase 1** — labelled corpus + answer key, ingest, unit normalization
-- [ ] **Phase 2** — extractor + aligner
-- [ ] **Phase 3** — judge + verifier + eval *(the phase that decides the demo)*
-- [ ] **Phase 4** — reporter + FastAPI
+- [x] **Live API verified** — all configured models answer; embeddings separate
+      same-subject claims (cos 0.97) from unrelated ones (cos 0.65)
+- [x] **Phase 2** — extractor + aligner, runnable from the CLI
+- [x] **Phase 3** — judge + verifier + eval: 100% precision / 100% recall,
+      3 / 3 traps on live runs; daily-quota fallback, outage-tolerant pipeline
+- [x] **Phase 4** — reporter (summary, ranked takeaways, matrix; verified
+      findings only), FastAPI, local storage, background jobs, recorded replay
 - [ ] **Phase 5** — frontend
 - [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting
 - [ ] **Phase 7** — polish, demo script

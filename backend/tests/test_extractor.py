@@ -1,0 +1,192 @@
+"""Extractor agent tests, offline against a scripted provider."""
+
+import pytest
+
+from backend.agents.base import RunContext
+from backend.agents.extractor import (
+    ExtractedClaim,
+    ExtractorAgent,
+    ExtractorOutput,
+    _is_substantive,
+    _pick_quantity,
+)
+from backend.ingest.parsers import build_document
+from backend.models.schemas import AgentName
+from backend.tests.fakes import FakeProvider, make_settings, make_step
+
+DOC = build_document(
+    """# Outlook
+
+Published: 1 March 2026
+
+Our 2027 average gold price forecast is $2,900/oz. Much of the official-sector story is already priced in.
+
+ETF inflows resumed during 2026 and we expect modest further additions in 2027, though demand is procyclical.
+
+If the dollar index falls below 95, gold could test $3,800/oz. That is not our base case, but it is the risk.
+""",
+    doc_id="doc_b",
+)
+
+
+def claim(quote: str, paragraph_index: int, **kw) -> ExtractedClaim:
+    base = dict(
+        text=quote,
+        quote=quote,
+        paragraph_index=paragraph_index,
+        subject="Some Subject",
+    )
+    base.update(kw)
+    return ExtractedClaim(**base)
+
+
+def run(first_pass: list[ExtractedClaim], gap_pass: list[ExtractedClaim] | None = None):
+    calls = {"n": 0}
+
+    def respond(prompt: str) -> ExtractorOutput:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return ExtractorOutput(claims=first_pass)
+        return ExtractorOutput(claims=gap_pass or [])
+
+    provider = FakeProvider({ExtractorOutput: respond})
+    tracer, step, manager = make_step(AgentName.EXTRACTOR)
+    claims = ExtractorAgent().run(
+        DOC, RunContext(provider=provider, settings=make_settings(), step=step)
+    )
+    manager.__exit__(None, None, None)
+    return claims, provider, tracer.snapshot()[0]
+
+
+PRICE = "Our 2027 average gold price forecast is $2,900/oz"
+ETF = "ETF inflows resumed during 2026"
+RISK = "If the dollar index falls below 95, gold could test $3,800/oz"
+
+
+def test_claims_are_grounded_with_offsets():
+    claims, _, _ = run([claim(PRICE, 2, value=2900, unit="USD/oz")] + [
+        claim(ETF, 3), claim(RISK, 4, value=3800, unit="USD/oz")
+    ])
+    first = claims[0]
+    assert DOC.text[first.char_start : first.char_end] == PRICE
+    assert DOC.paragraphs[first.paragraph_index].text.startswith("Our 2027")
+
+
+def test_ungrounded_quote_is_dropped_and_counted():
+    """A quote not in the source is a hallucination; it must not survive."""
+    claims, _, step = run(
+        [
+            claim(PRICE, 2, value=2900, unit="USD/oz"),
+            claim("Gold will certainly reach $9,000 next week", 2),
+            claim(ETF, 3),
+            claim(RISK, 4),
+        ]
+    )
+    assert all("9,000" not in c.quote for c in claims)
+    assert step.detail["doc_b_ungrounded"] == 1
+
+
+def test_quote_is_taken_from_source_not_model_echo():
+    """The model's reflowed whitespace must not leak into the evidence."""
+    claims, _, _ = run(
+        [claim("Our 2027 average   gold price\nforecast is $2,900/oz", 2, value=2900, unit="USD/oz"),
+         claim(ETF, 3), claim(RISK, 4)]
+    )
+    assert claims[0].quote == PRICE
+
+
+def test_figure_is_the_price_not_the_year():
+    """Regression: the first number in this quote is 2027, a year."""
+    claims, _, _ = run([claim(PRICE, 2, value=2900, unit="USD/oz"), claim(ETF, 3), claim(RISK, 4)])
+    price = next(c for c in claims if c.quote == PRICE)
+    assert price.norm_value == pytest.approx(2900)
+    assert price.norm_unit == "usd_per_oz"
+
+
+def test_figure_skips_the_condition_threshold():
+    """In the risk scenario, 95 is the dollar threshold; $3,800 is the claim."""
+    claims, _, _ = run([claim(PRICE, 2), claim(ETF, 3), claim(RISK, 4, value=3800, unit="USD/oz")])
+    risk = next(c for c in claims if c.quote == RISK)
+    assert risk.norm_value == pytest.approx(3800)
+
+
+def test_claim_without_a_figure_gets_no_figure():
+    claims, _, _ = run([claim(PRICE, 2), claim(ETF, 3), claim(RISK, 4)])
+    etf = next(c for c in claims if c.quote == ETF)
+    assert etf.norm_value is None
+
+
+def test_null_like_strings_become_none_and_subjects_are_canonical():
+    claims, _, _ = run(
+        [
+            claim(PRICE, 2, subject="  2027 Average Gold  PRICE. ", conditions="null", time_ref="N/A"),
+            claim(ETF, 3),
+            claim(RISK, 4, conditions="If the dollar index falls below 95"),
+        ]
+    )
+    price = next(c for c in claims if c.quote == PRICE)
+    assert price.subject == "2027 average gold price"
+    assert price.conditions is None and price.time_ref is None
+    risk = next(c for c in claims if c.quote == RISK)
+    assert risk.conditions == "If the dollar index falls below 95"
+
+
+def test_gap_pass_recovers_claims_from_skipped_paragraphs():
+    """First pass misses the ETF paragraph; the gap pass must recover it."""
+    claims, provider, step = run(
+        first_pass=[claim(PRICE, 2), claim(RISK, 4)],
+        gap_pass=[claim(ETF, 3, subject="etf inflows")],
+    )
+    assert any(c.quote == ETF for c in claims)
+    assert step.detail["doc_b_gap_recovered"] == 1
+    gap_prompt = provider.calls_for(ExtractorOutput)[1]
+    assert "Paragraph 3" in gap_prompt and "Paragraph 2:" not in gap_prompt
+
+
+def test_gap_pass_skipped_when_every_paragraph_is_covered():
+    _, provider, _ = run([claim(PRICE, 2), claim(ETF, 3), claim(RISK, 4)])
+    assert len(provider.calls_for(ExtractorOutput)) == 1
+
+
+def test_gap_pass_does_not_duplicate_existing_claims():
+    claims, _, _ = run(first_pass=[claim(PRICE, 2), claim(RISK, 4)], gap_pass=[claim(PRICE, 2)])
+    assert sum(1 for c in claims if c.quote == PRICE) == 1
+
+
+def test_claim_ids_are_dense_and_in_document_order():
+    claims, _, _ = run(
+        first_pass=[claim(RISK, 4), claim(PRICE, 2)],
+        gap_pass=[claim(ETF, 3)],
+    )
+    assert [c.claim_id for c in claims] == ["doc_b_c01", "doc_b_c02", "doc_b_c03"]
+    assert [c.paragraph_index for c in claims] == sorted(c.paragraph_index for c in claims)
+
+
+def test_prompt_numbers_paragraphs_and_fills_metadata():
+    prompt = ExtractorAgent.build_prompt(DOC)
+    assert "Paragraph 2:\nOur 2027" in prompt
+    assert "Published: 1 March 2026" in prompt
+    assert "{{" not in prompt
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("# Heading", False),
+        ("**Aurum Capital Research — Commodities Strategy**", False),
+        ("Published: 1 March 2026", False),
+        ("ETF inflows resumed during 2026 and we expect modest further additions in 2027.", True),
+    ],
+)
+def test_is_substantive(text, expected):
+    assert _is_substantive(text) is expected
+
+
+def test_pick_quantity_falls_back_to_stated_value():
+    q = _pick_quantity("expects the Federal Reserve to cut twice in 2027", 2, None)
+    assert q is not None and q.value == 2
+
+
+def test_short_single_sentence_paragraph_is_still_substantive():
+    """Regression: an 80-char length cutoff skipped real one-line claims."""
+    assert _is_substantive("Indian jewellery demand will weaken in 2027.")

@@ -16,7 +16,7 @@ import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from typing import Iterator
+from typing import Any, Callable, Iterator
 
 from backend.models.schemas import AgentName, TraceStep
 
@@ -54,17 +54,45 @@ class StepHandle:
         with self._lock:
             self._step.detail.update(kwargs)
 
+    def snapshot_detail(self) -> dict[str, Any]:
+        with self._lock:
+            return dict(self._step.detail)
+
+    def increment(self, key: str, by: int = 1) -> None:
+        """Atomically add to a counter in ``detail``; agents fan out across threads."""
+        with self._lock:
+            current = self._step.detail.get(key, 0)
+            self._step.detail[key] = int(current) + by
+
+    def record_usage(self, usage: Any) -> None:
+        """Record a provider ``Usage``, including any model fallback it took."""
+        self.record_llm_call(
+            prompt_tokens=usage.prompt_tokens,
+            output_tokens=usage.output_tokens,
+            retries=usage.retries,
+            throttled_s=usage.throttled_s,
+        )
+        fallback = getattr(usage, "fallback", None)
+        if fallback:
+            with self._lock:
+                self._step.detail["model_fallback"] = fallback
+                self._step.model = getattr(usage, "model", None) or self._step.model
+
     def record_llm_call(
         self,
         *,
         prompt_tokens: int | None = None,
         output_tokens: int | None = None,
         retries: int = 0,
+        throttled_s: float = 0.0,
     ) -> None:
         """Accumulate usage from one LLM call (thread-safe: agents fan out)."""
         with self._lock:
             self._step.llm_calls += 1
             self._step.retries += retries
+            if throttled_s > 0:
+                waited = int(self._step.detail.get("quota_wait_s", 0))
+                self._step.detail["quota_wait_s"] = waited + round(throttled_s)
             if prompt_tokens:
                 self._step.prompt_tokens = (self._step.prompt_tokens or 0) + prompt_tokens
             if output_tokens:
@@ -74,9 +102,19 @@ class StepHandle:
 class Tracer:
     """Collects ``TraceStep``s for one analysis run."""
 
-    def __init__(self) -> None:
+    def __init__(self, on_change: Callable[[], None] | None = None) -> None:
         self._steps: list[TraceStep] = []
         self._lock = threading.Lock()
+        #: Called (outside the lock) when a step starts and when it ends, so a
+        #: watcher sees "verifier: running" rather than only finished stages.
+        self.on_change = on_change
+
+    def _changed(self) -> None:
+        if self.on_change is not None:
+            try:
+                self.on_change()
+            except Exception:  # noqa: BLE001 - a watcher must not break a run
+                logger.exception("trace on_change hook failed")
 
     @property
     def steps(self) -> list[TraceStep]:
@@ -98,6 +136,7 @@ class Tracer:
         handle = StepHandle(step, self._lock)
         started = time.perf_counter()
         logger.info("[%s] start", agent.value)
+        self._changed()
         try:
             yield handle
         except Exception as exc:  # noqa: BLE001 - recorded then re-raised
