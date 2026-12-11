@@ -385,6 +385,7 @@ deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
 DEMO.md        five-minute demo script, fallback plan, judge Q&A
+samples/       extra test sets, e.g. ev_2027/: three PDFs with an answer key
 ```
 
 ---
