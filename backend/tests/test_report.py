@@ -50,3 +50,16 @@ def test_clean_drops_claim_ids_and_names_sources():
     metas = gold().documents
     text = "Aurum (gold_2027_a_c06) disagrees with gold_2027_b."
     assert clean(text, metas) == "Aurum disagrees with Northbridge Research."
+
+
+def test_display_subject_restores_acronyms_and_names():
+    from backend.report.export import display_subject
+
+    texts = [
+        "LFP chemistry continues to win share.",
+        "European EV sales growth will slow down in 2027.",
+        "Vehicle prices outside China are still too high.",
+    ]
+    assert display_subject("lfp battery market share", texts) == "LFP battery market share"
+    assert display_subject("ev charging", texts) == "EV charging"
+    assert display_subject("vehicle prices outside china", texts) == "Vehicle prices outside China"

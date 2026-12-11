@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { MapDrawing, prettyDate, Swatch } from "../components/ClashMap";
 import { AskPanel } from "../components/AskPanel";
+import { CheckPanel } from "../components/CheckPanel";
 import { Clashes, type ClashView } from "../components/Clashes";
 import { ExportActions } from "../components/ExportActions";
 import { FindingList, TraceTable } from "../components/Lists";
@@ -35,8 +36,8 @@ import type { AnalysisResult, Finding, MatrixVerdict } from "../types";
  * The section and selected finding live in the URL (#/a/<id>/<view>/<item>).
  */
 
-type View = "overview" | "ask" | ClashView | "agreements" | "unique" | "matrix" | "agents";
-const VIEWS: View[] = ["overview", "ask", "contradictions", "explained", "rejected", "agreements", "unique", "matrix", "agents"];
+type View = "overview" | "ask" | "check" | ClashView | "agreements" | "unique" | "matrix" | "agents";
+const VIEWS: View[] = ["overview", "ask", "check", "contradictions", "explained", "rejected", "agreements", "unique", "matrix", "agents"];
 
 const VIEW_FOR: Record<MatrixVerdict, View> = {
   contradiction: "contradictions",
@@ -95,6 +96,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
     { view: "matrix", label: "Who says what", count: result.matrix.length },
     { view: "agents", label: "Agents & trace", count: result.trace.length || undefined },
     { view: "ask", label: "Ask the sources" },
+    { view: "check", label: "Check an AI answer" },
   ];
 
   const kpis: { view: View; state: ArcState; value: number; label: string; tone: string; card: string }[] = [
@@ -139,6 +141,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
                   )}
                   <span className="relative flex items-center gap-2 whitespace-nowrap">
                     {n.view === "ask" && <AskIcon className={cx("h-4 w-4", !active && "text-brand")} />}
+                    {n.view === "check" && <CheckIcon className={cx("h-4 w-4", !active && "text-brand")} />}
                     {n.label}
                   </span>
                   {n.count !== undefined && (
@@ -293,6 +296,8 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
               )}
 
               {view === "ask" && <AskPanel id={id} findings={result.findings} metas={metas} />}
+
+              {view === "check" && <CheckPanel id={id} findings={result.findings} metas={metas} />}
 
               {view === "agents" && (
                 <div className="space-y-6">
@@ -521,6 +526,16 @@ function AskIcon({ className }: { className?: string }) {
     <svg viewBox="0 0 16 16" className={className} aria-hidden>
       <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
       <path d="M6.5 6.2a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.4-.5.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CheckIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <path d="M2.5 3.5h7M2.5 6.5h5M2.5 9.5h3.5" />
+      <circle cx="11" cy="10" r="3" />
+      <path d="M13.2 12.2 15 14" />
     </svg>
   );
 }

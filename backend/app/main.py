@@ -39,6 +39,7 @@ from backend.models.schemas import (
     TraceStep,
 )
 from backend.agents.ask import Answer, SourceQA
+from backend.audit.answer import MAX_ANSWER_CHARS, AnswerCheck, check_answer
 from backend.pipeline.orchestrator import Pipeline
 from backend.report.export import to_html, to_markdown
 from backend.storage import AnalysisStore, AnalysisSummary, InvalidId, get_store
@@ -73,6 +74,10 @@ class RunTask(BaseModel):
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
+
+
+class CheckRequest(BaseModel):
+    answer: str = Field(min_length=10, max_length=MAX_ANSWER_CHARS)
 
 
 class Health(BaseModel):
@@ -337,6 +342,18 @@ def create_app(
             logger.exception("ask failed for %s", analysis_id)
             raise HTTPException(502, f"The model could not answer just now ({type(exc).__name__}). "
                                      "Try again in a minute.") from exc
+
+    @app.post("/api/analyses/{analysis_id}/check", response_model=AnswerCheck)
+    def check(analysis_id: str, body: CheckRequest) -> AnswerCheck:
+        """Check another AI's answer: is each quote and figure in the sources it names?
+
+        Deterministic, no model call, so it works on replays and without a key.
+        """
+        _require(store, analysis_id)
+        documents = _documents(store, analysis_id)
+        if not documents:
+            raise HTTPException(404, "No documents stored for this analysis.")
+        return check_answer(body.answer, documents)
 
     def _finished(analysis_id: str) -> AnalysisResult:
         result = _require(store, analysis_id)

@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError } from "./api";
-import { isTerminal } from "./logic";
+import { isTerminal, withDisplaySubjects } from "./logic";
 import type { AnalysisResult, IngestedDocument } from "./types";
 
 // -- routing: "#/" home, "#/a/<id>" an analysis. No router dependency. ---------
@@ -61,7 +61,7 @@ export function useAnalysis(id: string): AnalysisState {
       try {
         const next = await api.get(id);
         if (cancelled) return;
-        setResult(next);
+        setResult(withDisplaySubjects(next));
         setError(null);
         failures = 0;
         if (!haveDocuments) {

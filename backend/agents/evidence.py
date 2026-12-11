@@ -42,28 +42,44 @@ def periods(claims: list[Claim]) -> frozenset[str]:
     return frozenset(" ".join((c.time_ref or "").lower().split()) for c in claims)
 
 
+def periods_compatible(a: frozenset[str], b: frozenset[str]) -> bool:
+    """Do two clashes concern the same period? An unstated period ("") matches
+    any; two stated sets must be equal. "2027" and {"", "2027"} are the same
+    clash where one quote leaves the year implicit; "2027" and "end-2026" are not.
+    """
+    stated_a, stated_b = a - {""}, b - {""}
+    return not stated_a or not stated_b or stated_a == stated_b
+
+
 def merge_findings(
     findings: list[Finding],
     claims: dict[str, Claim],
     key: Callable[[Finding], Hashable | None],
+    compatible: Callable[[Finding, Finding], bool] | None = None,
 ) -> list[Finding]:
     """Fold findings that share a ``key`` into the first one; ``None`` = never merge.
+
+    With ``compatible``, a finding folds into the first earlier one with its
+    key that ``compatible(earlier, finding)`` accepts.
 
     The more confident finding leads (its type, status and reason are kept);
     ties keep the earlier one. Claims and evidence are combined, and the merged
     finding keeps the first finding's id and position.
     """
     merged: list[Finding] = []
-    index: dict[Hashable, int] = {}
+    index: dict[Hashable, list[int]] = {}
     for finding in findings:
         k = key(finding)
-        if k is None or k not in index:
+        slots = index.get(k, []) if k is not None else []
+        slot = next(
+            (i for i in slots if compatible is None or compatible(merged[i], finding)), None
+        )
+        if slot is None:
             if k is not None:
-                index[k] = len(merged)
+                index.setdefault(k, []).append(len(merged))
             merged.append(finding)
             continue
 
-        slot = index[k]
         lead, other = merged[slot], finding
         if other.confidence > lead.confidence:
             lead, other = other.model_copy(update={"finding_id": lead.finding_id}), lead

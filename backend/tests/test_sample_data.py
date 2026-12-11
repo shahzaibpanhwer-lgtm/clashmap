@@ -151,7 +151,7 @@ def test_ps04_available_topics_survives_malformed_file(monkeypatch, tmp_path):
     """A broken sample file must not take the API down."""
     (tmp_path / sample_data.PS04_FILENAME).write_text("{not json")
     monkeypatch.setattr(sample_data, "FIXTURES_DIR", tmp_path)
-    assert available_topics() == ["gold_2027"]
+    assert available_topics() == list(sample_data.SUITES)
 
 
 # -- answer key integrity --------------------------------------------------
@@ -218,3 +218,27 @@ def test_every_trap_expects_rejection_or_downgrade():
                 "DOWNGRADED",
                 "NOT_CHECKED",
             }
+
+
+# -- labelled suites --------------------------------------------------------
+
+
+@pytest.mark.parametrize("suite", list(sample_data.SUITES))
+def test_every_suite_key_phrase_appears_in_its_document(suite):
+    from backend.ingest.chunker import fold
+
+    documents, key = sample_data.load_suite(suite)
+    bodies = {d.meta.doc_id: fold(d.text) for d in documents}
+    assert [d.meta.doc_id for d in documents] == [e["doc_id"] for e in key["documents"]]
+    for finding in key["expected_findings"]:
+        for doc_id, phrases in finding["match_phrases"].items():
+            assert any(fold(p) in bodies[doc_id] for p in phrases), (suite, finding["gt_id"])
+        if finding["kind"] == "UNIQUE":
+            others = set(bodies) - set(finding["match_phrases"])
+            for phrase in next(iter(finding["match_phrases"].values())):
+                assert not any(fold(phrase) in bodies[o] for o in others), (suite, phrase)
+
+
+def test_unknown_suite_is_reported():
+    with pytest.raises(SampleNotFound, match="no labelled suite"):
+        sample_data.load_suite("nickel_2030")

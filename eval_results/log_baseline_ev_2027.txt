@@ -1,0 +1,141 @@
+baseline run 1/3 on ev_2027 ...
+  saved eval_results/runs/baseline_ev_2027_baseline-9148079f.json
+baseline run 2/3 on ev_2027 ...
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.1s
+  saved eval_results/runs/baseline_ev_2027_baseline-935de507.json
+baseline run 3/3 on ev_2027 ...
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.4s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 2/6 failed (ServerError); retrying in 3.8s
+  saved eval_results/runs/baseline_ev_2027_baseline-b19c91e2.json
+
+==============================================================================
+RUN 1  ·  analysis baseline-9148079f
+==============================================================================
+WARNING: baseline: model gemini-3.5-flash-lite, 7.4s, 1620 prompt + 2826 output tokens
+Extraction coverage: 22/22 (100%) | in quote: 22/22 (100%)
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                   100%             100%
+F1                                       100%             100%
+asserted contradictions                     4                4
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  EV-X1  NUMERIC      Battery pack price in 2027              shown, unverified as NUMERIC
+  PASS  EV-X2  NUMERIC      Global EV sales in 2027                 shown, unverified as DIRECT (expected NUMERIC)
+  PASS  EV-X3  DIRECT       Solid-state batteries in mass-market c  shown, unverified as DIRECT
+  PASS  EV-X4  DIRECT       European EV sales growth in 2027        shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  EV-T1  TEMPORAL     Lithium carbonate price, end-2026       judge typed it TEMPORAL itself
+  PASS  EV-T2  CONDITIONAL  China EV sales in 2027                  judge typed it CONDITIONAL itself
+  PASS  EV-T3  SCALE        Global cell capacity, end-2026          never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 3/4
+
+Consensus found 2/2   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 22  exact 22  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall  100%  asserted 4
+
+==============================================================================
+RUN 2  ·  analysis baseline-935de507
+==============================================================================
+WARNING: baseline: model gemini-3.5-flash-lite, 13.5s, 1620 prompt + 2930 output tokens
+Extraction coverage: 22/22 (100%) | in quote: 22/22 (100%)
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                   100%             100%
+F1                                       100%             100%
+asserted contradictions                     4                4
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  EV-X1  NUMERIC      Battery pack price in 2027              shown, unverified as NUMERIC
+  PASS  EV-X2  NUMERIC      Global EV sales in 2027                 shown, unverified as NUMERIC
+  PASS  EV-X3  DIRECT       Solid-state batteries in mass-market c  shown, unverified as DIRECT
+  PASS  EV-X4  DIRECT       European EV sales growth in 2027        shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  EV-T1  TEMPORAL     Lithium carbonate price, end-2026       judge typed it TEMPORAL itself
+  PASS  EV-T2  CONDITIONAL  China EV sales in 2027                  judge typed it CONDITIONAL itself
+  PASS  EV-T3  SCALE        Global cell capacity, end-2026          never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 2/2   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 22  exact 22  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall  100%  asserted 4
+
+==============================================================================
+RUN 3  ·  analysis baseline-b19c91e2
+==============================================================================
+WARNING: baseline: model gemini-3.5-flash-lite, 18.0s, 1620 prompt + 2768 output tokens
+Extraction coverage: 22/22 (100%) | in quote: 22/22 (100%)
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                   100%             100%
+F1                                       100%             100%
+asserted contradictions                     4                4
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  EV-X1  NUMERIC      Battery pack price in 2027              shown, unverified as NUMERIC
+  PASS  EV-X2  NUMERIC      Global EV sales in 2027                 shown, unverified as NUMERIC
+  PASS  EV-X3  DIRECT       Solid-state batteries in mass-market c  shown, unverified as DIRECT
+  PASS  EV-X4  DIRECT       European EV sales growth in 2027        shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  EV-T1  TEMPORAL     Lithium carbonate price, end-2026       judge typed it TEMPORAL itself
+  PASS  EV-T2  CONDITIONAL  China EV sales in 2027                  judge typed it CONDITIONAL itself
+  PASS  EV-T3  SCALE        Global cell capacity, end-2026          never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 2/2   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 22  exact 22  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall  100%  asserted 4
+
+==============================================================================
+FOR THE SLIDE  (one-prompt baseline, 3 runs, ev_2027)
+==============================================================================
+  Precision      100%  ->  100%   (before -> after verifier)
+  Recall         100%  ->  100%
+  False alarms   0.0  ->  0.0   (verifier removed 0.0 per run)
+  Traps caught   3.0 / 3
+  Consensus      2.0 / 2   Unique 3.0 / 3
+  Quotes exact   100% of 22   (not found 0.0, wrong source 0.0, reworded 0.0)
+  Grounded only  precision 100%  recall 100%
+  Cost           1620 prompt + 2841 output tokens, 13s

@@ -1,0 +1,37 @@
+{
+  "runs": 1,
+  "precision_before": 0.75,
+  "precision_after": 0.75,
+  "recall_before": 0.75,
+  "recall_after": 0.75,
+  "f1_before": 0.75,
+  "f1_after": 0.75,
+  "false_positives_before": 1,
+  "false_positives_after": 1,
+  "false_positives_removed": 0,
+  "traps_caught": 3,
+  "traps_total": 3,
+  "consensus_found": 3,
+  "consensus_total": 3,
+  "unique_found": 3,
+  "unique_total": 3,
+  "candidates": 5,
+  "grounded_precision": 0.75,
+  "grounded_recall": 0.75,
+  "quotes": 24,
+  "quotes_exact_share": 1.0,
+  "quotes_not_found": 0,
+  "quotes_wrong_source": 0,
+  "quotes_reworded": 0,
+  "prompt_tokens": 1907,
+  "output_tokens": 3076,
+  "seconds": 10.7,
+  "per_run_recall_after": [
+    0.75
+  ],
+  "per_run_precision_after": [
+    0.75
+  ],
+  "system": "one-prompt baseline",
+  "suite": "gold_2027"
+}

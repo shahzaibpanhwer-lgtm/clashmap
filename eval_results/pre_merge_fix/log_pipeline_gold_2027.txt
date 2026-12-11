@@ -1,0 +1,102 @@
+pipeline run 1/2 on gold_2027 ...
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.7s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 1.8s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.1s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.8s
+  saved eval_results/runs/pipeline_gold_2027_af04501a6acd.json
+pipeline run 2/2 on gold_2027 ...
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.4s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 1.2s
+  saved eval_results/runs/pipeline_gold_2027_aa252b5f08a0.json
+
+==============================================================================
+RUN 1  ·  analysis af04501a6acd
+==============================================================================
+Extraction coverage: 25/25 (100%) | in quote: 23/25 (92%)
+  WEAK GT-U1   gold_2027_a    'export levy' (claim found, quote misses it)
+  WEAK GT-U3   gold_2027_c    'Turkey' (claim found, quote misses it)
+
+Contradiction candidates from the judge: 8  confirmed=6  downgraded=2
+
+                              before verifier   after verifier
+precision                                 67%              67%
+recall                                   100%             100%
+F1                                        80%              80%
+asserted contradictions                     6                6
+false positives                             2                2
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  GT-X1  NUMERIC      2027 average gold price forecast        confirmed as NUMERIC
+  PASS  GT-X2  DIRECT       Federal Reserve rate cuts in 2027       confirmed as DIRECT
+  PASS  GT-X3  DIRECT       Indian jewellery demand in 2027         confirmed as DIRECT
+  PASS  GT-X4  NUMERIC      2027 global mine supply                 confirmed as NUMERIC
+
+Traps (must NOT be shown as contradictions)
+  PASS  GT-T1  CONDITIONAL  Gold price under dollar-index scenario  judge said CONDITIONAL; verifier DOWNGRADED -> CONDITIONAL
+  PASS  GT-T2  TEMPORAL     End-2026 fed funds rate projection      judge said TEMPORAL; verifier DOWNGRADED -> TEMPORAL
+  PASS  GT-T3  SCALE        2026 central bank gold purchases        never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 3/3   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 46  exact 46  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision   67%  recall  100%  asserted 6
+
+==============================================================================
+RUN 2  ·  analysis aa252b5f08a0
+==============================================================================
+Extraction coverage: 25/25 (100%) | in quote: 25/25 (100%)
+
+Contradiction candidates from the judge: 7  confirmed=5  downgraded=2
+
+                              before verifier   after verifier
+precision                                 67%              80%
+recall                                   100%             100%
+F1                                        80%              89%
+asserted contradictions                     6                5
+false positives                             2                1
+-> verifier removed 1 false positive(s)
+
+True contradictions
+  PASS  GT-X1  NUMERIC      2027 average gold price forecast        confirmed as NUMERIC
+  PASS  GT-X2  DIRECT       Federal Reserve rate cuts in 2027       confirmed as DIRECT
+  PASS  GT-X3  DIRECT       Indian jewellery demand in 2027         confirmed as DIRECT
+  PASS  GT-X4  NUMERIC      2027 global mine supply                 confirmed as NUMERIC
+
+Traps (must NOT be shown as contradictions)
+  PASS  GT-T1  CONDITIONAL  Gold price under dollar-index scenario  never flagged as a contradiction
+  PASS  GT-T2  TEMPORAL     End-2026 fed funds rate projection      judge said NUMERIC; verifier DOWNGRADED -> TEMPORAL
+  PASS  GT-T3  SCALE        2026 central bank gold purchases        never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 3/3   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 50  exact 50  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision   80%  recall  100%  asserted 5
+
+==============================================================================
+FOR THE SLIDE  (ClashMap pipeline, 2 runs, gold_2027)
+==============================================================================
+  Precision      67%  ->  73%   (before -> after verifier)
+  Recall         100%  ->  100%
+  False alarms   2.0  ->  1.5   (verifier removed 0.5 per run)
+  Traps caught   3.0 / 3
+  Consensus      3.0 / 3   Unique 3.0 / 3
+  Quotes exact   100% of 48   (not found 0.0, wrong source 0.0, reworded 0.0)
+  Grounded only  precision 73%  recall 100%
+  Cost           43200 prompt + 10176 output tokens, 157s

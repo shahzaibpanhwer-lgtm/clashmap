@@ -1,0 +1,1729 @@
+{
+  "analysis_id": "1353b361b867",
+  "status": "COMPLETE",
+  "topic": "ev_2027",
+  "created_at": "2026-12-11T18:51:53.717996Z",
+  "completed_at": "2026-12-11T18:53:59.842367Z",
+  "documents": [
+    {
+      "doc_id": "ev_2027_halden",
+      "title": "Electric Vehicle Battery Outlook 2027",
+      "source_name": "Halden Energy Research",
+      "published": "2026-02-10",
+      "filename": "ev_2027_halden.pdf",
+      "media_type": "application/pdf",
+      "char_count": 1286,
+      "paragraph_count": 8
+    },
+    {
+      "doc_id": "ev_2027_corvex",
+      "title": "Mobility Market Brief: Batteries and EVs in 2027",
+      "source_name": "Corvex Mobility Insights",
+      "published": "2026-05-20",
+      "filename": "ev_2027_corvex.pdf",
+      "media_type": "application/pdf",
+      "char_count": 1038,
+      "paragraph_count": 8
+    },
+    {
+      "doc_id": "ev_2027_northline",
+      "title": "Quarterly Update: EV and Battery Markets",
+      "source_name": "Northline Markets Advisory",
+      "published": "2026-09-15",
+      "filename": "ev_2027_northline.pdf",
+      "media_type": "application/pdf",
+      "char_count": 1205,
+      "paragraph_count": 9
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "ev_2027_halden_c01",
+      "doc_id": "ev_2027_halden",
+      "text": "Battery costs will keep falling through 2027.",
+      "quote": "We expect battery costs to keep falling through 2027",
+      "paragraph_index": 3,
+      "char_start": 188,
+      "char_end": 240,
+      "subject": "lithium-ion battery pack cost trend",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_halden_c02",
+      "doc_id": "ev_2027_halden",
+      "text": "The average lithium-ion battery pack price will be $92/kWh in 2027.",
+      "quote": "Our central case puts the average lithium-ion battery pack price at $92/kWh in 2027",
+      "paragraph_index": 3,
+      "char_start": 287,
+      "char_end": 370,
+      "subject": "average lithium-ion battery pack price",
+      "value": 92.0,
+      "unit": "USD/kWh",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 92.0,
+      "norm_unit": "usd"
+    },
+    {
+      "claim_id": "ev_2027_halden_c03",
+      "doc_id": "ev_2027_halden",
+      "text": "The average lithium-ion battery pack price is down from about $105/kWh today.",
+      "quote": "down from about $105/kWh today.",
+      "paragraph_index": 3,
+      "char_start": 372,
+      "char_end": 403,
+      "subject": "lithium-ion battery pack price",
+      "value": 105.0,
+      "unit": "USD/kWh",
+      "time_ref": "today",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 105.0,
+      "norm_unit": "usd"
+    },
+    {
+      "claim_id": "ev_2027_halden_c04",
+      "doc_id": "ev_2027_halden",
+      "text": "Global electric vehicle sales will reach 24 million units in 2027.",
+      "quote": "Global electric vehicle sales will reach 24 million units in 2027",
+      "paragraph_index": 4,
+      "char_start": 412,
+      "char_end": 477,
+      "subject": "global electric vehicle sales",
+      "value": 24.0,
+      "unit": "million units",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 24000000.0,
+      "norm_unit": "count"
+    },
+    {
+      "claim_id": "ev_2027_halden_c05",
+      "doc_id": "ev_2027_halden",
+      "text": "Lithium iron phosphate cells will keep gaining share from nickel-based chemistries.",
+      "quote": "Lithium iron phosphate (LFP) cells will keep gaining share from nickel-based\nchemistries because they are cheaper and more durable",
+      "paragraph_index": 4,
+      "char_start": 524,
+      "char_end": 654,
+      "subject": "lithium iron phosphate cell market share",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_halden_c06",
+      "doc_id": "ev_2027_halden",
+      "text": "Solid-state batteries will reach mass-market cars in 2027.",
+      "quote": "Solid-state batteries will reach mass-market cars in 2027",
+      "paragraph_index": 5,
+      "char_start": 668,
+      "char_end": 725,
+      "subject": "solid-state battery adoption",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_halden_c07",
+      "doc_id": "ev_2027_halden",
+      "text": "Global cell manufacturing capacity will reach 2.4 TWh by the end of 2026.",
+      "quote": "Global cell manufacturing capacity will reach 2.4 TWh by the end of 2026",
+      "paragraph_index": 6,
+      "char_start": 892,
+      "char_end": 964,
+      "subject": "global cell manufacturing capacity",
+      "value": 2.4,
+      "unit": "TWh",
+      "time_ref": "end-2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 2.4,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "ev_2027_halden_c08",
+      "doc_id": "ev_2027_halden",
+      "text": "The lithium carbonate price will be $14,000 per tonne at the end of 2026.",
+      "quote": "We forecast the lithium carbonate price at $14,000 per tonne at the end of 2026",
+      "paragraph_index": 6,
+      "char_start": 992,
+      "char_end": 1071,
+      "subject": "lithium carbonate price forecast",
+      "value": 14000.0,
+      "unit": "USD/tonne",
+      "time_ref": "end-2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 0.43544867519999997,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "ev_2027_halden_c09",
+      "doc_id": "ev_2027_halden",
+      "text": "The main bottleneck for adoption is charging infrastructure, not batteries.",
+      "quote": "The main bottleneck for adoption is charging infrastructure, not batteries.",
+      "paragraph_index": 7,
+      "char_start": 1080,
+      "char_end": 1155,
+      "subject": "electric vehicle adoption bottleneck",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_halden_c10",
+      "doc_id": "ev_2027_halden",
+      "text": "Sodium-ion batteries will take about 10% of new stationary storage installations in 2027.",
+      "quote": "sodium-ion batteries will take about 10% of new stationary storage installations in 2027",
+      "paragraph_index": 7,
+      "char_start": 1168,
+      "char_end": 1256,
+      "subject": "sodium-ion battery stationary storage market share",
+      "value": 10.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 10.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "ev_2027_halden_c11",
+      "doc_id": "ev_2027_halden",
+      "text": "Sodium-ion batteries need no lithium.",
+      "quote": "because they need no lithium.",
+      "paragraph_index": 7,
+      "char_start": 1257,
+      "char_end": 1286,
+      "subject": "sodium-ion battery material composition",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_corvex_c01",
+      "doc_id": "ev_2027_corvex",
+      "text": "Battery prices are falling faster than most forecasters expect",
+      "quote": "Battery prices are falling faster than most forecasters expect.",
+      "paragraph_index": 3,
+      "char_start": 197,
+      "char_end": 260,
+      "subject": "battery price",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_corvex_c02",
+      "doc_id": "ev_2027_corvex",
+      "text": "The average lithium-ion battery pack price will be $78/kWh in 2027.",
+      "quote": "We now model the average\nlithium-ion battery pack price at $78/kWh in 2027, driven by overcapacity and cheaper cathode\nmaterials.",
+      "paragraph_index": 3,
+      "char_start": 261,
+      "char_end": 390,
+      "subject": "lithium-ion battery pack price forecast",
+      "value": 78.0,
+      "unit": "USD/kWh",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": 78.0,
+      "norm_unit": "usd"
+    },
+    {
+      "claim_id": "ev_2027_corvex_c03",
+      "doc_id": "ev_2027_corvex",
+      "text": "LFP chemistry will account for more than half of new EV batteries in 2027.",
+      "quote": "LFP chemistry continues to win share in both cars and storage, and we expect it to account for\nmore than half of new EV batteries in 2027.",
+      "paragraph_index": 4,
+      "char_start": 402,
+      "char_end": 540,
+      "subject": "lfp chemistry market share",
+      "value": 50.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 50.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "ev_2027_corvex_c04",
+      "doc_id": "ev_2027_corvex",
+      "text": "Global cell manufacturing capacity will reach 2,400 GWh by the end of 2026.",
+      "quote": "Announced projects take global cell manufacturing capacity to 2,400 GWh by the end of 2026,\nwhich keeps pressure on prices.",
+      "paragraph_index": 5,
+      "char_start": 551,
+      "char_end": 674,
+      "subject": "global cell manufacturing capacity",
+      "value": 2400.0,
+      "unit": "GWh",
+      "time_ref": "end-2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 0.0024,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "ev_2027_corvex_c05",
+      "doc_id": "ev_2027_corvex",
+      "text": "European EV sales growth will accelerate in 2027.",
+      "quote": "European EV sales growth will accelerate in 2027 as new emissions targets take effect and\ncheaper compact models arrive.",
+      "paragraph_index": 6,
+      "char_start": 692,
+      "char_end": 812,
+      "subject": "european ev sales growth",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_corvex_c06",
+      "doc_id": "ev_2027_corvex",
+      "text": "Chinese EV sales could fall by 10% in 2027 if purchase subsidies are withdrawn.",
+      "quote": "In China, if purchase subsidies are withdrawn, EV sales could\nfall by 10% in 2027.",
+      "paragraph_index": 6,
+      "char_start": 813,
+      "char_end": 895,
+      "subject": "chinese ev sales growth",
+      "value": 10.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": "if purchase subsidies are withdrawn",
+      "stance": "negative",
+      "norm_value": 10.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "ev_2027_corvex_c07",
+      "doc_id": "ev_2027_corvex",
+      "text": "Battery recycling recovery rates for lithium have reached 90% at the best plants.",
+      "quote": "Battery recycling recovery rates for lithium have reached 90% at the best plants, which will\nstart to matter for supply after 2030.",
+      "paragraph_index": 7,
+      "char_start": 907,
+      "char_end": 1038,
+      "subject": "battery recycling recovery rates for lithium",
+      "value": 90.0,
+      "unit": "%",
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 90.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "ev_2027_northline_c01",
+      "doc_id": "ev_2027_northline",
+      "text": "Global electric vehicle sales will reach 19 million units in 2027.",
+      "quote": "Our base case is global electric vehicle sales of 19 million units in 2027.",
+      "paragraph_index": 3,
+      "char_start": 197,
+      "char_end": 272,
+      "subject": "global electric vehicle sales forecast",
+      "value": 19000000.0,
+      "unit": "units",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 19000000.0,
+      "norm_unit": "count"
+    },
+    {
+      "claim_id": "ev_2027_northline_c02",
+      "doc_id": "ev_2027_northline",
+      "text": "Vehicle prices outside China remain too high for mass adoption, capping demand.",
+      "quote": "Vehicle prices outside\nChina are still too high for mass adoption, which caps demand.",
+      "paragraph_index": 3,
+      "char_start": 273,
+      "char_end": 358,
+      "subject": "electric vehicle pricing outside china",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_northline_c03",
+      "doc_id": "ev_2027_northline",
+      "text": "European EV sales growth will slow down in 2027 due to subsidy cuts outweighing emissions rules.",
+      "quote": "European EV sales growth will slow down in 2027, as subsidy cuts in Germany and France\noutweigh the effect of tighter emissions rules.",
+      "paragraph_index": 4,
+      "char_start": 367,
+      "char_end": 501,
+      "subject": "european ev sales growth",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_northline_c04",
+      "doc_id": "ev_2027_northline",
+      "text": "Chinese EV sales could rise by 15% in 2027 if purchase subsidies remain in place.",
+      "quote": "If Chinese purchase subsidies remain in place, EV sales there could rise by 15% in 2027.",
+      "paragraph_index": 5,
+      "char_start": 509,
+      "char_end": 597,
+      "subject": "chinese electric vehicle sales forecast",
+      "value": 15.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": "If Chinese purchase subsidies remain in place",
+      "stance": "positive",
+      "norm_value": 15.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "ev_2027_northline_c05",
+      "doc_id": "ev_2027_northline",
+      "text": "Solid-state batteries will not appear in mass-market cars before 2030.",
+      "quote": "Solid-state batteries will not appear in mass-market cars before 2030; current pilot lines are\nyears away from automotive volumes and costs.",
+      "paragraph_index": 6,
+      "char_start": 610,
+      "char_end": 750,
+      "subject": "solid-state battery market introduction",
+      "value": 2030.0,
+      "unit": null,
+      "time_ref": "before 2030",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_northline_c06",
+      "doc_id": "ev_2027_northline",
+      "text": "LFP cells continue to gain market share, especially in entry-level models.",
+      "quote": "LFP cells continue to gain share, especially in\nentry-level models.",
+      "paragraph_index": 6,
+      "char_start": 751,
+      "char_end": 818,
+      "subject": "lfp cell market share",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_northline_c07",
+      "doc_id": "ev_2027_northline",
+      "text": "The lithium carbonate price will end 2026 at $11,500 per tonne.",
+      "quote": "We now see the lithium carbonate price ending 2026 at $11,500 per tonne.",
+      "paragraph_index": 7,
+      "char_start": 828,
+      "char_end": 900,
+      "subject": "lithium carbonate price forecast",
+      "value": 11500.0,
+      "unit": "USD/tonne",
+      "time_ref": "end-2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 0.3576899832,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "ev_2027_northline_c08",
+      "doc_id": "ev_2027_northline",
+      "text": "March estimate of lithium carbonate price was $14,000",
+      "quote": "March estimate of $14,000, which was made before new Australian and African supply came\nonline in the second quarter.",
+      "paragraph_index": 7,
+      "char_start": 918,
+      "char_end": 1035,
+      "subject": "lithium carbonate price",
+      "value": 14000.0,
+      "unit": "USD",
+      "time_ref": "March",
+      "conditions": "before new Australian and African supply came online in the second quarter",
+      "stance": "neutral",
+      "norm_value": 14000.0,
+      "norm_unit": "usd"
+    },
+    {
+      "claim_id": "ev_2027_northline_c09",
+      "doc_id": "ev_2027_northline",
+      "text": "Charging infrastructure remains the main bottleneck for adoption.",
+      "quote": "Charging infrastructure remains the main bottleneck for adoption.",
+      "paragraph_index": 8,
+      "char_start": 1043,
+      "char_end": 1108,
+      "subject": "ev charging infrastructure",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "ev_2027_northline_c10",
+      "doc_id": "ev_2027_northline",
+      "text": "Indonesia's plans to restrict nickel ore exports present a supply risk for nickel-based chemistries.",
+      "quote": "Indonesia's plans to restrict\nnickel ore exports are a supply risk for nickel-based chemistries.",
+      "paragraph_index": 8,
+      "char_start": 1109,
+      "char_end": 1205,
+      "subject": "nickel ore export restrictions",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "g00",
+      "claim_ids": [
+        "ev_2027_halden_c02",
+        "ev_2027_corvex_c02"
+      ],
+      "subject": "lithium-ion battery pack price in 2027",
+      "similarity": 0.9540528938087502,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g01",
+      "claim_ids": [
+        "ev_2027_halden_c01",
+        "ev_2027_corvex_c01"
+      ],
+      "subject": "battery cost trend",
+      "similarity": 0.8794968984331,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g02_ev_2027_halden_c03",
+      "claim_ids": [
+        "ev_2027_halden_c03"
+      ],
+      "subject": "lithium-ion battery pack price",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g03",
+      "claim_ids": [
+        "ev_2027_halden_c04",
+        "ev_2027_northline_c01"
+      ],
+      "subject": "global electric vehicle sales in 2027",
+      "similarity": 0.9641137977877203,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g04",
+      "claim_ids": [
+        "ev_2027_corvex_c05",
+        "ev_2027_northline_c03"
+      ],
+      "subject": "european ev sales growth in 2027",
+      "similarity": 0.9033970091315235,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g05_ev_2027_corvex_c06",
+      "claim_ids": [
+        "ev_2027_corvex_c06"
+      ],
+      "subject": "chinese ev sales growth",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g06_ev_2027_northline_c04",
+      "claim_ids": [
+        "ev_2027_northline_c04"
+      ],
+      "subject": "chinese electric vehicle sales forecast",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g07",
+      "claim_ids": [
+        "ev_2027_halden_c05",
+        "ev_2027_corvex_c03",
+        "ev_2027_northline_c06"
+      ],
+      "subject": "lithium iron phosphate market share",
+      "similarity": 0.8907056013051186,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g08",
+      "claim_ids": [
+        "ev_2027_halden_c06",
+        "ev_2027_northline_c05"
+      ],
+      "subject": "solid-state battery mass-market car introduction timing",
+      "similarity": 0.9144146197769253,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g09",
+      "claim_ids": [
+        "ev_2027_halden_c07",
+        "ev_2027_corvex_c04"
+      ],
+      "subject": "global cell manufacturing capacity at the end of 2026",
+      "similarity": 0.9850763935990363,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g10",
+      "claim_ids": [
+        "ev_2027_halden_c08",
+        "ev_2027_northline_c07"
+      ],
+      "subject": "lithium carbonate price at the end of 2026",
+      "similarity": 0.9742331117702439,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g11_ev_2027_northline_c08",
+      "claim_ids": [
+        "ev_2027_northline_c08"
+      ],
+      "subject": "lithium carbonate price",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g12",
+      "claim_ids": [
+        "ev_2027_halden_c09",
+        "ev_2027_northline_c09"
+      ],
+      "subject": "electric vehicle adoption bottleneck",
+      "similarity": 0.9082953115982142,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g13_ev_2027_halden_c10",
+      "claim_ids": [
+        "ev_2027_halden_c10"
+      ],
+      "subject": "sodium-ion battery stationary storage market share",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g14_ev_2027_halden_c11",
+      "claim_ids": [
+        "ev_2027_halden_c11"
+      ],
+      "subject": "sodium-ion battery material composition",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g15_ev_2027_corvex_c07",
+      "claim_ids": [
+        "ev_2027_corvex_c07"
+      ],
+      "subject": "battery recycling recovery rates for lithium",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g16_ev_2027_northline_c02",
+      "claim_ids": [
+        "ev_2027_northline_c02"
+      ],
+      "subject": "electric vehicle pricing outside china",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g17_ev_2027_northline_c10",
+      "claim_ids": [
+        "ev_2027_northline_c10"
+      ],
+      "subject": "nickel ore export restrictions",
+      "similarity": null,
+      "confirmed_by_llm": false
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "g00_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "lithium-ion battery pack price in 2027",
+      "claim_ids": [
+        "ev_2027_halden_c02",
+        "ev_2027_corvex_c02"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c02",
+          "doc_id": "ev_2027_corvex",
+          "quote": "We now model the average\nlithium-ion battery pack price at $78/kWh in 2027, driven by overcapacity and cheaper cathode\nmaterials.",
+          "paragraph_index": 3,
+          "char_start": 261,
+          "char_end": 390
+        },
+        {
+          "claim_id": "ev_2027_halden_c02",
+          "doc_id": "ev_2027_halden",
+          "quote": "Our central case puts the average lithium-ion battery pack price at $92/kWh in 2027",
+          "paragraph_index": 3,
+          "char_start": 287,
+          "char_end": 370
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Halden Energy Research projects an average lithium-ion battery pack price of $92/kWh in 2027, whereas Corvex Mobility Insights models the price at $78/kWh for the same year, presenting a direct numerical discrepancy.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Halden Energy Research projects an average lithium-ion battery pack price of $92/kWh for 2027, while the newer Corvex Mobility Insights report models a lower price of $78/kWh due to overcapacity.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g01_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "battery cost trend",
+      "claim_ids": [
+        "ev_2027_halden_c01",
+        "ev_2027_corvex_c01"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c01",
+          "doc_id": "ev_2027_corvex",
+          "quote": "Battery prices are falling faster than most forecasters expect.",
+          "paragraph_index": 3,
+          "char_start": 197,
+          "char_end": 260
+        },
+        {
+          "claim_id": "ev_2027_halden_c01",
+          "doc_id": "ev_2027_halden",
+          "quote": "We expect battery costs to keep falling through 2027",
+          "paragraph_index": 3,
+          "char_start": 188,
+          "char_end": 240
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Both Halden Energy Research and Corvex Mobility Insights agree that battery costs are following a downward trend, with Corvex noting that the pace of the decline exceeds expectations.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g02_ev_2027_halden_c03_u_ev_2027_halden_c03",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "lithium-ion battery pack price",
+      "claim_ids": [
+        "ev_2027_halden_c03"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c03",
+          "doc_id": "ev_2027_halden",
+          "quote": "down from about $105/kWh today.",
+          "paragraph_index": 3,
+          "char_start": 372,
+          "char_end": 403
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Halden Energy Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g03_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "global electric vehicle sales in 2027",
+      "claim_ids": [
+        "ev_2027_halden_c04",
+        "ev_2027_northline_c01"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c04",
+          "doc_id": "ev_2027_halden",
+          "quote": "Global electric vehicle sales will reach 24 million units in 2027",
+          "paragraph_index": 4,
+          "char_start": 412,
+          "char_end": 477
+        },
+        {
+          "claim_id": "ev_2027_northline_c01",
+          "doc_id": "ev_2027_northline",
+          "quote": "Our base case is global electric vehicle sales of 19 million units in 2027.",
+          "paragraph_index": 3,
+          "char_start": 197,
+          "char_end": 272
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Halden Energy Research (ev_2027_halden_c04) projects global electric vehicle sales of 24 million units in 2027, whereas Northline Markets Advisory (ev_2027_northline_c01) predicts a lower figure of 19 million units for the same year.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Halden Energy Research projects 24 million global electric vehicle sales in 2027, whereas Northline Markets Advisory predicts a lower base case of 19 million units for the same period.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g04_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "european ev sales growth in 2027",
+      "claim_ids": [
+        "ev_2027_corvex_c05",
+        "ev_2027_northline_c03"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c05",
+          "doc_id": "ev_2027_corvex",
+          "quote": "European EV sales growth will accelerate in 2027 as new emissions targets take effect and\ncheaper compact models arrive.",
+          "paragraph_index": 6,
+          "char_start": 692,
+          "char_end": 812
+        },
+        {
+          "claim_id": "ev_2027_northline_c03",
+          "doc_id": "ev_2027_northline",
+          "quote": "European EV sales growth will slow down in 2027, as subsidy cuts in Germany and France\noutweigh the effect of tighter emissions rules.",
+          "paragraph_index": 4,
+          "char_start": 367,
+          "char_end": 501
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Corvex Mobility Insights predicts that European EV sales growth will accelerate in 2027, whereas Northline Markets Advisory explicitly states that growth will slow down during the same period due to subsidy cuts.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Corvex predicts European EV sales growth will accelerate in 2027, while the newer Northline report directly contradicts this by stating growth will slow down due to subsidy cuts.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g05_ev_2027_corvex_c06_u_ev_2027_corvex_c06",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "chinese ev sales growth",
+      "claim_ids": [
+        "ev_2027_corvex_c06"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c06",
+          "doc_id": "ev_2027_corvex",
+          "quote": "In China, if purchase subsidies are withdrawn, EV sales could\nfall by 10% in 2027.",
+          "paragraph_index": 6,
+          "char_start": 813,
+          "char_end": 895
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Corvex Mobility Insights addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g06_ev_2027_northline_c04_u_ev_2027_northline_c04",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "chinese electric vehicle sales forecast",
+      "claim_ids": [
+        "ev_2027_northline_c04"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_northline_c04",
+          "doc_id": "ev_2027_northline",
+          "quote": "If Chinese purchase subsidies remain in place, EV sales there could rise by 15% in 2027.",
+          "paragraph_index": 5,
+          "char_start": 509,
+          "char_end": 597
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northline Markets Advisory addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g07_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "lithium iron phosphate market share",
+      "claim_ids": [
+        "ev_2027_halden_c05",
+        "ev_2027_corvex_c03",
+        "ev_2027_northline_c06"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c03",
+          "doc_id": "ev_2027_corvex",
+          "quote": "LFP chemistry continues to win share in both cars and storage, and we expect it to account for\nmore than half of new EV batteries in 2027.",
+          "paragraph_index": 4,
+          "char_start": 402,
+          "char_end": 540
+        },
+        {
+          "claim_id": "ev_2027_halden_c05",
+          "doc_id": "ev_2027_halden",
+          "quote": "Lithium iron phosphate (LFP) cells will keep gaining share from nickel-based\nchemistries because they are cheaper and more durable",
+          "paragraph_index": 4,
+          "char_start": 524,
+          "char_end": 654
+        },
+        {
+          "claim_id": "ev_2027_northline_c06",
+          "doc_id": "ev_2027_northline",
+          "quote": "LFP cells continue to gain share, especially in\nentry-level models.",
+          "paragraph_index": 6,
+          "char_start": 751,
+          "char_end": 818
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Halden Energy Research, Corvex Mobility Insights, and Northline Markets Advisory all agree that lithium iron phosphate (LFP) cells are continuing to gain market share against competing battery chemistries.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g08_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "solid-state battery mass-market car introduction timing",
+      "claim_ids": [
+        "ev_2027_halden_c06",
+        "ev_2027_northline_c05"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c06",
+          "doc_id": "ev_2027_halden",
+          "quote": "Solid-state batteries will reach mass-market cars in 2027",
+          "paragraph_index": 5,
+          "char_start": 668,
+          "char_end": 725
+        },
+        {
+          "claim_id": "ev_2027_northline_c05",
+          "doc_id": "ev_2027_northline",
+          "quote": "Solid-state batteries will not appear in mass-market cars before 2030; current pilot lines are\nyears away from automotive volumes and costs.",
+          "paragraph_index": 6,
+          "char_start": 610,
+          "char_end": 750
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Halden Energy Research predicts solid-state batteries in mass-market cars by 2027, whereas Northline Markets Advisory asserts they will not appear before 2030.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Halden predicts solid-state batteries in mass-market cars by 2027, whereas Northline asserts they will not appear before 2030.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g09_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "global cell manufacturing capacity at the end of 2026",
+      "claim_ids": [
+        "ev_2027_halden_c07",
+        "ev_2027_corvex_c04"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c04",
+          "doc_id": "ev_2027_corvex",
+          "quote": "Announced projects take global cell manufacturing capacity to 2,400 GWh by the end of 2026,\nwhich keeps pressure on prices.",
+          "paragraph_index": 5,
+          "char_start": 551,
+          "char_end": 674
+        },
+        {
+          "claim_id": "ev_2027_halden_c07",
+          "doc_id": "ev_2027_halden",
+          "quote": "Global cell manufacturing capacity will reach 2.4 TWh by the end of 2026",
+          "paragraph_index": 6,
+          "char_start": 892,
+          "char_end": 964
+        }
+      ],
+      "confidence": 0.99,
+      "rationale": "Halden Energy Research and Corvex Mobility Insights both project global cell manufacturing capacity to reach 2.4 TWh (or 2,400 GWh) by the end of 2026, representing an exact numerical agreement using different unit scales.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g10_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "subject": "lithium carbonate price at the end of 2026",
+      "claim_ids": [
+        "ev_2027_halden_c08",
+        "ev_2027_northline_c07"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c08",
+          "doc_id": "ev_2027_halden",
+          "quote": "We forecast the lithium carbonate price at $14,000 per tonne at the end of 2026",
+          "paragraph_index": 6,
+          "char_start": 992,
+          "char_end": 1071
+        },
+        {
+          "claim_id": "ev_2027_northline_c07",
+          "doc_id": "ev_2027_northline",
+          "quote": "We now see the lithium carbonate price ending 2026 at $11,500 per tonne.",
+          "paragraph_index": 7,
+          "char_start": 828,
+          "char_end": 900
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Halden Energy Research forecasts the end-2026 lithium carbonate price at $14,000 per tonne, whereas Northline Markets Advisory projects it to be $11,500 per tonne, presenting a direct numerical discrepancy for the same metric and timeframe.",
+      "verifier_status": "DOWNGRADED",
+      "verifier_reason": "Halden Energy Research forecasts the end-2026 lithium carbonate price at $14,000 per tonne, while Northline Markets Advisory revises its earlier estimate down to $11,500 per tonne following new supply coming online in the second quarter.",
+      "original_contradiction_type": "NUMERIC",
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g11_ev_2027_northline_c08_u_ev_2027_northline_c08",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "lithium carbonate price",
+      "claim_ids": [
+        "ev_2027_northline_c08"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_northline_c08",
+          "doc_id": "ev_2027_northline",
+          "quote": "March estimate of $14,000, which was made before new Australian and African supply came\nonline in the second quarter.",
+          "paragraph_index": 7,
+          "char_start": 918,
+          "char_end": 1035
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northline Markets Advisory addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g12_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "electric vehicle adoption bottleneck",
+      "claim_ids": [
+        "ev_2027_halden_c09",
+        "ev_2027_northline_c09"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c09",
+          "doc_id": "ev_2027_halden",
+          "quote": "The main bottleneck for adoption is charging infrastructure, not batteries.",
+          "paragraph_index": 7,
+          "char_start": 1080,
+          "char_end": 1155
+        },
+        {
+          "claim_id": "ev_2027_northline_c09",
+          "doc_id": "ev_2027_northline",
+          "quote": "Charging infrastructure remains the main bottleneck for adoption.",
+          "paragraph_index": 8,
+          "char_start": 1043,
+          "char_end": 1108
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Both Halden Energy Research and Northline Markets Advisory agree that charging infrastructure is the primary bottleneck for electric vehicle adoption.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g13_ev_2027_halden_c10_u_ev_2027_halden_c10",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "sodium-ion battery stationary storage market share",
+      "claim_ids": [
+        "ev_2027_halden_c10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c10",
+          "doc_id": "ev_2027_halden",
+          "quote": "sodium-ion batteries will take about 10% of new stationary storage installations in 2027",
+          "paragraph_index": 7,
+          "char_start": 1168,
+          "char_end": 1256
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Halden Energy Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g14_ev_2027_halden_c11_u_ev_2027_halden_c11",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "sodium-ion battery material composition",
+      "claim_ids": [
+        "ev_2027_halden_c11"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_halden_c11",
+          "doc_id": "ev_2027_halden",
+          "quote": "because they need no lithium.",
+          "paragraph_index": 7,
+          "char_start": 1257,
+          "char_end": 1286
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Halden Energy Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g15_ev_2027_corvex_c07_u_ev_2027_corvex_c07",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "battery recycling recovery rates for lithium",
+      "claim_ids": [
+        "ev_2027_corvex_c07"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_corvex_c07",
+          "doc_id": "ev_2027_corvex",
+          "quote": "Battery recycling recovery rates for lithium have reached 90% at the best plants, which will\nstart to matter for supply after 2030.",
+          "paragraph_index": 7,
+          "char_start": 907,
+          "char_end": 1038
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Corvex Mobility Insights addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g16_ev_2027_northline_c02_u_ev_2027_northline_c02",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "electric vehicle pricing outside china",
+      "claim_ids": [
+        "ev_2027_northline_c02"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_northline_c02",
+          "doc_id": "ev_2027_northline",
+          "quote": "Vehicle prices outside\nChina are still too high for mass adoption, which caps demand.",
+          "paragraph_index": 3,
+          "char_start": 273,
+          "char_end": 358
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northline Markets Advisory addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g17_ev_2027_northline_c10_u_ev_2027_northline_c10",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "nickel ore export restrictions",
+      "claim_ids": [
+        "ev_2027_northline_c10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "ev_2027_northline_c10",
+          "doc_id": "ev_2027_northline",
+          "quote": "Indonesia's plans to restrict\nnickel ore exports are a supply risk for nickel-based chemistries.",
+          "paragraph_index": 8,
+          "char_start": 1109,
+          "char_end": 1205
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northline Markets Advisory addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    }
+  ],
+  "executive_summary": "Halden Energy Research and Corvex Mobility Insights project lithium-ion battery pack prices in 2027 at $92/kWh and $78/kWh respectively, while global EV sales forecasts for 2027 are contested between Halden at 24 million units and Northline Markets Advisory at 19 million units. The sources also conflict on European EV growth and the timing of solid-state batteries in mass-market cars, with Northline pushing adoption past 2030. Conversely, Halden, Corvex, and Northline agree that lithium iron phosphate cells are gaining market share, and Halden and Corvex concur on a global manufacturing capacity of 2.4 TWh by the end of 2026. Halden and Northline additionally agree that charging infrastructure remains the primary adoption bottleneck. While Halden and Northline initially show differing end-2026 lithium carbonate prices, this is explained by Northline updating its estimate following new supply coming online.",
+  "takeaways": [
+    {
+      "takeaway_id": "t1",
+      "text": "Treat the 2027 lithium-ion battery pack price as contested between Halden Energy Research's $92/kWh central case and Corvex Mobility Insights' $78/kWh model driven by overcapacity.",
+      "rank": 1,
+      "importance": 1.0,
+      "finding_ids": [
+        "g00_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t2",
+      "text": "Factor in conflicting global electric vehicle sales forecasts for 2027, with Halden Energy Research expecting 24 million units and Northline Markets Advisory projecting a base case of 19 million units.",
+      "rank": 2,
+      "importance": 0.95,
+      "finding_ids": [
+        "g03_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t3",
+      "text": "Navigate contrasting regional outlooks for European EV sales growth in 2027, where Corvex Mobility Insights expects acceleration from new emissions targets and compact models, while Northline Markets Advisory anticipates a slowdown due to subsidy cuts.",
+      "rank": 3,
+      "importance": 0.9,
+      "finding_ids": [
+        "g04_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t4",
+      "text": "Plan for a timeline discrepancy regarding solid-state batteries, as Halden Energy Research expects mass-market introduction in 2027 while Northline Markets Advisory asserts they will not appear before 2030 due to volume and cost barriers.",
+      "rank": 4,
+      "importance": 0.85,
+      "finding_ids": [
+        "g08_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t5",
+      "text": "Account for consensus among Halden Energy Research, Corvex Mobility Insights, and Northline Markets Advisory that lithium iron phosphate cells continue capturing market share in entry-level models, cars, and storage.",
+      "rank": 5,
+      "importance": 0.8,
+      "finding_ids": [
+        "g07_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t6",
+      "text": "Prioritize charging infrastructure solutions, as both Halden Energy Research and Northline Markets Advisory agree it remains the primary bottleneck for electric vehicle adoption.",
+      "rank": 6,
+      "importance": 0.75,
+      "finding_ids": [
+        "g12_f1"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "row_id": "r1",
+      "finding_id": "g00_f1",
+      "subject": "lithium-ion battery pack price in 2027",
+      "verdict": "contradiction",
+      "contradiction_type": "NUMERIC",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c02"
+        ],
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c02"
+        ]
+      }
+    },
+    {
+      "row_id": "r2",
+      "finding_id": "g03_f1",
+      "subject": "global electric vehicle sales in 2027",
+      "verdict": "contradiction",
+      "contradiction_type": "NUMERIC",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c04"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c01"
+        ]
+      }
+    },
+    {
+      "row_id": "r3",
+      "finding_id": "g04_f1",
+      "subject": "european ev sales growth in 2027",
+      "verdict": "contradiction",
+      "contradiction_type": "DIRECT",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c05"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c03"
+        ]
+      }
+    },
+    {
+      "row_id": "r4",
+      "finding_id": "g08_f1",
+      "subject": "solid-state battery mass-market car introduction timing",
+      "verdict": "contradiction",
+      "contradiction_type": "DIRECT",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c06"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c05"
+        ]
+      }
+    },
+    {
+      "row_id": "r5",
+      "finding_id": "g10_f1",
+      "subject": "lithium carbonate price at the end of 2026",
+      "verdict": "explained",
+      "contradiction_type": "TEMPORAL",
+      "verifier_status": "DOWNGRADED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c08"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c07"
+        ]
+      }
+    },
+    {
+      "row_id": "r6",
+      "finding_id": "g09_f1",
+      "subject": "global cell manufacturing capacity at the end of 2026",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c07"
+        ],
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c04"
+        ]
+      }
+    },
+    {
+      "row_id": "r7",
+      "finding_id": "g01_f1",
+      "subject": "battery cost trend",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c01"
+        ],
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c01"
+        ]
+      }
+    },
+    {
+      "row_id": "r8",
+      "finding_id": "g07_f1",
+      "subject": "lithium iron phosphate market share",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c05"
+        ],
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c03"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c06"
+        ]
+      }
+    },
+    {
+      "row_id": "r9",
+      "finding_id": "g12_f1",
+      "subject": "electric vehicle adoption bottleneck",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c09"
+        ],
+        "ev_2027_northline": [
+          "ev_2027_northline_c09"
+        ]
+      }
+    },
+    {
+      "row_id": "r10",
+      "finding_id": "g02_ev_2027_halden_c03_u_ev_2027_halden_c03",
+      "subject": "lithium-ion battery pack price",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c03"
+        ]
+      }
+    },
+    {
+      "row_id": "r11",
+      "finding_id": "g05_ev_2027_corvex_c06_u_ev_2027_corvex_c06",
+      "subject": "chinese ev sales growth",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c06"
+        ]
+      }
+    },
+    {
+      "row_id": "r12",
+      "finding_id": "g06_ev_2027_northline_c04_u_ev_2027_northline_c04",
+      "subject": "chinese electric vehicle sales forecast",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_northline": [
+          "ev_2027_northline_c04"
+        ]
+      }
+    },
+    {
+      "row_id": "r13",
+      "finding_id": "g11_ev_2027_northline_c08_u_ev_2027_northline_c08",
+      "subject": "lithium carbonate price",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_northline": [
+          "ev_2027_northline_c08"
+        ]
+      }
+    },
+    {
+      "row_id": "r14",
+      "finding_id": "g13_ev_2027_halden_c10_u_ev_2027_halden_c10",
+      "subject": "sodium-ion battery stationary storage market share",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c10"
+        ]
+      }
+    },
+    {
+      "row_id": "r15",
+      "finding_id": "g14_ev_2027_halden_c11_u_ev_2027_halden_c11",
+      "subject": "sodium-ion battery material composition",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_halden": [
+          "ev_2027_halden_c11"
+        ]
+      }
+    },
+    {
+      "row_id": "r16",
+      "finding_id": "g15_ev_2027_corvex_c07_u_ev_2027_corvex_c07",
+      "subject": "battery recycling recovery rates for lithium",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_corvex": [
+          "ev_2027_corvex_c07"
+        ]
+      }
+    },
+    {
+      "row_id": "r17",
+      "finding_id": "g16_ev_2027_northline_c02_u_ev_2027_northline_c02",
+      "subject": "electric vehicle pricing outside china",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_northline": [
+          "ev_2027_northline_c02"
+        ]
+      }
+    },
+    {
+      "row_id": "r18",
+      "finding_id": "g17_ev_2027_northline_c10_u_ev_2027_northline_c10",
+      "subject": "nickel ore export restrictions",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "ev_2027_northline": [
+          "ev_2027_northline_c10"
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "step_index": 0,
+      "agent": "ingest",
+      "status": "OK",
+      "started_at": "2026-12-11T18:51:53.718023Z",
+      "finished_at": "2026-12-11T18:51:53.718164Z",
+      "duration_ms": 0,
+      "inputs_count": 3,
+      "outputs_count": 25,
+      "model": null,
+      "prompt_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "retries": 0,
+      "message": "3 documents, 25 paragraphs",
+      "detail": {},
+      "error": null
+    },
+    {
+      "step_index": 1,
+      "agent": "extractor",
+      "status": "OK",
+      "started_at": "2026-12-11T18:51:53.718244Z",
+      "finished_at": "2026-12-11T18:52:00.526996Z",
+      "duration_ms": 6808,
+      "inputs_count": 3,
+      "outputs_count": 28,
+      "model": "gemini-3.5-flash-lite",
+      "prompt_tokens": 7455,
+      "output_tokens": 3551,
+      "llm_calls": 6,
+      "retries": 0,
+      "message": "28 claims extracted",
+      "detail": {
+        "ev_2027_northline_claims": 10,
+        "ev_2027_northline_gap_recovered": 1,
+        "ev_2027_northline_ungrounded": 0,
+        "ev_2027_halden_claims": 11,
+        "ev_2027_halden_gap_recovered": 3,
+        "ev_2027_halden_ungrounded": 0,
+        "ev_2027_corvex_claims": 7,
+        "ev_2027_corvex_gap_recovered": 1,
+        "ev_2027_corvex_ungrounded": 0
+      },
+      "error": null
+    },
+    {
+      "step_index": 2,
+      "agent": "aligner",
+      "status": "OK",
+      "started_at": "2026-12-11T18:52:00.527385Z",
+      "finished_at": "2026-12-11T18:52:33.151268Z",
+      "duration_ms": 32623,
+      "inputs_count": 28,
+      "outputs_count": 18,
+      "model": "gemini-3.5-flash-lite",
+      "prompt_tokens": 8952,
+      "output_tokens": 862,
+      "llm_calls": 9,
+      "retries": 0,
+      "message": "9 cross-source groups, 9 single-source",
+      "detail": {
+        "claims": 28,
+        "pairs_if_blind": 378,
+        "pairs_considered": 31,
+        "groups_proposed": 7,
+        "groups_confirmed": 9,
+        "groups_rejected": 0,
+        "claims_excluded": 10,
+        "reclustered_rounds": 2,
+        "singletons": 9
+      },
+      "error": null
+    },
+    {
+      "step_index": 3,
+      "agent": "judge",
+      "status": "OK",
+      "started_at": "2026-12-11T18:52:33.151527Z",
+      "finished_at": "2026-12-11T18:53:13.752524Z",
+      "duration_ms": 40600,
+      "inputs_count": 18,
+      "outputs_count": 18,
+      "model": "gemini-3.5-flash-lite",
+      "prompt_tokens": 7569,
+      "output_tokens": 1350,
+      "llm_calls": 9,
+      "retries": 0,
+      "message": "5 candidate contradictions, 4 consensus, 9 unique",
+      "detail": {
+        "quota_wait_s": 109,
+        "groups": 18,
+        "groups_needing_judgement": 9,
+        "consensus": 4,
+        "contradiction_candidates": 5,
+        "unique": 9
+      },
+      "error": null
+    },
+    {
+      "step_index": 4,
+      "agent": "verifier",
+      "status": "OK",
+      "started_at": "2026-12-11T18:53:13.752839Z",
+      "finished_at": "2026-12-11T18:53:34.036200Z",
+      "duration_ms": 20283,
+      "inputs_count": 5,
+      "outputs_count": 4,
+      "model": "gemini-3.5-flash-lite",
+      "prompt_tokens": 8528,
+      "output_tokens": 778,
+      "llm_calls": 5,
+      "retries": 0,
+      "message": "5 candidates: 4 confirmed, 1 downgraded, 0 rejected",
+      "detail": {
+        "rule_genuine_clash": 4,
+        "quota_wait_s": 25,
+        "rule_older_view_predates_development": 1,
+        "candidates": 5,
+        "confirmed": 4,
+        "downgraded": 1,
+        "rejected": 0,
+        "not_checked": 0
+      },
+      "error": null
+    },
+    {
+      "step_index": 5,
+      "agent": "reporter",
+      "status": "OK",
+      "started_at": "2026-12-11T18:53:34.036478Z",
+      "finished_at": "2026-12-11T18:53:59.842129Z",
+      "duration_ms": 25805,
+      "inputs_count": 18,
+      "outputs_count": 6,
+      "model": "gemini-3.5-flash-lite",
+      "prompt_tokens": 2590,
+      "output_tokens": 731,
+      "llm_calls": 1,
+      "retries": 0,
+      "message": "6 takeaways, 18 matrix rows",
+      "detail": {
+        "quota_wait_s": 20,
+        "takeaways": 6,
+        "citations_dropped": 0,
+        "contradictions_added": 0
+      },
+      "error": null
+    }
+  ],
+  "error": null,
+  "warnings": [],
+  "mode": "live",
+  "replay_of": null
+}

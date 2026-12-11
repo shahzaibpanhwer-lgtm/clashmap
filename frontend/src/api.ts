@@ -1,6 +1,7 @@
 import type {
   Accepted,
   Answer,
+  AnswerCheck,
   AnalysisResult,
   AnalysisSummary,
   IngestedDocument,
@@ -47,6 +48,13 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
+    }),
+  /** Check another AI's answer: are its quotes and figures in these sources? */
+  check: (id: string, answer: string) =>
+    request<AnswerCheck>(`/analyses/${encodeURIComponent(id)}/check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ answer }),
     }),
   list: (limit = 20) => request<AnalysisSummary[]>(`/analyses?limit=${limit}`),
   get: (id: string) => request<AnalysisResult>(`/analyses/${encodeURIComponent(id)}`),

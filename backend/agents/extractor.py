@@ -12,6 +12,7 @@ Two things happen here that the model is not trusted with:
 from __future__ import annotations
 
 import logging
+import re
 
 from pydantic import BaseModel, Field
 
@@ -61,9 +62,9 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
 
         claims, dropped = self.ground(result.data.claims, data)
 
-        # Second pass: a paragraph that yielded nothing is often an oversight
-        # rather than a genuinely empty one, and recall here is a hard ceiling
-        # on the whole pipeline -- an unextracted claim can never be judged.
+        # Second pass: a sentence no claim quotes is often an oversight rather
+        # than a genuinely empty one, and recall here is a hard ceiling on the
+        # whole pipeline -- an unextracted claim can never be judged.
         recovered = self.fill_gaps(data, claims, ctx)
         if recovered:
             claims.extend(recovered)
@@ -89,22 +90,24 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
     def fill_gaps(
         self, document: IngestedDocument, claims: list[Claim], ctx: RunContext
     ) -> list[Claim]:
-        """Re-ask about substantive paragraphs that produced no claims."""
-        covered = {c.paragraph_index for c in claims}
-        gaps = [
-            p
-            for p in document.paragraphs
-            if p.paragraph_index not in covered and _is_substantive(p.text)
-        ]
+        """Re-ask about substantive sentences that no claim quotes.
+
+        Checking whole paragraphs is not enough: a paragraph that makes two
+        points ("charging is the bottleneck. Separately, sodium-ion takes 10%")
+        often yields a claim for one of them only, and the other is then never
+        compared with anything.
+        """
+        gaps = uncovered_sentences(document, claims)
         if not gaps:
             return []
 
         subjects = sorted({c.subject for c in claims})
         prompt = render_prompt(
-            "extractor_gap.v1",
+            "extractor_gap.v2",
             existing_subjects="\n".join(f"- {s}" for s in subjects) or "(none)",
             uncovered_paragraphs="\n\n".join(
-                f"Paragraph {p.paragraph_index}:\n{p.text}" for p in gaps
+                f"Paragraph {index}:\n" + "\n".join(sentences)
+                for index, sentences in gaps
             ),
         )
 
@@ -202,6 +205,62 @@ def _is_substantive(text: str) -> bool:
     if stripped.lower().startswith(_STRUCTURAL_PREFIXES):
         return False
     return len(stripped.split()) >= _MIN_CLAIM_WORDS
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])[\"\u201d\u2019)]?\s+(?=[A-Z0-9\"\u201c(])")
+
+
+def sentence_spans(text: str, offset: int = 0) -> list[tuple[int, int, str]]:
+    """Split paragraph text into sentences with document offsets.
+
+    Lines are split first, so a heading line inside a paragraph ("Risks") is a
+    unit of its own; each line is then split after ., ! or ? followed by a
+    capital or a digit, which keeps "$3.5bn" and "U.S. dollar" in one piece
+    most of the time.
+    """
+    spans: list[tuple[int, int, str]] = []
+    line_start = 0
+    for line in text.split("\n"):
+        cursor = 0
+        for match in list(_SENTENCE_END.finditer(line)) + [None]:
+            end = match.start() if match else len(line)
+            piece = line[cursor:end]
+            stripped = piece.strip()
+            if stripped:
+                lead = len(piece) - len(piece.lstrip())
+                start = offset + line_start + cursor + lead
+                spans.append((start, start + len(stripped), stripped))
+            if match:
+                cursor = match.end()
+        line_start += len(line) + 1
+    return spans
+
+
+def uncovered_sentences(
+    document: IngestedDocument, claims: list[Claim]
+) -> list[tuple[int, list[str]]]:
+    """Substantive sentences that no claim's quote overlaps, by paragraph."""
+    spans_by_paragraph: dict[int, list[tuple[int, int]]] = {}
+    for c in claims:
+        if c.char_start is not None and c.char_end is not None:
+            spans_by_paragraph.setdefault(c.paragraph_index, []).append(
+                (c.char_start, c.char_end)
+            )
+
+    gaps: list[tuple[int, list[str]]] = []
+    for p in document.paragraphs:
+        if not _is_substantive(p.text):
+            continue
+        quoted = spans_by_paragraph.get(p.paragraph_index, [])
+        missing = [
+            sentence
+            for start, end, sentence in sentence_spans(p.text, p.char_start)
+            if _is_substantive(sentence)
+            and not any(qs < end and start < qe for qs, qe in quoted)
+        ]
+        if missing:
+            gaps.append((p.paragraph_index, missing))
+    return gaps
 
 
 def _renumber(claims: list[Claim], doc_id: str) -> list[Claim]:

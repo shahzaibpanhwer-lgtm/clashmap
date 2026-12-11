@@ -14,6 +14,11 @@ import {
   highlightQuote,
   stageSummary,
   verifierHeadline,
+  caseMap,
+  restoreCase,
+  bumpFigure,
+  reword,
+  exampleAnswer,
 } from "./logic";
 import type { AnalysisResult, Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "./types";
 
@@ -296,5 +301,68 @@ describe("runTotals", () => {
 
   it("is all zero for an empty trace", () => {
     expect(runTotals([]).calls).toBe(0);
+  });
+});
+
+describe("display subjects", () => {
+  it("gives subjects back the capitals the sources use", () => {
+    const map = caseMap([
+      "Lithium iron phosphate (LFP) cells will keep gaining share.",
+      "European EV sales growth will slow down in 2027.",
+      "Vehicle prices outside China are still too high.",
+      "Global sales rose.",
+    ]);
+    expect(restoreCase("lfp battery market share", map)).toBe("LFP battery market share");
+    expect(restoreCase("european ev sales growth", map)).toBe("european EV sales growth");
+    expect(restoreCase("vehicle prices outside china", map)).toBe("vehicle prices outside China");
+    // a capital only at the start of a sentence is not a proper noun
+    expect(restoreCase("global sales", map)).toBe("global sales");
+  });
+});
+
+describe("check an AI answer: example", () => {
+  const meta = (doc_id: string, source_name: string): DocumentMeta =>
+    ({ doc_id, title: source_name, source_name, published: null, filename: null, media_type: null, paragraph_count: 3 }) as DocumentMeta;
+  const ref = (doc_id: string, quote: string) => ({ claim_id: quote.slice(0, 5), doc_id, quote, paragraph_index: 0, char_start: null, char_end: null });
+  const metas = [meta("h", "Halden"), meta("c", "Corvex")];
+  const findings = [
+    finding("x1", {
+      evidence: [
+        ref("h", "Global electric vehicle sales will reach 24 million units in 2027."),
+        ref("c", "We now model the average battery pack price at $78/kWh in 2027."),
+      ],
+    }),
+    finding("c1", {
+      kind: "CONSENSUS",
+      evidence: [
+        ref("h", "The main bottleneck for adoption is charging infrastructure, not batteries."),
+        ref("c", "LFP chemistry continues to win share in both cars and storage."),
+      ],
+    }),
+  ];
+
+  it("raises the first figure that is not a year, keeping its format", () => {
+    expect(bumpFigure("sales of 24 million units in 2027")).toEqual({ text: "sales of 28 million units in 2027", figure: "28 million" });
+    expect(bumpFigure("a price of $14,000 per tonne")?.figure).toBe("$16,100");
+    expect(bumpFigure("capacity of 2.4 TWh")?.figure).toBe("2.8 TWh");
+    expect(bumpFigure("only in 2027")).toBeNull();
+  });
+
+  it("rewords by leaving out two middle words", () => {
+    expect(reword("one two three four five six seven eight")).toBe("one two three six seven eight");
+    expect(reword("too short to change")).toBe("too short to change");
+  });
+
+  it("plants a changed figure, a swapped source and a reworded quote", () => {
+    const text = exampleAnswer(findings, metas)!;
+    expect(text).toContain('Halden writes: "Global electric vehicle sales will reach 24 million units in 2027."');
+    expect(text).toContain('Corvex writes: "We now model the average battery pack price at $90/kWh in 2027."');
+    expect(text).toContain("Corvex puts the figure at $90/kWh.");
+    expect(text).toContain('Corvex writes: "The main bottleneck for adoption is charging infrastructure, not batteries."');
+    expect(text).toContain('Corvex writes: "LFP chemistry continues to in both cars and storage."');
+  });
+
+  it("needs enough quotes to build an example", () => {
+    expect(exampleAnswer(findings.slice(0, 1), metas)).toBeNull();
   });
 });

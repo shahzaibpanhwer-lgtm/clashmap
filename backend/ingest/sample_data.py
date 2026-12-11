@@ -56,6 +56,47 @@ def load_gold_corpus() -> list[IngestedDocument]:
 
 
 # --------------------------------------------------------------------------
+# Labelled suites: documents plus an answer key, for eval and as samples
+# --------------------------------------------------------------------------
+
+REPO_DIR = FIXTURES_DIR.parent.parent.parent
+#: suite name -> folder holding answer_key.json and the documents it names
+SUITES: dict[str, Path] = {
+    "gold_2027": FIXTURES_DIR,
+    "copper_2027": FIXTURES_DIR / "copper_2027",
+    "ev_2027": REPO_DIR / "samples" / "ev_2027",
+}
+
+
+def load_suite(name: str) -> tuple[list[IngestedDocument], dict[str, Any]]:
+    """Documents and answer key of one labelled suite, in publication order."""
+    from backend.ingest.parsers import parse_file
+
+    folder = SUITES.get(_slug(name))
+    if folder is None:
+        raise SampleNotFound(f"no labelled suite '{name}'. Available: {', '.join(SUITES)}")
+    key = json.loads((folder / "answer_key.json").read_text(encoding="utf-8"))
+    documents: list[IngestedDocument] = []
+    for entry in key["documents"]:
+        path = folder / entry["filename"]
+        if path.suffix.lower() in (".md", ".txt"):
+            doc = build_document(
+                path.read_text(encoding="utf-8"),
+                doc_id=entry["doc_id"],
+                source_name=entry.get("source_name"),
+                published=entry.get("published"),
+                filename=entry["filename"],
+                media_type="text/markdown",
+            )
+        else:
+            doc = parse_file(path, doc_id=entry["doc_id"])
+            doc.meta.source_name = entry.get("source_name") or doc.meta.source_name
+            doc.meta.published = entry.get("published") or doc.meta.published
+        documents.append(doc)
+    return documents, key
+
+
+# --------------------------------------------------------------------------
 # Official PS-04 dataset adapter
 # --------------------------------------------------------------------------
 
@@ -218,7 +259,7 @@ def _slug(value: str) -> str:
 
 
 def available_topics() -> list[str]:
-    topics = ["gold_2027"]
+    topics = list(SUITES)
     if ps04_path().exists():
         try:
             topics.extend(sorted(load_ps04()))
@@ -231,5 +272,7 @@ def load_sample(topic: str = "gold_2027") -> list[IngestedDocument]:
     """Load one bundled sample topic by name."""
     if _slug(topic) == "gold_2027":
         return load_gold_corpus()
+    if _slug(topic) in SUITES:
+        return load_suite(topic)[0]
     groups = load_ps04(topic)
     return next(iter(groups.values()))
