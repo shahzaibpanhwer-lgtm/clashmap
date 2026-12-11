@@ -36,6 +36,37 @@ def test_parse_pdf(sample_pdf):
     assert doc.paragraphs
 
 
+def test_pdf_paragraph_gaps_become_paragraphs():
+    from backend.tests.conftest import build_pdf
+
+    pdf = build_pdf([
+        "Gold will average $3,450/oz in 2027, driven by",
+        "central bank demand.",
+        "",
+        "Mine supply will reach 3,650 tonnes in 2027.",
+    ])
+    doc = parse_bytes(pdf, filename="report.pdf")
+    assert [p.text for p in doc.paragraphs] == [
+        "Gold will average $3,450/oz in 2027, driven by\ncentral bank demand.",
+        "Mine supply will reach 3,650 tonnes in 2027.",
+    ]
+    for p in doc.paragraphs:
+        assert doc.text[p.char_start:p.char_end] == p.text
+
+
+def test_two_column_pdf_keeps_reading_order():
+    from backend.tests.conftest import build_pdf
+
+    # Left column then right column, side by side on the page. Layout mode
+    # would put "Left one" and "Right one" on the same line.
+    content = (
+        "BT /F1 12 Tf 72 720 Td 16 TL (Left one.) Tj T* (Left two.) Tj T* (Left three.) Tj ET\n"
+        "BT /F1 12 Tf 330 720 Td 16 TL (Right one.) Tj T* (Right two.) Tj T* (Right three.) Tj ET"
+    )
+    doc = parse_bytes(build_pdf([], content=content), filename="cols.pdf")
+    assert doc.text.index("Left three.") < doc.text.index("Right one.")
+
+
 def test_parse_pdf_without_text_is_rejected():
     from backend.tests.conftest import build_pdf
 

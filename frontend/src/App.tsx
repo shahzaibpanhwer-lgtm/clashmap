@@ -1,4 +1,5 @@
 import { MotionConfig } from "motion/react";
+import { cx } from "./components/ui";
 import { useRoute } from "./hooks";
 import { AnalysisPage } from "./pages/Analysis";
 import { HomePage } from "./pages/Home";
@@ -16,11 +17,12 @@ function Logo() {
 
 export function App() {
   const route = useRoute();
+  const workspace = route.page === "analysis";
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen">
-        <header className="border-b border-rule">
-          <div className="mx-auto flex max-w-[1240px] items-center gap-3 px-4 py-4 sm:px-8">
+      <div className={cx("min-h-screen", workspace && "bg-wash")}>
+        <header className="border-b border-rule bg-paper">
+          <div className={cx("mx-auto flex items-center gap-3 px-4 py-4 sm:px-8", workspace ? "max-w-[1480px]" : "max-w-[1240px]")}>
             <a href="#/" className="flex items-center gap-2.5 text-[17px] font-extrabold tracking-[-0.02em]">
               <Logo />
               ClashMap
@@ -30,8 +32,12 @@ export function App() {
             </a>
           </div>
         </header>
-        <main className="mx-auto max-w-[1240px] px-4 py-10 sm:px-8 sm:py-14">
-          {route.page === "analysis" ? <AnalysisPage key={route.id} id={route.id} /> : <HomePage />}
+        <main className={cx("mx-auto px-4 sm:px-8", workspace ? "max-w-[1480px] py-6 sm:py-8" : "max-w-[1240px] py-10 sm:py-14")}>
+          {route.page === "analysis" ? (
+            <AnalysisPage key={route.id} id={route.id} view={route.view} item={route.item} />
+          ) : (
+            <HomePage />
+          )}
         </main>
       </div>
     </MotionConfig>

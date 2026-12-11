@@ -10,10 +10,22 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener("hashchange", callback);
 }
 
-export function useRoute(): { page: "home" } | { page: "analysis"; id: string } {
+export type Route =
+  | { page: "home" }
+  | { page: "analysis"; id: string; view: string | null; item: string | null };
+
+/** "#/a/<id>[/<view>[/<item>]]": the view and item keep the workspace's place in the URL. */
+export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash);
-  const match = hash.match(/^#\/a\/([A-Za-z0-9_-]+)/);
-  return match ? { page: "analysis", id: match[1] } : { page: "home" };
+  const match = hash.match(/^#\/a\/([A-Za-z0-9_-]+)(?:\/([a-z]+))?(?:\/([A-Za-z0-9_-]+))?/);
+  return match
+    ? { page: "analysis", id: match[1], view: match[2] ?? null, item: match[3] ?? null }
+    : { page: "home" };
+}
+
+/** Move within an analysis without scrolling the window back to the top. */
+export function goTo(id: string, view: string, item?: string | null) {
+  window.location.hash = `/a/${id}/${view}${item ? `/${item}` : ""}`;
 }
 
 export function navigate(path: string) {

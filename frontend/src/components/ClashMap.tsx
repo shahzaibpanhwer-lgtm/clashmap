@@ -1,8 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { clashMapLayout, sourceName, type ArcState, type FindingBuckets, type MapArc } from "../logic";
+import { clashMapLayout, sourceName, type ArcState, type MapArc } from "../logic";
 import type { Claim, DocumentMeta, Finding } from "../types";
-import { capital, CountUp, cx, EASE, findingAnchor, jumpTo } from "./ui";
+import { capital, cx, EASE } from "./ui";
+import { useOpenFinding } from "./workspace";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-01-14" → "14 Jan 2026", without a timezone round-trip. */
@@ -42,7 +43,7 @@ interface Geometry {
 }
 
 /** The map: sources along a time axis, contradictions above, agreements below. */
-function MapDrawing({
+export function MapDrawing({
   metas,
   findings,
   claims,
@@ -56,6 +57,7 @@ function MapDrawing({
   judged: boolean;
 }) {
   const reduce = useReducedMotion();
+  const open = useOpenFinding();
   const [box, W] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<MapArc | null>(null);
   const { nodes, arcs } = useMemo(() => clashMapLayout(metas, findings, claims), [metas, findings, claims]);
@@ -132,8 +134,8 @@ function MapDrawing({
                     onMouseLeave={() => setHover(null)}
                     onFocus={() => setHover(arc)}
                     onBlur={() => setHover(null)}
-                    onClick={() => jumpTo(findingAnchor(arc.findingId))}
-                    onKeyDown={(e) => e.key === "Enter" && jumpTo(findingAnchor(arc.findingId))}
+                    onClick={() => open(arc.findingId)}
+                    onKeyDown={(e) => e.key === "Enter" && open(arc.findingId)}
                   />
                 </motion.g>
               );
@@ -209,7 +211,7 @@ function MapDrawing({
   );
 }
 
-function Swatch({ state }: { state: ArcState }) {
+export function Swatch({ state }: { state: ArcState }) {
   const s = STYLE[state];
   return (
     <svg width="34" height="14" className="shrink-0" aria-hidden>
@@ -222,75 +224,5 @@ function Swatch({ state }: { state: ArcState }) {
         strokeDasharray={s.dash ?? (state === "checking" ? "4 4" : undefined)}
       />
     </svg>
-  );
-}
-
-/** The map with its key: each row is a count, a line style, and a jump to its section. */
-export function ClashMapPanel({
-  metas,
-  findings,
-  claims,
-  buckets,
-  verifierRan,
-  judged,
-}: {
-  metas: DocumentMeta[];
-  findings: Finding[];
-  claims: Map<string, Claim>;
-  buckets: FindingBuckets;
-  verifierRan: boolean;
-  judged: boolean;
-}) {
-  const [focus, setFocus] = useState<ArcState | null>(null);
-  const rows: { state: ArcState; value: number; label: string; target: string }[] = [
-    {
-      state: verifierRan || !judged ? "clash" : "checking",
-      value: buckets.contradictions.length,
-      label: verifierRan ? "Genuine contradictions" : judged ? "Possible contradictions, being checked" : "Contradictions",
-      target: "contradictions",
-    },
-    { state: "explained", value: buckets.explained.length, label: "Explained by timing or conditions", target: "explained" },
-    { state: "rejected", value: buckets.rejected.length, label: "Rejected as false alarms", target: "rejected" },
-    { state: "agree", value: buckets.consensus.length, label: "Points of agreement", target: "consensus" },
-  ];
-
-  return (
-    <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,2.1fr)_minmax(0,1fr)]">
-      <MapDrawing metas={metas} findings={findings} claims={claims} focus={focus} judged={judged} />
-      <ul className="grid content-start gap-1 sm:grid-cols-2 lg:grid-cols-1">
-        {rows.map((r) => (
-          <li key={r.target}>
-            <button
-              type="button"
-              onMouseEnter={() => setFocus(r.state)}
-              onMouseLeave={() => setFocus(null)}
-              onFocus={() => setFocus(r.state)}
-              onBlur={() => setFocus(null)}
-              onClick={() => r.value && jumpTo(r.target)}
-              className={cx(
-                "flex w-full items-center gap-4 rounded-xl px-3 py-2.5 text-left transition hover:bg-wash",
-                !r.value && "opacity-45",
-              )}
-            >
-              <CountUp
-                value={r.value}
-                className={cx(
-                  "w-12 shrink-0 text-[40px] font-extrabold leading-none tracking-[-0.03em]",
-                  r.state === "clash" || r.state === "checking" ? "text-clash" : r.state === "explained" ? "text-steel" : "text-ink",
-                )}
-              />
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <Swatch state={r.state} />
-                <span className="text-[14px] font-semibold leading-snug text-ink">{r.label}</span>
-              </span>
-            </button>
-          </li>
-        ))}
-        <li className="px-3 pt-2 text-[13px] text-pencil">
-          {buckets.unique.length > 0 && <>{buckets.unique.length} more points are raised by one source only. </>}
-          Hover an arc for its subject; click it for the evidence.
-        </li>
-      </ul>
-    </div>
   );
 }

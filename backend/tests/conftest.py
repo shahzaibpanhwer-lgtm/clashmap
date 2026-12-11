@@ -12,13 +12,15 @@ def fixtures_dir() -> Path:
     return FIXTURES
 
 
-def build_pdf(lines: list[str]) -> bytes:
+def build_pdf(lines: list[str], *, content: str | None = None) -> bytes:
     """Build a minimal single-page PDF containing ``lines`` of real text.
 
     Hand-rolled so the PDF ingest path is covered by an actual PDF rather than
-    a mock, without pulling in a PDF-authoring dependency.
+    a mock, without pulling in a PDF-authoring dependency. An empty string in
+    ``lines`` leaves a blank line (a paragraph gap); ``content`` replaces the
+    page's whole content stream, e.g. to place two columns.
     """
-    content = (
+    content = content or (
         "BT /F1 12 Tf 72 720 Td 16 TL\n"
         + "\n".join(f"({line}) Tj T*" for line in lines)
         + "\nET"

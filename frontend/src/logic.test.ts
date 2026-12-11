@@ -4,6 +4,7 @@ import {
   checkUploads,
   clashMapLayout,
   cleanProse,
+  figureLabel,
   headlineFor,
   rulingState,
   evidenceColumns,
@@ -11,7 +12,7 @@ import {
   stageSummary,
   verifierHeadline,
 } from "./logic";
-import type { AnalysisResult, Claim, Finding, IngestedDocument, TraceStep } from "./types";
+import type { AnalysisResult, Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "./types";
 
 const finding = (id: string, over: Partial<Finding> = {}): Finding => ({
   finding_id: id,
@@ -161,6 +162,19 @@ describe("checkUploads", () => {
   });
 });
 
+describe("figureLabel", () => {
+  const claim = (over: Partial<Claim>): Claim => ({ value: null, unit: null, norm_value: null, norm_unit: null, quote: "", ...over }) as Claim;
+  it("shows the normalised figure", () => {
+    expect(figureLabel(claim({ norm_value: 1180, norm_unit: "tonne", quote: "1.18kt" }))).toBe("1,180 tonne");
+    expect(figureLabel(claim({ norm_value: 3450, norm_unit: "usd_per_oz", quote: "$3,450/oz" }))).toBe("3,450 usd per oz");
+  });
+  it("shows the source's own figure for a price per weight not quoted in ounces", () => {
+    const lithium = claim({ value: 14000, unit: "usd per tonne", norm_value: 0.435, norm_unit: "usd_per_oz", quote: "$14,000 per tonne" });
+    expect(figureLabel(lithium)).toBe("14,000 usd per tonne");
+    expect(figureLabel(claim({ norm_value: 0.4, norm_unit: "usd_per_oz", quote: "$14,000 per tonne" }))).toBeNull();
+  });
+});
+
 describe("cleanProse", () => {
   it("drops internal claim id citations", () => {
     expect(cleanProse("Aurum (gold_2027_a_c06) and Meridian (gold_2027_c_c04, gold_2027_c_c05) agree.")).toBe(
@@ -171,6 +185,18 @@ describe("cleanProse", () => {
     expect(cleanProse("Aurum Capital Research (gold_2027_a), and Meridian (gold_2027_c) agree.")).toBe(
       "Aurum Capital Research, and Meridian agree.",
     );
+  });
+
+  it("names the source where the model used a bare document id", () => {
+    const metas = [
+      { doc_id: "ev_2027_northline", title: "Quarterly Update", source_name: null },
+      { doc_id: "report", title: "Annual Report", source_name: "Halden" },
+    ] as unknown as DocumentMeta[];
+    expect(cleanProse("Ev_2027_northline states 2030, after ev_2027_northline_c03.", metas)).toBe(
+      "Quarterly Update states 2030, after ev_2027_northline_c03.",
+    );
+    // An id without an underscore is an ordinary word and is left alone.
+    expect(cleanProse("The report says so.", metas)).toBe("The report says so.");
   });
 });
 

@@ -234,20 +234,27 @@ npm run dev
 Open <http://localhost:5173>. Vite proxies `/api` to the API (set
 `CLASHMAP_API` to point it elsewhere). From the start page, either **Watch
 recorded run** (~12 s, no quota used) or **Run live**, or drop 2–4 of your own
-documents. The analysis page shows, top to bottom:
+documents. The analysis opens as an analyst's workspace: a sidebar of sections
+with their counts (the sources and the four types below it), the verifier's
+headline and four figures across the top (genuine contradictions, explained,
+rejected, agreements; each opens its section), and one section at a time:
 
-- **Pipeline** — six agent tiles that light up as each starts and ends, with
-  calls, self-corrections, time spent waiting for quota and model fallbacks.
-- **Verifier headline** — how many of the judge's candidate contradictions the
-  verifier overruled, and why. Candidates appear as *Awaiting verification*
-  the moment the judge rules; the cards then flip to *Confirmed*, move to
-  *Explained differences*, or drop into *Rejected false alarms*.
-- **Executive summary + ranked takeaways**, each linking to its evidence.
-- **Contradiction cards** — type (DIRECT / NUMERIC / TEMPORAL / CONDITIONAL),
-  confidence, and each source's paragraph side by side with the quote
-  highlighted, its paragraph number and character offsets, and the surrounding
-  paragraphs on demand.
-- **Source matrix**, agreements, single-source insights and the per-agent trace.
+- **Overview** — the six agents lighting up as each starts and ends (calls,
+  self-corrections, quota waits, model fallbacks), the clash map, and the brief:
+  executive summary plus ranked takeaways, each linking to its evidence.
+- **Contradictions / Explained / Rejected** — the candidates as a list beside
+  the selected one: type (DIRECT / NUMERIC / TEMPORAL / CONDITIONAL), the
+  verifier's stamp, confidence, its reason, and each source's paragraph side by
+  side with the quote highlighted, paragraph number, character offsets and the
+  surrounding paragraphs on demand. While the verifier works, candidates show
+  as *Being checked*, then move to their ruling.
+- **Agreements**, **One source only** (grouped by source), **Who says what**
+  (the matrix; single-source subjects hidden until asked for) and **Agents &
+  trace** (what each agent does, and the per-agent trace table).
+
+The section and the selected finding are kept in the URL
+(`#/a/<id>/contradictions/<finding>`), so the back button works and a link opens
+exactly that finding. On a phone the sidebar becomes a scrolling tab strip.
 
 The design reads like an analyst's marked-up working paper: black ink on white,
 **highlighter yellow** on every quoted passage, **red** where sources truly
@@ -255,7 +262,7 @@ clash, **steel blue** where a clash was explained away. The signature graphic
 is the **clash map**: sources on a time axis (oldest left), each contradiction
 an arc above it, each agreement an arc below. Arcs being checked march like a
 pen hovering; when the verifier rules they redraw solid red or fade to a dotted
-steel line, and the finding cards glide from *Contradictions* to *Explained*.
+steel line.
 Motion respects the system's reduced-motion setting.
 
 ```bash
@@ -385,6 +392,7 @@ deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
 DEMO.md        five-minute demo script, fallback plan, judge Q&A
+samples/       extra test sets, e.g. ev_2027/: three PDFs with an answer key
 ```
 
 ---

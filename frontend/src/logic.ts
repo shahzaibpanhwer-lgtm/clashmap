@@ -256,8 +256,34 @@ const ID = "[a-z0-9-]+(?:_[a-z0-9-]+){2,}";
 const CLAIM_ID_REF = new RegExp(`\\s*\\(${ID}(?:\\s*(?:,|and)\\s*${ID})*\\)`, "gi");
 
 /** Model prose sometimes cites internal claim ids, e.g. "Aurum (gold_2027_a_c06)". Drop them for display. */
-export function cleanProse(text: string | null | undefined): string {
-  return (text ?? "").replace(CLAIM_ID_REF, "").replace(/\s{2,}/g, " ").trim();
+export function cleanProse(text: string | null | undefined, metas: DocumentMeta[] = []): string {
+  let out = (text ?? "").replace(CLAIM_ID_REF, "");
+  // A bare document id used as a name ("Ev_2027_northline states ..."): show the
+  // source instead. Only ids with an underscore, so an id like "report" can
+  // never replace an ordinary word.
+  for (const meta of metas) {
+    if (!meta.doc_id.includes("_")) continue;
+    const id = meta.doc_id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    out = out.replace(new RegExp(`(?<![\\w-])${id}(?![\\w-])`, "gi"), sourceName(meta, meta.doc_id));
+  }
+  return out.replace(/\s{2,}/g, " ").trim();
+}
+
+// -- a claim's figure, for display ---------------------------------------------
+
+/**
+ * The figure a claim states, as a chip. Normally the Python-normalised value
+ * ("1,180 tonne" for "1.18kt"), which is what the comparison used. Prices per
+ * weight are normalised to US dollars per troy ounce (the gold corpus); for a
+ * source that didn't quote ounces ("$14,000 per tonne" of lithium) that reads
+ * as nonsense, so show the source's own figure instead.
+ */
+export function figureLabel(claim: Claim): string | null {
+  if (claim.norm_value == null || !claim.norm_unit) return null;
+  if (claim.norm_unit === "usd_per_oz" && !/\b(oz|ounces?)\b|\/oz/i.test(claim.quote)) {
+    return claim.value != null && claim.unit ? `${claim.value.toLocaleString()} ${claim.unit.replace(/_/g, " ")}` : null;
+  }
+  return `${claim.norm_value.toLocaleString()} ${claim.norm_unit.replace(/_/g, " ")}`;
 }
 
 // -- verifier state per finding --------------------------------------------------

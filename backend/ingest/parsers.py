@@ -128,7 +128,7 @@ def _read_pdf(data: bytes) -> str:
         raise UnsupportedDocument("pypdf is required to read PDFs") from exc
 
     reader = PdfReader(io.BytesIO(data))
-    pages = [(page.extract_text() or "").strip() for page in reader.pages]
+    pages = [_pdf_page_text(page) for page in reader.pages]
     text = "\n\n".join(p for p in pages if p)
     if not text.strip():
         raise UnsupportedDocument(
@@ -136,6 +136,36 @@ def _read_pdf(data: bytes) -> str:
             "for the MVP)."
         )
     return text
+
+
+#: Two or more text runs on one line separated by a wide gap: side-by-side
+#: columns or a table, which layout mode would interleave.
+_WIDE_GAP = re.compile(r"\S {4,}\S")
+
+
+def _pdf_page_text(page: Any) -> str:
+    """One page's text, with blank lines between paragraphs where possible.
+
+    pypdf's default extraction returns a page as hard-wrapped lines with no
+    blank lines, so the whole page would become a single "paragraph" and every
+    claim would cite paragraph 0. Layout mode keeps the vertical gaps between
+    paragraphs, but on multi-column pages it puts both columns on one line;
+    those pages (and pages layout mode cannot read) keep the default
+    extraction, which follows the content order.
+    """
+    plain = (page.extract_text() or "").strip()
+    try:
+        layout = page.extract_text(extraction_mode="layout") or ""
+    except Exception:  # pragma: no cover - malformed pages; plain text still works
+        return plain
+
+    lines = [line.strip() for line in layout.split("\n")]
+    filled = [line for line in lines if line]
+    if not filled or sum(bool(_WIDE_GAP.search(line)) for line in filled) > len(filled) * 0.2:
+        return plain
+    # Layout mode pads with spaces to mimic positions; one space is enough.
+    text = "\n".join(re.sub(r" {2,}", " ", line) for line in lines)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def _read_json(data: bytes) -> tuple[str, dict[str, Any]]:
