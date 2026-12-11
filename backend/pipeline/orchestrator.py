@@ -18,7 +18,7 @@ from typing import Callable, TypeVar
 
 from backend.agents.aligner import AlignerAgent
 from backend.agents.base import RunContext
-from backend.llm.retry import is_daily_quota
+from backend.llm.retry import describe_failure, is_daily_quota
 from backend.agents.evidence import HARD_TYPES, merge_findings, periods, periods_compatible
 from backend.agents.extractor import ExtractorAgent
 from backend.agents.judge import JudgeAgent, JudgeTask
@@ -174,12 +174,14 @@ class Pipeline:
             ctx = RunContext(provider=self.provider, settings=self.settings, step=step)
 
             quota_spent: set[str] = set()
+            causes: dict[str, str] = {}
 
             def extract_one(doc: IngestedDocument) -> list[Claim] | None:
                 try:
                     return self.extractor.run(doc, ctx)
                 except Exception as exc:  # noqa: BLE001 - reported below
                     logger.warning("extraction failed for %s: %s", doc.meta.doc_id, exc)
+                    causes[doc.meta.doc_id] = describe_failure(exc)
                     if is_daily_quota(exc):
                         quota_spent.add(doc.meta.doc_id)
                     return None
@@ -190,11 +192,7 @@ class Pipeline:
             usable = [d for d, b in zip(documents, batches) if b]
             for doc in failed:
                 step.increment("documents_failed")
-                why = (
-                    "the model's free daily quota is used up"
-                    if doc.meta.doc_id in quota_spent
-                    else "the model was unavailable"
-                )
+                why = causes.get(doc.meta.doc_id, "the model was unavailable")
                 result.warnings.append(
                     f"{_label(doc)} could not be analysed ({why}); "
                     "it is missing from every comparison."
@@ -206,7 +204,7 @@ class Pipeline:
                     "US Pacific time. Add a fallback model to MODEL_FALLBACKS in .env "
                     "(e.g. gemini-3.5-flash-lite>gemini-3.1-flash-lite) or run a replay."
                     if quota_spent
-                    else ""
+                    else f" Cause: {next(iter(causes.values()))}." if causes else ""
                 )
                 raise PipelineError(
                     f"only {len(usable)} of {len(documents)} documents yielded "

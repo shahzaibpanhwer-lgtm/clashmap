@@ -29,21 +29,10 @@ def _tail(key: str | None) -> str:
 
 
 def _explain(exc: Exception) -> str:
-    text = str(exc)
-    low = text.lower()
-    if "per day" in low:
-        return "DAILY QUOTA USED UP for this key's project (free tier: wait for the reset, or use a billed key)"
-    if "api key not valid" in low or "api_key_invalid" in low:
-        return "INVALID KEY: copy it again from AI Studio"
-    if "permission" in low or "403" in text:
-        return "PERMISSION DENIED: the key's project cannot use this model or the API is not enabled"
-    if "not found" in low or "404" in text:
-        return "MODEL NOT FOUND for this key: change the model name in .env"
-    if "per minute" in low or "429" in text:
-        return "RATE LIMITED (per minute): wait a minute and retry"
-    if "503" in text or "unavailable" in low:
-        return "MODEL BUSY (503): temporary, retry in a minute"
-    return text[:300]
+    from backend.llm.retry import describe_failure
+
+    cause = describe_failure(exc)
+    return cause if cause != "the model was unavailable" else str(exc)[:300]
 
 
 def main() -> int:
