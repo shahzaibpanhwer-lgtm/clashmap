@@ -310,6 +310,25 @@ never passed off as live.
 It runs on `ASK_MODEL` (Flash-Lite by default), so questions do not spend the
 verifier's quota. A typical answer takes under 10 seconds.
 
+**Running on ADK.** The same six agents also run on Google's Agent
+Development Kit. [`backend/adk/agents.py`](backend/adk/agents.py) wraps each
+stage as an ADK `BaseAgent` that reads the analysis from the ADK session
+state, runs the unchanged stage, and writes the result back as a
+`state_delta`; a `SequentialAgent` chains them. Nothing is rewritten, and
+[`test_adk.py`](backend/tests/test_adk.py) checks that ADK and the web
+service reach the same findings. To try it in ADK's developer UI:
+
+```bash
+pip install -e ".[adk]"
+```
+
+```bash
+adk web backend/adk
+```
+
+Then pick `clashmap` and send a sample topic such as `gold_2027` (this is a
+live run and calls Gemini).
+
 **Export.** A finished analysis downloads as Markdown
 (`GET /api/analyses/{id}/report.md`) or opens as a print-ready page
 (`/report.html`, **Save as PDF** in the browser). Both are built from one

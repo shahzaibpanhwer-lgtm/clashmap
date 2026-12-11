@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,adk]"
       # Offline: every agent runs against a scripted fake model, so no key is needed.
       - run: pytest
 

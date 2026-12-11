@@ -132,14 +132,14 @@ tier, Flash allows 20 requests a day, so the app falls back to Flash-Lite
 and records that in the trace.
 
 **"The brief suggested Google ADK. Why didn't you use it?"**
-We chose a plain Python orchestrator built in the same shape: each agent is
-its own class with one `run` method, typed Pydantic input and output, and its
-own versioned prompt file, so each can be tested alone. ClashMap is a fixed
-pipeline, not an open-ended conversation, and the hard parts are things we
-needed full control over: per-model rate limits, retries, falling back when a
-daily quota runs out, a trace of every call, and a deterministic Python step
-for numbers between two LLM stages. Because the agents already have that
-shape, moving them onto ADK later means wrapping them, not rewriting them.
+It runs on ADK too. `adk web backend/adk` loads ClashMap as an ADK
+`SequentialAgent` of six agents, one per stage, passing the analysis through
+ADK session state ([`backend/adk/agents.py`](backend/adk/agents.py)). Each
+ADK agent runs the same stage code the web service runs, so the two cannot
+drift, and a test checks that both give the same findings. The service keeps
+its own small orchestrator because the hard parts needed full control:
+per-model rate limits, retries, falling back when a daily quota runs out, a
+trace of every call, and live progress written to Firestore after each stage.
 
 **"How does it scale?"**
 Analyses go through a Cloud Tasks queue. The API only saves the upload and
