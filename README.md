@@ -292,6 +292,24 @@ the verifier changes them. A replay is always labelled (`mode: "replay"`,
 `replay_of: <recorded id>`) and keeps the run's measured durations; it is
 never passed off as live.
 
+**Ask the sources.** After a run, an analyst can ask a question in plain words
+(`POST /api/analyses/{id}/ask`). A small retrieve-answer-check loop
+([`backend/agents/ask.py`](backend/agents/ask.py)) answers it:
+
+1. **Retrieve.** The question and every paragraph are embedded with Gemini
+   embeddings; the closest paragraphs are kept, at least one from each source,
+   so a comparison question sees every side. Paragraph vectors are cached per
+   analysis, so a follow-up question costs one embedding.
+2. **Answer** from those excerpts only, with the verifier's rulings on the
+   subjects they touch, so the answer cannot contradict the analysis.
+3. **Check every citation in code.** Each quote must appear word for word in
+   the paragraph it cites (one found elsewhere in the same source is
+   re-pointed). If any does not, the model is told which and answers again;
+   quotes that still fail are dropped and counted, never shown as evidence.
+
+It runs on `ASK_MODEL` (Flash-Lite by default), so questions do not spend the
+verifier's quota. A typical answer takes under 10 seconds.
+
 **Export.** A finished analysis downloads as Markdown
 (`GET /api/analyses/{id}/report.md`) or opens as a print-ready page
 (`/report.html`, **Save as PDF** in the browser). Both are built from one

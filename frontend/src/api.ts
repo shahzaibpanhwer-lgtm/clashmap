@@ -1,5 +1,6 @@
 import type {
   Accepted,
+  Answer,
   AnalysisResult,
   AnalysisSummary,
   IngestedDocument,
@@ -41,6 +42,12 @@ export const api = {
   /** The finished report: a Markdown download, or a printable page (Save as PDF). */
   reportUrl: (id: string, format: "md" | "html") => `/api/analyses/${encodeURIComponent(id)}/report.${format}`,
   samples: () => request<SampleInfo[]>("/samples"),
+  ask: (id: string, question: string) =>
+    request<Answer>(`/analyses/${encodeURIComponent(id)}/ask`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    }),
   list: (limit = 20) => request<AnalysisSummary[]>(`/analyses?limit=${limit}`),
   get: (id: string) => request<AnalysisResult>(`/analyses/${encodeURIComponent(id)}`),
   documents: (id: string) =>

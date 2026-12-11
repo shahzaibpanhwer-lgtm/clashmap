@@ -46,6 +46,9 @@ class Settings(BaseSettings):
         default="gemini-3.6-flash", alias="VERIFIER_MODEL"
     )
     reporter_model: str = Field(default="gemini-3.6-flash", alias="REPORTER_MODEL")
+    # "Ask the sources" answers questions after a run: frequent, short calls,
+    # so it uses the high-volume model rather than spending the verifier's quota.
+    ask_model: str = Field(default="gemini-3.5-flash-lite", alias="ASK_MODEL")
     embedding_model: str = Field(default="gemini-embedding-2", alias="EMBEDDING_MODEL")
     embedding_dim: int = Field(default=768, alias="EMBEDDING_DIM")
 

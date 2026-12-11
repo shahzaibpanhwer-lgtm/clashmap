@@ -161,3 +161,26 @@ export interface Accepted {
   status: AnalysisStatus;
   mode: "live" | "replay";
 }
+
+// -- Ask the sources ---------------------------------------------------------------
+
+export interface AnswerCitation {
+  doc_id: string;
+  paragraph_index: number;
+  quote: string;
+  source: string;
+  published: string | null;
+}
+
+export interface Answer {
+  question: string;
+  answer: string;
+  citations: AnswerCitation[];
+  sources_disagree: boolean;
+  answerable: boolean;
+  dropped_citations: number;
+  corrected: boolean;
+  related_finding_ids: string[];
+  model: string;
+  paragraphs_searched: number;
+}

@@ -24,7 +24,7 @@ from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.app.jobs import JobRunner
 from backend.app.replay import RECORDINGS_DIR, load_recording, recording_path, replay
@@ -37,6 +37,7 @@ from backend.models.schemas import (
     IngestedDocument,
     TraceStep,
 )
+from backend.agents.ask import Answer, SourceQA
 from backend.pipeline.orchestrator import Pipeline
 from backend.report.export import to_html, to_markdown
 from backend.storage import AnalysisStore, AnalysisSummary, InvalidId, get_store
@@ -60,6 +61,10 @@ class TraceView(BaseModel):
 class SampleInfo(BaseModel):
     topic: str
     replay_available: bool
+
+
+class AskRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
 
 
 class Health(BaseModel):
@@ -86,6 +91,13 @@ def create_app(
     store = store or get_store(settings)
     runner = runner or JobRunner(settings.max_parallel_analyses)
     _pipeline: list[Pipeline] = []
+
+    _asker: list[SourceQA] = []
+
+    def asker() -> SourceQA:
+        if not _asker:
+            _asker.append(SourceQA(pipeline().provider, settings))
+        return _asker[0]
 
     def pipeline() -> Pipeline:
         # Built on first live use, so a replay-only server needs no API key.
@@ -248,6 +260,22 @@ def create_app(
         if documents is None:
             raise HTTPException(404, "No documents stored for this analysis.")
         return documents
+
+    @app.post("/api/analyses/{analysis_id}/ask", response_model=Answer)
+    def ask(analysis_id: str, body: AskRequest) -> Answer:
+        """Answer a question from this analysis's documents, with verbatim citations."""
+        result = _require(store, analysis_id)
+        documents = _documents(store, analysis_id)
+        if not documents:
+            raise HTTPException(404, "No documents stored for this analysis.")
+        if not settings.llm_ready:
+            raise HTTPException(503, f"{settings.llm_not_ready_reason} Questions need a live model.")
+        try:
+            return asker().ask(body.question, result, documents)
+        except Exception as exc:  # noqa: BLE001 - report, do not crash the request
+            logger.exception("ask failed for %s", analysis_id)
+            raise HTTPException(502, f"The model could not answer just now ({type(exc).__name__}). "
+                                     "Try again in a minute.") from exc
 
     def _finished(analysis_id: str) -> AnalysisResult:
         result = _require(store, analysis_id)

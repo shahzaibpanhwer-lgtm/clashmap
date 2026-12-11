@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { MapDrawing, prettyDate, Swatch } from "../components/ClashMap";
+import { AskPanel } from "../components/AskPanel";
 import { Clashes, type ClashView } from "../components/Clashes";
 import { ExportActions } from "../components/ExportActions";
 import { FindingList, TraceTable } from "../components/Lists";
@@ -34,8 +35,8 @@ import type { AnalysisResult, Finding, MatrixVerdict } from "../types";
  * The section and selected finding live in the URL (#/a/<id>/<view>/<item>).
  */
 
-type View = "overview" | ClashView | "agreements" | "unique" | "matrix" | "agents";
-const VIEWS: View[] = ["overview", "contradictions", "explained", "rejected", "agreements", "unique", "matrix", "agents"];
+type View = "overview" | "ask" | ClashView | "agreements" | "unique" | "matrix" | "agents";
+const VIEWS: View[] = ["overview", "ask", "contradictions", "explained", "rejected", "agreements", "unique", "matrix", "agents"];
 
 const VIEW_FOR: Record<MatrixVerdict, View> = {
   contradiction: "contradictions",
@@ -93,6 +94,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
     { view: "unique", label: "One source only", count: buckets.unique.length },
     { view: "matrix", label: "Who says what", count: result.matrix.length },
     { view: "agents", label: "Agents & trace", count: result.trace.length || undefined },
+    { view: "ask", label: "Ask the sources" },
   ];
 
   const kpis: { view: View; state: ArcState; value: number; label: string; tone: string; card: string }[] = [
@@ -135,7 +137,10 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
                   {active && (
                     <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-brand" transition={{ duration: 0.3, ease: EASE }} />
                   )}
-                  <span className="relative whitespace-nowrap">{n.label}</span>
+                  <span className="relative flex items-center gap-2 whitespace-nowrap">
+                    {n.view === "ask" && <AskIcon className={cx("h-4 w-4", !active && "text-brand")} />}
+                    {n.label}
+                  </span>
                   {n.count !== undefined && (
                     <span className={cx("relative ml-auto tabular-nums", active ? "text-paper/70" : n.tone ?? "text-faint")}>{n.count}</span>
                   )}
@@ -172,7 +177,21 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
               <h1 className="text-[clamp(26px,3vw,36px)] font-extrabold leading-[1.1] tracking-[-0.03em]">{headline.title}</h1>
               <p className="mt-2 max-w-[70ch] text-[15px] leading-relaxed text-pencil">{headline.sub}</p>
             </motion.div>
-            {result.status === "COMPLETE" && <ExportActions id={id} />}
+            {result.status === "COMPLETE" && (
+              <div className="flex flex-wrap gap-2">
+                {view !== "ask" && (
+                  <button
+                    type="button"
+                    onClick={() => goTo(id, "ask")}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-[13px] font-semibold text-paper transition hover:bg-brand/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  >
+                    <AskIcon className="h-3.5 w-3.5" />
+                    Ask the sources
+                  </button>
+                )}
+                <ExportActions id={id} />
+              </div>
+            )}
           </header>
 
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -272,6 +291,8 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
               {view === "matrix" && (
                 <MatrixView result={result} claims={claims} twoPlus={twoPlus} />
               )}
+
+              {view === "ask" && <AskPanel id={id} findings={result.findings} metas={metas} />}
 
               {view === "agents" && (
                 <div className="space-y-6">
@@ -492,5 +513,14 @@ function RunStats({ trace }: { trace: AnalysisResult["trace"] }) {
         </div>
       ))}
     </div>
+  );
+}
+
+function AskIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden>
+      <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+      <path d="M6.5 6.2a1.5 1.5 0 1 1 2 1.4c-.4.2-.5.4-.5.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+    </svg>
   );
 }
