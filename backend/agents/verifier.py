@@ -516,7 +516,11 @@ def describe_facts(task: VerificationTask, comparisons: list[NumericComparison])
 _REVISION_CUE = re.compile(
     r"\b(following|in light of|in the wake of|after the|since the"
     r"|now (?:see|expect|forecast|project|estimate)s?"
-    r"|revis(?:e|ed|es|ing|ion)|replac(?:e|es|ed|ing)|updat(?:e|ed|es|ing)"
+    r"|revis(?:e|ed|es|ing|ion)|updat(?:e|ed|es|ing)"
+    # "replaces our January projection", not "customers replacing imported chips"
+    # or "utilities replace old cable": only a view, forecast or figure is replaced.
+    r"|replac(?:e|es|ed|ing)\s+(?:\w+\s+){0,3}?"
+    r"(?:forecast|projection|estimate|view|figure|expectation|assumption|outlook)s?"
     r"|supersed\w*|no longer|previously"
     r"|earlier (?:forecast|projection|view|estimate)s?)\b",
     re.IGNORECASE,

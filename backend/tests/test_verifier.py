@@ -413,3 +413,14 @@ def test_a_recent_event_still_counts_as_a_revision_cue():
         doc_id="c",
     )
     assert revision_cues(task_for(RATES, (DOC_A, newer)))
+
+
+@pytest.mark.parametrize("sentence, cue", [
+    ("This replaces our January projection of 4.25%.", True),
+    ("Much of it was bought by domestic customers replacing imported chips.", False),
+    ("We expect more scrap as utilities replace old cable.", False),
+])
+def test_only_a_replaced_view_is_a_revision_cue(sentence, cue):
+    from backend.agents.verifier import _REVISION_CUE
+
+    assert bool(_REVISION_CUE.search(sentence)) is cue
