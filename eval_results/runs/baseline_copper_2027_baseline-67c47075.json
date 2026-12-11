@@ -1,0 +1,1166 @@
+{
+  "analysis_id": "baseline-67c47075",
+  "status": "COMPLETE",
+  "topic": "copper_2027",
+  "created_at": "2026-12-11T18:46:37.884558Z",
+  "completed_at": null,
+  "documents": [
+    {
+      "doc_id": "copper_2027_ardent",
+      "title": "Copper Market Outlook 2027",
+      "source_name": "Ardent Metals Research",
+      "published": "2026-01-20",
+      "filename": "ardent.md",
+      "media_type": "text/markdown",
+      "char_count": 9832,
+      "paragraph_count": 54
+    },
+    {
+      "doc_id": "copper_2027_kestrel",
+      "title": "Base Metals Quarterly: Copper to 2027",
+      "source_name": "Kestrel Commodities",
+      "published": "2026-04-15",
+      "filename": "kestrel.md",
+      "media_type": "text/markdown",
+      "char_count": 6893,
+      "paragraph_count": 46
+    },
+    {
+      "doc_id": "copper_2027_ironvale",
+      "title": "Copper: Mid-Year Review and 2027 Outlook",
+      "source_name": "Ironvale Partners",
+      "published": "2026-08-25",
+      "filename": "ironvale.md",
+      "media_type": "text/markdown",
+      "char_count": 6376,
+      "paragraph_count": 45
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "b1_1",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent forecasts a refined market deficit of 420,000 tonnes in 2027.",
+      "quote": "Our balance shows a refined market deficit of 420,000 tonnes in 2027, the third consecutive year of shortfall.",
+      "paragraph_index": 5,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Refined Copper Market Deficit Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b1_2",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale projects a smaller refined copper deficit of 0.15 Mt in 2027.",
+      "quote": "We project a refined copper deficit of 0.15 Mt in 2027.",
+      "paragraph_index": 4,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Refined Copper Market Deficit Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b2_3",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent forecasts the LME copper price to average $10,800 per tonne in 2027.",
+      "quote": "We forecast the LME copper price to average $10,800 per tonne in 2027.",
+      "paragraph_index": 4,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 LME Copper Price Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b2_4",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel forecasts an average LME copper price of $9,200 per tonne in 2027.",
+      "quote": "We forecast an average LME copper price of $9,200 per tonne in 2027.",
+      "paragraph_index": 4,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 LME Copper Price Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b3_5",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent forecasts 2027 treatment charges at $80/t.",
+      "quote": "We forecast 2027 treatment charges at $80/t, a level at which several older smelters outside China would struggle to cover costs.",
+      "paragraph_index": 20,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Treatment Charges (TC) Estimate",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b3_6",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale revises its earlier February estimate of $80/t down to $25/t for 2027 treatment charges.",
+      "quote": "We now see 2027 treatment charges at $25/t. This revises our February estimate of $80/t, which was made before the new Chinese smelter capacity that started up in the second quarter was confirmed.",
+      "paragraph_index": 13,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Treatment Charges (TC) Estimate",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b4_7",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent expects Cerro Alto to restart in the second half of 2027 at about half capacity.",
+      "quote": "Following the operator's latest technical update, we expect Cerro Alto to restart in the second half of 2027, initially at around half of its former capacity.",
+      "paragraph_index": 17,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Cerro Alto Mine Restart Timeline",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b4_8",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale asserts that Cerro Alto will remain offline through 2027 due to delayed remediation.",
+      "quote": "The Cerro Alto mine will remain offline throughout 2027. Our site visit in July found that geotechnical remediation of the pit wall is far less advanced than the operator's public statements imply, and we see no realistic path to restarting production before 2028.",
+      "paragraph_index": 9,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Cerro Alto Mine Restart Timeline",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b5_9",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent expects Chilean mine output to reach 5.6 million tonnes in 2027.",
+      "quote": "We expect Chilean mine output of 5.6 million tonnes in 2027, a small increase on 2026 as two concentrator expansions reach full rates.",
+      "paragraph_index": 13,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Chilean Mine Output Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b5_10",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel expects Chilean mine output to be 5.1 million tonnes in 2027.",
+      "quote": "and we expect Chilean mine output of 5.1 million tonnes in 2027, little changed from recent years.",
+      "paragraph_index": 11,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Chilean Mine Output Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b6_11",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel states that Chinese demand will contract in 2027.",
+      "quote": "Chinese demand will contract in 2027 on our forecasts. Property construction remains weak, appliance exports face higher tariffs in several markets, and we think much of the grid programme has already been pulled forward into 2025 and 2026.",
+      "paragraph_index": 9,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Chinese Copper Demand Outlook for 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b6_12",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale states that Chinese copper demand will grow in 2027.",
+      "quote": "Chinese copper demand will grow in 2027, in our view, supported by power grid upgrades in the western provinces, strong EV production and a recovery in appliance output for the domestic market.",
+      "paragraph_index": 25,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Chinese Copper Demand Outlook for 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b7_13",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent notes that power networks are the largest consumer of copper.",
+      "quote": "Power networks are the largest consumer of copper. Utilities in Europe, the United States and China are all increasing spending on transmission and distribution to connect new generation and to replace ageing equipment.",
+      "paragraph_index": 23,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Largest Source of New Copper Demand in 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b7_14",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel indicates grid investment is the largest single source of new copper demand.",
+      "quote": "Grid investment will be the largest single source of new copper demand in 2027.",
+      "paragraph_index": 16,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Largest Source of New Copper Demand in 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b7_15",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale states that electric vehicles will be the largest source of new demand, rather than grids.",
+      "quote": "Electric vehicles, not grids, will be the largest source of new demand in 2027.",
+      "paragraph_index": 21,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Largest Source of New Copper Demand in 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b8_16",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent estimates 2026 global refined consumption at 27.4 million tonnes.",
+      "quote": "Global refined copper consumption reached an estimated 27.4 million tonnes in 2026, according to our balance model, which combines customs data, fabricator surveys and exchange inventory movements.",
+      "paragraph_index": 8,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2026 Global Refined Copper Consumption Baseline",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b8_17",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel estimates 2026 global refined consumption at 27,400 kt.",
+      "quote": "Global refined consumption in 2026 was 27,400 kt on our estimates.",
+      "paragraph_index": 7,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2026 Global Refined Copper Consumption Baseline",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b9_18",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent states the DRC produced about 3.3 million tonnes in 2026 and remains a fast-growing producer despite power constraints.",
+      "quote": "The Democratic Republic of the Congo produced about 3.3 million tonnes in 2026 and remains the fastest-growing major producer. Power shortages are the binding constraint there; several operators are building their own generation to reduce reliance on the national grid.",
+      "paragraph_index": 16,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Democratic Republic of the Congo (DRC) 2026 Production and Growth",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b9_19",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale notes the DRC produced about 3.3 million tonnes in 2026 with ongoing growth despite power constraints.",
+      "quote": "The Democratic Republic of the Congo produced about 3.3 million tonnes in 2026 and continues to grow. Power constraints remain, but new generation capacity at several sites is coming online.",
+      "paragraph_index": 8,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Democratic Republic of the Congo (DRC) 2026 Production and Growth",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b10_20",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent forecasts Peru production at 2.7 million tonnes in 2027 with social unrest risks.",
+      "quote": "Peru should produce 2.7 million tonnes in 2027, broadly flat on the year. Social unrest around transport corridors in the south remains the main risk to Peruvian volumes, and we have not assumed any new large project before 2028.",
+      "paragraph_index": 15,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Peru 2027 Mine Output Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b10_21",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel forecasts Peruvian output at 2.7 million tonnes in 2027 with downside risks from road blockades.",
+      "quote": "Peruvian output should reach 2.7 million tonnes in 2027, with downside risk from road blockades in the southern mining corridor.",
+      "paragraph_index": 12,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Peru 2027 Mine Output Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b11_22",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent states that data centre build-outs are an increasing source of copper demand.",
+      "quote": "The build-out of data centres is a growing source of copper demand. Each large facility needs substantial cabling, transformers and cooling systems, and announced projects suggest that the pace of construction will keep increasing through 2027.",
+      "paragraph_index": 26,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Role and Growth of Data Centre Construction Demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b11_23",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel identifies data centres as a rising source of demand with high growth rates.",
+      "quote": "Data-centre construction is a rising source of demand, particularly in the United States, where several hyperscale campuses are under construction. The tonnages are still small compared with grids, but growth rates are high.",
+      "paragraph_index": 17,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Role and Growth of Data Centre Construction Demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b11_24",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale mentions that data centre construction continues to add demand for power distribution and cooling.",
+      "quote": "Data centre construction continues to add demand. The largest new facilities each require several thousand tonnes of copper for power distribution and cooling.",
+      "paragraph_index": 23,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Role and Growth of Data Centre Construction Demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b12_25",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent reports that Zambia's export permit regime has lengthened shipping times.",
+      "quote": "Zambia introduced a new export permit regime for copper concentrate at the start of 2026. In our view the permits add administrative delay rather than a hard cap, but they have already lengthened shipping times out of the Copperbelt by one to two weeks.",
+      "paragraph_index": 18,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Zambia Concentrate Export Permit Regime",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b13_26",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent notes Kazakhstan exports most of its refined cathode output to China by rail.",
+      "quote": "Kazakhstan has become a meaningful exporter of cathode. Its state-backed smelting group has expanded refining capacity and now ships most of its output to China by rail, which makes it one of the few suppliers not exposed to seaborne freight.",
+      "paragraph_index": 31,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Kazakhstan Cathode Exports by Rail to China",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b14_27",
+      "doc_id": "copper_2027_ardent",
+      "text": "Ardent estimates the 90th percentile of the AISC curve at around $8,600 per tonne.",
+      "quote": "We estimate the 90th percentile of the all-in sustaining cost curve at about $8,600 per tonne.",
+      "paragraph_index": 42,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Specific 90th Percentile AISC Estimate",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b15_28",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel discusses Chile's mining royalty and peso depreciation reducing local costs.",
+      "quote": "Chile's mining royalty, introduced in 2024, has increased the tax take on the largest producers. So far it has not led to cancelled projects, but some companies have delayed expansions while they assess the long-term fiscal outlook... The Chilean peso has weakened against the dollar over the past year, which lowers local costs for producers when measured in dollars and supports margins.",
+      "paragraph_index": 0,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Chilean Mining Royalty Fiscal Impacts and Peso Weakening",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b16_29",
+      "doc_id": "copper_2027_kestrel",
+      "text": "Kestrel notes substitution toward aluminium in air-conditioning and refrigeration equipment.",
+      "quote": "Substitution is a real constraint at current prices. Air-conditioning and refrigeration manufacturers are switching some tubing to aluminium, and wire-and-cable producers are testing aluminium conductors in lower-voltage applications.",
+      "paragraph_index": 19,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Substitution of Copper Tubing with Aluminium in Air-Conditioning",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b17_30",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale highlights the progress of the Tavan Ridge underground project in Mongolia.",
+      "quote": "The Tavan Ridge expansion in Mongolia is the most important new underground project scheduled to reach full capacity in the next two years. The block cave is performing in line with the design, and we expect it to add steadily to Asian concentrate supply.",
+      "paragraph_index": 27,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Tavan Ridge Underground Project in Mongolia",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b18_31",
+      "doc_id": "copper_2027_ironvale",
+      "text": "Ironvale discusses worsening concentrate quality with arsenic and impurities.",
+      "quote": "Concentrate quality is deteriorating. More material contains arsenic and other impurities, which limits the number of smelters able to process it and widens the price gap between clean and complex concentrates.",
+      "paragraph_index": 31,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Deteriorating Concentrate Quality and Impurities (Arsenic)",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    }
+  ],
+  "groups": [],
+  "findings": [
+    {
+      "finding_id": "b1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 Refined Copper Market Deficit Forecast",
+      "claim_ids": [
+        "b1_1",
+        "b1_2"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b1_1",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Our balance shows a refined market deficit of 420,000 tonnes in 2027, the third consecutive year of shortfall.",
+          "paragraph_index": 5,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b1_2",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "We project a refined copper deficit of 0.15 Mt in 2027.",
+          "paragraph_index": 4,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "The sources disagree on the exact size of the refined copper market deficit projected for 2027, with Ardent projecting 420,000 tonnes and Ironvale projecting 0.15 Mt (150,000 tonnes).",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 LME Copper Price Forecast",
+      "claim_ids": [
+        "b2_3",
+        "b2_4"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b2_3",
+          "doc_id": "copper_2027_ardent",
+          "quote": "We forecast the LME copper price to average $10,800 per tonne in 2027.",
+          "paragraph_index": 4,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b2_4",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "We forecast an average LME copper price of $9,200 per tonne in 2027.",
+          "paragraph_index": 4,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent and Kestrel provide contrasting numerical price forecasts for LME copper in 2027, with Ardent predicting an average of $10,800/tonne and Kestrel predicting $9,200/tonne.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b3",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "subject": "2027 Treatment Charges (TC) Estimate",
+      "claim_ids": [
+        "b3_5",
+        "b3_6"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b3_5",
+          "doc_id": "copper_2027_ardent",
+          "quote": "We forecast 2027 treatment charges at $80/t, a level at which several older smelters outside China would struggle to cover costs.",
+          "paragraph_index": 20,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b3_6",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "We now see 2027 treatment charges at $25/t. This revises our February estimate of $80/t, which was made before the new Chinese smelter capacity that started up in the second quarter was confirmed.",
+          "paragraph_index": 13,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ironvale initially estimated 2027 treatment charges at $80/t in February (agreeing with Ardent's published figure), but later revised it down to $25/t in its August publication due to newly confirmed Chinese smelter capacity.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "Cerro Alto Mine Restart Timeline",
+      "claim_ids": [
+        "b4_7",
+        "b4_8"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b4_7",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Following the operator's latest technical update, we expect Cerro Alto to restart in the second half of 2027, initially at around half of its former capacity.",
+          "paragraph_index": 17,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b4_8",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "The Cerro Alto mine will remain offline throughout 2027. Our site visit in July found that geotechnical remediation of the pit wall is far less advanced than the operator's public statements imply, and we see no realistic path to restarting production before 2028.",
+          "paragraph_index": 9,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent expects the Cerro Alto mine to restart in the second half of 2027, whereas Ironvale states it will remain offline throughout 2027 following a site visit that revealed geotechnical remediation is far less advanced.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b5",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 Chilean Mine Output Forecast",
+      "claim_ids": [
+        "b5_9",
+        "b5_10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b5_9",
+          "doc_id": "copper_2027_ardent",
+          "quote": "We expect Chilean mine output of 5.6 million tonnes in 2027, a small increase on 2026 as two concentrator expansions reach full rates.",
+          "paragraph_index": 13,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b5_10",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "and we expect Chilean mine output of 5.1 million tonnes in 2027, little changed from recent years.",
+          "paragraph_index": 11,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent forecasts Chilean mine output at 5.6 million tonnes in 2027, whereas Kestrel forecasts a lower figure of 5.1 million tonnes.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b6",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "Chinese Copper Demand Outlook for 2027",
+      "claim_ids": [
+        "b6_11",
+        "b6_12"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b6_11",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Chinese demand will contract in 2027 on our forecasts. Property construction remains weak, appliance exports face higher tariffs in several markets, and we think much of the grid programme has already been pulled forward into 2025 and 2026.",
+          "paragraph_index": 9,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b6_12",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "Chinese copper demand will grow in 2027, in our view, supported by power grid upgrades in the western provinces, strong EV production and a recovery in appliance output for the domestic market.",
+          "paragraph_index": 25,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Kestrel expects Chinese copper demand to contract in 2027 due to weak property and pulled-forward grid spending, whereas Ironvale expects Chinese demand to grow supported by grid upgrades, EV production, and appliances.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b7",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "Largest Source of New Copper Demand in 2027",
+      "claim_ids": [
+        "b7_13",
+        "b7_14",
+        "b7_15"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b7_13",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Power networks are the largest consumer of copper. Utilities in Europe, the United States and China are all increasing spending on transmission and distribution to connect new generation and to replace ageing equipment.",
+          "paragraph_index": 23,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b7_14",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Grid investment will be the largest single source of new copper demand in 2027.",
+          "paragraph_index": 16,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b7_15",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "Electric vehicles, not grids, will be the largest source of new demand in 2027.",
+          "paragraph_index": 21,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent and Kestrel identify grid investment as the largest consumer or source of new copper demand, whereas Ironvale argues that electric vehicles, not grids, will be the largest source of new demand in 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b8",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "2026 Global Refined Copper Consumption Baseline",
+      "claim_ids": [
+        "b8_16",
+        "b8_17"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b8_16",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Global refined copper consumption reached an estimated 27.4 million tonnes in 2026, according to our balance model, which combines customs data, fabricator surveys and exchange inventory movements.",
+          "paragraph_index": 8,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b8_17",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Global refined consumption in 2026 was 27,400 kt on our estimates.",
+          "paragraph_index": 7,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Both Ardent and Kestrel estimate that global refined copper consumption in 2026 reached 27.4 million tonnes (or 27,400 kt).",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b9",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "Democratic Republic of the Congo (DRC) 2026 Production and Growth",
+      "claim_ids": [
+        "b9_18",
+        "b9_19"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b9_18",
+          "doc_id": "copper_2027_ardent",
+          "quote": "The Democratic Republic of the Congo produced about 3.3 million tonnes in 2026 and remains the fastest-growing major producer. Power shortages are the binding constraint there; several operators are building their own generation to reduce reliance on the national grid.",
+          "paragraph_index": 16,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b9_19",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "The Democratic Republic of the Congo produced about 3.3 million tonnes in 2026 and continues to grow. Power constraints remain, but new generation capacity at several sites is coming online.",
+          "paragraph_index": 8,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Both Ardent and Ironvale report that the Democratic Republic of the Congo produced about 3.3 million tonnes of copper in 2026 and continues to grow despite power constraints.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b10",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "Peru 2027 Mine Output Forecast",
+      "claim_ids": [
+        "b10_20",
+        "b10_21"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b10_20",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Peru should produce 2.7 million tonnes in 2027, broadly flat on the year. Social unrest around transport corridors in the south remains the main risk to Peruvian volumes, and we have not assumed any new large project before 2028.",
+          "paragraph_index": 15,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b10_21",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Peruvian output should reach 2.7 million tonnes in 2027, with downside risk from road blockades in the southern mining corridor.",
+          "paragraph_index": 12,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Both Ardent and Kestrel forecast Peruvian mine output to reach 2.7 million tonnes in 2027, noting potential risks from social unrest or road blockades in the southern corridor.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b11",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "Role and Growth of Data Centre Construction Demand",
+      "claim_ids": [
+        "b11_22",
+        "b11_23",
+        "b11_24"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b11_22",
+          "doc_id": "copper_2027_ardent",
+          "quote": "The build-out of data centres is a growing source of copper demand. Each large facility needs substantial cabling, transformers and cooling systems, and announced projects suggest that the pace of construction will keep increasing through 2027.",
+          "paragraph_index": 26,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b11_23",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Data-centre construction is a rising source of demand, particularly in the United States, where several hyperscale campuses are under construction. The tonnages are still small compared with grids, but growth rates are high.",
+          "paragraph_index": 17,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b11_24",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "Data centre construction continues to add demand. The largest new facilities each require several thousand tonnes of copper for power distribution and cooling.",
+          "paragraph_index": 23,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "All three sources agree that data centre construction is a growing source of copper demand requiring substantial cabling, transformers, and cooling systems.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b12",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Zambia Concentrate Export Permit Regime",
+      "claim_ids": [
+        "b12_25"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b12_25",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Zambia introduced a new export permit regime for copper concentrate at the start of 2026. In our view the permits add administrative delay rather than a hard cap, but they have already lengthened shipping times out of the Copperbelt by one to two weeks.",
+          "paragraph_index": 18,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent exclusively discusses Zambia's new export permit regime introduced in 2026, which adds administrative delay and lengthens shipping times.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b13",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Kazakhstan Cathode Exports by Rail to China",
+      "claim_ids": [
+        "b13_26"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b13_26",
+          "doc_id": "copper_2027_ardent",
+          "quote": "Kazakhstan has become a meaningful exporter of cathode. Its state-backed smelting group has expanded refining capacity and now ships most of its output to China by rail, which makes it one of the few suppliers not exposed to seaborne freight.",
+          "paragraph_index": 31,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent uniquely highlights Kazakhstan's rise as a cathode exporter shipping primarily by rail to China, shielding it from seaborne freight issues.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b14",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Specific 90th Percentile AISC Estimate",
+      "claim_ids": [
+        "b14_27"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b14_27",
+          "doc_id": "copper_2027_ardent",
+          "quote": "We estimate the 90th percentile of the all-in sustaining cost curve at about $8,600 per tonne.",
+          "paragraph_index": 42,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ardent uniquely provides a specific cost curve estimate, placing the 90th percentile of the all-in sustaining cost curve at about $8,600 per tonne.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b15",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Chilean Mining Royalty Fiscal Impacts and Peso Weakening",
+      "claim_ids": [
+        "b15_28"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b15_28",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Chile's mining royalty, introduced in 2024, has increased the tax take on the largest producers. So far it has not led to cancelled projects, but some companies have delayed expansions while they assess the long-term fiscal outlook... The Chilean peso has weakened against the dollar over the past year, which lowers local costs for producers when measured in dollars and supports margins.",
+          "paragraph_index": 0,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Kestrel uniquely details the impacts of Chile's 2024 mining royalty and the supportive effect of the weakening Chilean peso on local dollar-measured costs.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b16",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Substitution of Copper Tubing with Aluminium in Air-Conditioning",
+      "claim_ids": [
+        "b16_29"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b16_29",
+          "doc_id": "copper_2027_kestrel",
+          "quote": "Substitution is a real constraint at current prices. Air-conditioning and refrigeration manufacturers are switching some tubing to aluminium, and wire-and-cable producers are testing aluminium conductors in lower-voltage applications.",
+          "paragraph_index": 19,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Kestrel uniquely reports that manufacturers of air-conditioning and refrigeration are substituting aluminium for copper tubing due to price pressures.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b17",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Tavan Ridge Underground Project in Mongolia",
+      "claim_ids": [
+        "b17_30"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b17_30",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "The Tavan Ridge expansion in Mongolia is the most important new underground project scheduled to reach full capacity in the next two years. The block cave is performing in line with the design, and we expect it to add steadily to Asian concentrate supply.",
+          "paragraph_index": 27,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ironvale uniquely provides details on the Tavan Ridge block cave expansion in Mongolia performing in line with design to boost Asian concentrate supply.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b18",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Deteriorating Concentrate Quality and Impurities (Arsenic)",
+      "claim_ids": [
+        "b18_31"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b18_31",
+          "doc_id": "copper_2027_ironvale",
+          "quote": "Concentrate quality is deteriorating. More material contains arsenic and other impurities, which limits the number of smelters able to process it and widens the price gap between clean and complex concentrates.",
+          "paragraph_index": 31,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Ironvale uniquely focuses on the deterioration of concentrate quality due to arsenic and impurities, requiring blending facilities at Asian ports.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    }
+  ],
+  "executive_summary": "",
+  "takeaways": [],
+  "matrix": [],
+  "trace": [],
+  "error": null,
+  "warnings": [
+    "baseline: model gemini-3.5-flash-lite, 13.6s, 5464 prompt + 4536 output tokens"
+  ],
+  "mode": "live",
+  "replay_of": null
+}
