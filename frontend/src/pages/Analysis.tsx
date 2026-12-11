@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { MapDrawing, prettyDate, Swatch } from "../components/ClashMap";
 import { Clashes, type ClashView } from "../components/Clashes";
+import { ExportActions } from "../components/ExportActions";
 import { FindingList, TraceTable } from "../components/Lists";
 import { Matrix } from "../components/Matrix";
 import { Pipeline } from "../components/Pipeline";
@@ -164,11 +165,12 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
         </aside>
 
         <div className="min-w-0 space-y-6">
-          <header>
-            <motion.div key={headline.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }}>
+          <header className="flex flex-wrap items-start justify-between gap-4">
+            <motion.div key={headline.title} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE }} className="min-w-0 flex-1 basis-[28rem]">
               <h1 className="text-[clamp(26px,3vw,36px)] font-extrabold leading-[1.1] tracking-[-0.03em]">{headline.title}</h1>
               <p className="mt-2 max-w-[70ch] text-[15px] leading-relaxed text-pencil">{headline.sub}</p>
             </motion.div>
+            {result.status === "COMPLETE" && <ExportActions id={id} />}
           </header>
 
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">

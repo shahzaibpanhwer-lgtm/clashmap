@@ -290,6 +290,13 @@ the verifier changes them. A replay is always labelled (`mode: "replay"`,
 `replay_of: <recorded id>`) and keeps the run's measured durations; it is
 never passed off as live.
 
+**Export.** A finished analysis downloads as Markdown
+(`GET /api/analyses/{id}/report.md`) or opens as a print-ready page
+(`/report.html`, **Save as PDF** in the browser). Both are built from one
+outline: sources, summary, ranked takeaways, contradictions with their quotes
+and paragraph numbers, explained differences, agreements, the false alarms the
+verifier rejected and why, and the per-agent model calls, tokens and time.
+
 ```bash
 python -m backend.scripts.record_demo                       # run live, check, save
 python -m backend.scripts.record_demo --from-analysis <id>  # record a stored run

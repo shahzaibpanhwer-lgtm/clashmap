@@ -38,6 +38,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  /** The finished report: a Markdown download, or a printable page (Save as PDF). */
+  reportUrl: (id: string, format: "md" | "html") => `/api/analyses/${encodeURIComponent(id)}/report.${format}`,
   samples: () => request<SampleInfo[]>("/samples"),
   list: (limit = 20) => request<AnalysisSummary[]>(`/analyses?limit=${limit}`),
   get: (id: string) => request<AnalysisResult>(`/analyses/${encodeURIComponent(id)}`),

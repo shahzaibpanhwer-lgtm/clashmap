@@ -306,3 +306,27 @@ def test_without_a_build_only_the_api_is_served(tmp_path):
     with _web_client(tmp_path, tmp_path / "no-dist") as client:
         assert client.get("/").status_code == 404
         assert client.get("/api/health").status_code == 200
+
+
+def test_report_downloads_as_markdown_and_prints_as_html(env):
+    client, _, _ = env
+    aid = client.post("/api/analyses", files=[upload("a"), upload("b")]).json()["analysis_id"]
+
+    md = client.get(f"/api/analyses/{aid}/report.md")
+    assert md.status_code == 200
+    assert md.headers["content-type"].startswith("text/markdown")
+    assert f'filename="clashmap-{aid}.md"' in md.headers["content-disposition"]
+    assert "## Contradictions" in md.text and "Confirmed by the verifier" in md.text
+
+    page = client.get(f"/api/analyses/{aid}/report.html")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert "Save as PDF" in page.text and "<h2>Contradictions</h2>" in page.text
+
+
+def test_report_waits_for_a_complete_analysis(env):
+    client, store, _ = env
+    from backend.models.schemas import AnalysisResult, AnalysisStatus
+
+    store.save_result(AnalysisResult(analysis_id="running01", status=AnalysisStatus.RUNNING))
+    assert client.get("/api/analyses/running01/report.md").status_code == 409
+    assert client.get("/api/analyses/nothere01/report.html").status_code == 404

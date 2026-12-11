@@ -22,6 +22,7 @@ from typing import Callable, Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -37,6 +38,7 @@ from backend.models.schemas import (
     TraceStep,
 )
 from backend.pipeline.orchestrator import Pipeline
+from backend.report.export import to_html, to_markdown
 from backend.storage import AnalysisStore, AnalysisSummary, InvalidId, get_store
 from backend.storage.local import safe_filename
 
@@ -246,6 +248,27 @@ def create_app(
         if documents is None:
             raise HTTPException(404, "No documents stored for this analysis.")
         return documents
+
+    def _finished(analysis_id: str) -> AnalysisResult:
+        result = _require(store, analysis_id)
+        if result.status != AnalysisStatus.COMPLETE:
+            raise HTTPException(409, "The report is ready once the analysis is complete.")
+        return result
+
+    @app.get("/api/analyses/{analysis_id}/report.md", response_class=PlainTextResponse)
+    def report_markdown(analysis_id: str) -> PlainTextResponse:
+        """The verified report as Markdown, downloaded as a file."""
+        result = _finished(analysis_id)
+        return PlainTextResponse(
+            to_markdown(result),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="clashmap-{analysis_id}.md"'},
+        )
+
+    @app.get("/api/analyses/{analysis_id}/report.html", response_class=HTMLResponse)
+    def report_html(analysis_id: str) -> HTMLResponse:
+        """The same report as a printable page; ?print opens the print dialog (Save as PDF)."""
+        return HTMLResponse(to_html(_finished(analysis_id)))
 
     @app.get(
         "/api/analyses/{analysis_id}/documents/{doc_id}", response_model=IngestedDocument
