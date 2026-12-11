@@ -544,6 +544,51 @@ run waits for them rather than failing.
 
 ---
 
+## ClashMap vs one prompt
+
+The fair question about any agent pipeline is whether one good prompt would do
+as well. `backend/eval/baseline.py` is that prompt: every document in one call,
+the same type definitions the judge uses, the same model, scored by the same
+answer keys (`python -m backend.eval.run --suite <suite> --baseline`). Every
+answer key was committed before its documents were written, and the documents
+before any system ran on them.
+
+| Suite | Size | ClashMap: all planted items | One prompt: all planted items |
+|---|---|---|---|
+| `gold_2027` | 3 short reports | **13 / 13** (2 runs) | 12 / 13 (3 runs) |
+| `ev_2027` | 3 short PDFs | **12 / 12** (2 runs) | **12 / 12** (3 runs) |
+| `copper_2027` | 3 long reports | **13 / 16** (1 run) | 11 / 16 (3 runs) |
+| `semis_2027` | 3 long PDFs, 10 contradictions | **19 / 23** (1 run) | 14 / 23 (3 runs) |
+
+"Planted items" counts true contradictions kept, traps avoided, agreements
+found and single-source points found, averaged over runs. All runs used a
+Flash-Lite model for every stage (the free tier's daily limit on the stronger
+verifier model was spent), so the comparison is design against design.
+
+What the numbers say, both ways:
+
+* **On short documents a single prompt is nearly as good.** On `ev_2027` both
+  found everything; on `gold_2027` the prompt missed an item in some runs.
+* **On long documents with many findings, the prompt leaves things out.** On
+  `semis_2027` it missed the same four contradictions and three of four
+  agreements in every run; on `copper_2027` it found 1 of 3 agreements and,
+  once, invented a quote. ClashMap reads each document on its own and compares
+  subject by subject, so it found more.
+* **The prompt is more precise.** It raised no false alarms on the long
+  suites. ClashMap showed one extra card on each (on `semis_2027` a second
+  card for the 2nm clash, quoted from the conclusions); on `gold_2027`, before
+  the duplicate-card fix, its precision was 73%.
+* **ClashMap is slower and costs more:** on `semis_2027` about 120k tokens and
+  7 minutes, against 9k tokens and 5 seconds.
+* **Every ClashMap quote is checked.** A strict check (`backend/audit/quotes.py`)
+  found every one of ClashMap's quotes word for word in the right source, on
+  every suite (for example 135 of 135 on `copper_2027`, 115 of 115 on
+  `semis_2027`).
+
+Saved runs are in `eval_results/` and re-score without API calls with
+`--from-file`. `samples/semis_2027/SCORECARD_do_not_upload.pdf` lists every
+item, with a column for scoring another assistant.
+
 ## Status
 
 - [x] **Phase 0** — schemas, config, Gemini provider, retry + self-correction, trace
