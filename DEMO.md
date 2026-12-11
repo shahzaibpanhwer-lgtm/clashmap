@@ -167,34 +167,37 @@ it needs, the bucket blocks public access, and the API key lives in Secret
 Manager. No user accounts in the MVP; that's the first thing to add before
 real client documents.
 
-## The demo video and its voiceover
+## The demo video
 
-`docs/clashmap-demo.mp4` (about 2 minutes, 1080p, captions burned in, no sound) is
-recorded by `scripts/record-demo.cjs`. The app part is the gold sample's real
-recorded run, replayed, and one live "Ask the sources" answer. Re-record it
-against the deployed site with `APP_URL=https://<your-project>.web.app/` and
-`SITE_LABEL=<your-project>.web.app` so the last card shows the real address.
+`docs/clashmap-demo.mp4`: 2 min 17 s, 1080p, with a voiceover and captions.
+The app part is the gold sample's real recorded run, replayed, and one live
+"Ask the sources" answer.
 
-Read this over the video (about 130 words a minute, slow and clear):
+The voice is Kokoro-82M (Apache-2.0), an open text-to-speech model run
+offline, voice `af_heart`. The words are in
+[`scripts/demo/narration.json`](scripts/demo/narration.json). The video is paced
+by the voice: every scene is held as long as its narration.
 
-| Time | Say |
-|---|---|
-| 0:00 | This is ClashMap. You give it the reports, and it shows you exactly where they disagree. |
-| 0:06 | Here are three outlooks on gold for 2027: thirty-eight hundred, twenty-six hundred and thirty-one hundred dollars. Some of those gaps are real disagreements. Some are not. Today an analyst reads all three to find out which. |
-| 0:13 | You upload two to four documents. We'll watch a real recorded run on the gold sample. |
-| 0:21 | Six agents work in order. Ingest splits the documents. The extractor pulls out claims with exact quotes. The aligner uses Gemini embeddings to pair up claims about the same thing. The judge flags possible clashes, and the verifier re-checks every one on a stronger model. |
-| 0:38 | Every Gemini call, token and second is traced. |
-| 0:43 | The result: four genuine contradictions, two differences that are explained, and four points of agreement. |
-| 0:50 | Every contradiction opens to its evidence: the two quotes side by side, highlighted in the source, with the paragraph they came from. |
-| 1:03 | The judge flagged six clashes. The verifier overruled two. One is a newer forecast replacing an older one; the other is a different scenario. They are shown as explained, with the reason, not as contradictions. |
-| 1:14 | You can also ask the sources a question. This answer is live from Gemini, and every quote in it is checked against the documents in code before you see it. |
-| 1:38 | The report exports to Markdown or PDF. |
-| 1:42 | On our labelled test set, the verifier took precision from eighty to one hundred percent, with every real contradiction found. |
-| 1:50 | It runs on Google Cloud: Cloud Run, Gemini on Vertex AI, Cloud Tasks, Firestore and Firebase Hosting, and the agents also run on the Agent Development Kit. |
-| 1:57 | ClashMap. Don't read three reports. Read where they disagree. |
-
-To add the narration: record it as `voice.m4a`, then
+To remake it, for example against the deployed site or with another voice
+(`am_michael` is a male voice):
 
 ```bash
-ffmpeg -i docs/clashmap-demo.mp4 -i voice.m4a -c:v copy -c:a aac -shortest clashmap-demo-voice.mp4
+pip install kokoro-onnx soundfile
+python scripts/demo/narrate.py kokoro-v1.0.int8.onnx voices-v1.0.bin clips/
 ```
+
+```bash
+APP_URL=https://<your-project>.web.app/ SITE_LABEL=<your-project>.web.app node scripts/record-demo.cjs out/ clips/timing.json
+```
+
+```bash
+python scripts/demo/mix.py out/ clips/ docs/clashmap-demo.mp4
+```
+
+Locally, run the backend with `REPLAY_SECONDS=19` so the replay ends with its
+narration.
+
+To use your own voice instead: record one WAV per scene, named by the scene ids
+in `narration.json` (`clips/title.wav`, `clips/problem.wav`, ...), write
+`clips/timing.json` with each clip's length in seconds, and run the last two
+commands.
