@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import re
+from collections import Counter
 from dataclasses import dataclass, field
 
 from backend.models.schemas import AnalysisResult, Claim, DocumentMeta, Finding
@@ -98,6 +99,7 @@ def _quotes(finding: Finding, claims: dict[str, Claim], metas: dict[str, Documen
 
 def _item(finding: Finding, result: AnalysisResult, claims, metas, *, with_type: bool) -> Item:
     docs = result.documents
+    case_texts = [c.quote for c in result.claims]
     bits = []
     if with_type and finding.contradiction_type:
         kind = finding.contradiction_type
@@ -109,7 +111,7 @@ def _item(finding: Finding, result: AnalysisResult, claims, metas, *, with_type:
     bits.append(f"confidence {round(finding.confidence * 100)}%")
     body = finding.verifier_reason or finding.rationale
     return Item(
-        title=finding.subject[:1].upper() + finding.subject[1:],
+        title=display_subject(finding.subject, case_texts),
         meta=" · ".join(bits),
         body=clean(body, docs),
         steps=[clean(s, docs) for s in finding.verifier_trail],
@@ -345,3 +347,32 @@ def to_html(result: AnalysisResult) -> str:
 def _heading(title: str) -> str:
     name = title.removeprefix("ClashMap report: ").removeprefix("ClashMap report")
     return (name[:1].upper() + name[1:]) if name else "Source comparison"
+
+
+_WORD = re.compile(r"[A-Za-z][A-Za-z0-9'\-]*")
+
+
+def display_subject(subject: str, texts: list[str]) -> str:
+    """Subjects are lower-cased for matching; give them back their capitals.
+
+    A word takes the casing the sources themselves use for it ("lfp" -> "LFP",
+    "ev" -> "EV", "china" -> "China"), counted only where the capital is not
+    just the start of a sentence. The first letter is then capitalised.
+    """
+    forms: dict[str, Counter] = {}
+    for text in texts:
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            for i, word in enumerate(_WORD.findall(sentence)):
+                if word.islower():
+                    continue
+                acronym = word.isupper() and len(word) > 1
+                if i == 0 and not acronym:
+                    continue
+                forms.setdefault(word.lower(), Counter())[word] += 1
+    words = [
+        forms[w.lower()].most_common(1)[0][0] if w.lower() in forms else w
+        for w in subject.split(" ")
+    ]
+    out = " ".join(words)
+    return out[:1].upper() + out[1:]
+

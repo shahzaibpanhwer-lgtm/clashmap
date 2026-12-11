@@ -475,3 +475,53 @@ export function runTotals(trace: TraceStep[]): RunTotals {
     { ms: 0, calls: 0, tokens: 0, selfCorrections: 0, secondLooks: 0, settledInPython: 0, quotaWaitS: 0 },
   );
 }
+
+const WORD = /[A-Za-z][A-Za-z0-9'-]*/g;
+
+/**
+ * Subjects are lower-cased for matching; this gives them back their capitals.
+ * A word takes the casing the sources use for it ("lfp" -> "LFP", "ev" -> "EV",
+ * "china" -> "China"), counted only where the capital is not just the start of
+ * a sentence. Mirrors display_subject in backend/report/export.py.
+ */
+export function caseMap(texts: string[]): Map<string, string> {
+  const counts = new Map<string, Map<string, number>>();
+  for (const text of texts) {
+    for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+      const words = sentence.match(WORD) ?? [];
+      words.forEach((word, i) => {
+        if (word === word.toLowerCase()) return;
+        const acronym = word === word.toUpperCase() && word.length > 1;
+        if (i === 0 && !acronym) return;
+        const key = word.toLowerCase();
+        const forms = counts.get(key) ?? new Map<string, number>();
+        forms.set(word, (forms.get(word) ?? 0) + 1);
+        counts.set(key, forms);
+      });
+    }
+  }
+  const best = new Map<string, string>();
+  for (const [key, forms] of counts) {
+    best.set(key, [...forms.entries()].sort((a, b) => b[1] - a[1])[0][0]);
+  }
+  return best;
+}
+
+export function restoreCase(subject: string, map: Map<string, string>): string {
+  return subject
+    .split(" ")
+    .map((w) => map.get(w.toLowerCase()) ?? w)
+    .join(" ");
+}
+
+/** The result with display casing applied to every subject a reader sees. */
+export function withDisplaySubjects(result: AnalysisResult): AnalysisResult {
+  const map = caseMap(result.claims.map((c) => c.quote));
+  if (map.size === 0) return result;
+  return {
+    ...result,
+    findings: result.findings.map((f) => ({ ...f, subject: restoreCase(f.subject, map) })),
+    matrix: result.matrix.map((r) => ({ ...r, subject: restoreCase(r.subject, map) })),
+  };
+}
+

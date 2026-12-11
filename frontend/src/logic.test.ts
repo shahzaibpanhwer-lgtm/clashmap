@@ -14,6 +14,8 @@ import {
   highlightQuote,
   stageSummary,
   verifierHeadline,
+  caseMap,
+  restoreCase,
 } from "./logic";
 import type { AnalysisResult, Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "./types";
 
@@ -296,5 +298,21 @@ describe("runTotals", () => {
 
   it("is all zero for an empty trace", () => {
     expect(runTotals([]).calls).toBe(0);
+  });
+});
+
+describe("display subjects", () => {
+  it("gives subjects back the capitals the sources use", () => {
+    const map = caseMap([
+      "Lithium iron phosphate (LFP) cells will keep gaining share.",
+      "European EV sales growth will slow down in 2027.",
+      "Vehicle prices outside China are still too high.",
+      "Global sales rose.",
+    ]);
+    expect(restoreCase("lfp battery market share", map)).toBe("LFP battery market share");
+    expect(restoreCase("european ev sales growth", map)).toBe("european EV sales growth");
+    expect(restoreCase("vehicle prices outside china", map)).toBe("vehicle prices outside China");
+    // a capital only at the start of a sentence is not a proper noun
+    expect(restoreCase("global sales", map)).toBe("global sales");
   });
 });

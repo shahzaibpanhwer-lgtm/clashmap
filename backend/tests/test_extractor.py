@@ -9,7 +9,9 @@ from backend.agents.extractor import (
     ExtractorOutput,
     _is_substantive,
     _pick_quantity,
+    uncovered_sentences,
 )
+from backend.models.schemas import Claim
 from backend.ingest.parsers import build_document
 from backend.models.schemas import AgentName
 from backend.tests.fakes import FakeProvider, make_settings, make_step
@@ -140,12 +142,58 @@ def test_gap_pass_recovers_claims_from_skipped_paragraphs():
     assert any(c.quote == ETF for c in claims)
     assert step.detail["doc_b_gap_recovered"] == 1
     gap_prompt = provider.calls_for(ExtractorOutput)[1]
-    assert "Paragraph 3" in gap_prompt and "Paragraph 2:" not in gap_prompt
+    assert "Paragraph 3:" in gap_prompt and ETF in gap_prompt
+    assert PRICE not in gap_prompt  # already quoted by a claim
 
 
-def test_gap_pass_skipped_when_every_paragraph_is_covered():
-    _, provider, _ = run([claim(PRICE, 2), claim(ETF, 3), claim(RISK, 4)])
+PRICED_IN = "Much of the official-sector story is already priced in."
+BASE_CASE = "That is not our base case, but it is the risk."
+ETF_MORE = "we expect modest further additions in 2027, though demand is procyclical"
+
+
+def test_gap_pass_skipped_when_every_sentence_is_covered():
+    _, provider, _ = run(
+        [
+            claim(PRICE, 2),
+            claim(PRICED_IN, 2),
+            claim(ETF, 3),
+            claim(RISK, 4),
+            claim(BASE_CASE, 4),
+        ]
+    )
     assert len(provider.calls_for(ExtractorOutput)) == 1
+
+
+def test_gap_pass_rechecks_a_second_point_in_a_covered_paragraph():
+    """A paragraph with one claim can still hide a second, unextracted point."""
+    claims, provider, step = run(
+        first_pass=[claim(PRICE, 2), claim(ETF, 3), claim(RISK, 4)],
+        gap_pass=[claim(PRICED_IN, 2, subject="official sector demand")],
+    )
+    gap_prompt = provider.calls_for(ExtractorOutput)[1]
+    assert PRICED_IN in gap_prompt and BASE_CASE in gap_prompt
+    # sentences a claim already quotes are not sent again
+    assert PRICE not in gap_prompt and RISK not in gap_prompt
+    assert any(c.quote == PRICED_IN for c in claims)
+    assert step.detail["doc_b_gap_recovered"] == 1
+
+
+def test_uncovered_sentences_skip_headings_and_quoted_sentences():
+    doc = build_document(
+        "# Note\n\nRisks\nThe main bottleneck for adoption is charging infrastructure, not batteries. "
+        "Separately, sodium-ion batteries will take about 10% of new storage in 2027.\n",
+        doc_id="doc_r",
+    )
+    para = next(p for p in doc.paragraphs if "bottleneck" in p.text)
+    start = doc.text.index("Separately")
+    taken = Claim(
+        claim_id="doc_r_c01", doc_id="doc_r", text="x", quote=doc.text[start:start + 40],
+        paragraph_index=para.paragraph_index, char_start=start, char_end=start + 40, subject="sodium-ion",
+    )
+    gaps = uncovered_sentences(doc, [taken])
+    assert gaps == [
+        (para.paragraph_index, ["The main bottleneck for adoption is charging infrastructure, not batteries."])
+    ]
 
 
 def test_gap_pass_does_not_duplicate_existing_claims():

@@ -186,3 +186,14 @@ def test_clashes_between_different_sources_stay_separate():
         ],
     )
     assert len(findings) == 2
+
+
+def test_finding_subject_prefers_the_claims_own_subject():
+    from backend.agents.judge import finding_subject
+
+    def c(subject):
+        return type("C", (), {"subject": subject})()
+
+    members = [c("european ev sales growth forecast"), c("european ev sales growth")]
+    assert finding_subject(members, "electric vehicle sales") == "european ev sales growth"
+    assert finding_subject([], "electric vehicle sales") == "electric vehicle sales"

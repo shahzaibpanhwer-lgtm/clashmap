@@ -118,6 +118,11 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
         by_id = {c.claim_id: c for c in task.claims}
         findings: list[Finding] = []
 
+        # A broad group ("electric vehicle sales") can hold several separate
+        # findings: European growth, Chinese subsidies, global totals. Each
+        # then takes its own claims' subject, or every card gets one label.
+        several = sum(1 for r in output.relations if len(set(r.claim_ids) & set(by_id)) >= 2) > 1
+
         for n, relation in enumerate(output.relations, 1):
             # Ignore ids the model invented; keep the ones that exist.
             members = [by_id[i] for i in dict.fromkeys(relation.claim_ids) if i in by_id]
@@ -133,7 +138,7 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
                     finding_id=f"{task.group.group_id}_f{n}",
                     kind="CONTRADICTION" if relation.verdict == "CONTRADICT" else "CONSENSUS",
                     contradiction_type=relation.contradiction_type,
-                    subject=task.group.subject,
+                    subject=finding_subject(members, task.group.subject) if several else task.group.subject,
                     claim_ids=[c.claim_id for c in members],
                     evidence=evidence_for(members),
                     confidence=clamp_confidence(relation.confidence),
@@ -186,3 +191,27 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
             confidence=1.0,
             rationale=f"Only {source} addresses this; no other source makes a comparable claim.",
         )
+
+
+_TRAILING_NOISE = (" forecast", " outlook", " projection", " trend")
+
+
+def finding_subject(members: list[Claim], fallback: str) -> str:
+    """The subject the finding's own claims share, else the most common one.
+
+    "european ev sales growth forecast" and "european ev sales growth" are the
+    same subject: words like "forecast" at the end are dropped before counting.
+    """
+    names = []
+    for c in members:
+        name = c.subject
+        for tail in _TRAILING_NOISE:
+            if name.endswith(tail) and len(name) > len(tail) + 3:
+                name = name[: -len(tail)]
+        names.append(name.strip())
+    if not names:
+        return fallback
+    counts = {n: names.count(n) for n in names}
+    # most common first, then the shorter (less decorated) wording
+    return min(counts, key=lambda n: (-counts[n], len(n)))
+
