@@ -32,6 +32,13 @@ body { font-feature-settings: "ss01", "cv05"; }
 ::selection { background: var(--color-mark); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
 
+/* Start page: a faint dot grid that fades out away from the hero picture. */
+.hero-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, black 20%, transparent 75%);
+}
+
 /* Highlighter: sweeps across the quote when the evidence first appears. */
 mark.quote {
   color: inherit;

@@ -20,7 +20,7 @@ export function App() {
   const workspace = route.page === "analysis";
   return (
     <MotionConfig reducedMotion="user">
-      <div className={cx("min-h-screen", workspace && "bg-wash")}>
+      <div className={cx("min-h-screen overflow-x-clip", workspace && "bg-wash")}>
         <header className="border-b border-rule bg-paper">
           <div className={cx("mx-auto flex items-center gap-3 px-4 py-4 sm:px-8", workspace ? "max-w-[1480px]" : "max-w-[1240px]")}>
             <a href="#/" className="flex items-center gap-2.5 text-[17px] font-extrabold tracking-[-0.02em]">
