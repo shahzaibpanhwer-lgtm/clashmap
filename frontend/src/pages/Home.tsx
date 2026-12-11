@@ -1,17 +1,26 @@
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { motion, useInView } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { HeroMap } from "../components/HeroMap";
+import { UploadIcon, useUpload } from "../components/UploadFlow";
 import { Specimen } from "../components/Specimen";
-import { button, CountUp, cx, EASE } from "../components/ui";
+import { button, CountUp, cx } from "../components/ui";
 import { navigate } from "../hooks";
-import { ACCEPTED_EXTENSIONS, checkUploads, STAGE_LABEL, STAGE_ROLE, STAGES, TYPE_HELP } from "../logic";
+import { ACCEPTED_EXTENSIONS, STAGE_LABEL, STAGE_ROLE, STAGES, TYPE_HELP } from "../logic";
 import type { AnalysisSummary, SampleInfo } from "../types";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const pretty = (topic: string) => topic.replace(/_/g, " ");
 
-function SampleActions() {
+const PLAY = (
+  <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden>
+    <path d="M8 5v14l11-7z" />
+  </svg>
+);
+
+/** Upload first; the sample set for anyone without reports to hand. */
+function HeroActions() {
+  const { choose } = useUpload();
   const [samples, setSamples] = useState<SampleInfo[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -21,6 +30,7 @@ function SampleActions() {
   }, []);
 
   const sample = samples?.[0];
+  const replay = sample?.replay_available;
 
   async function run(mode: "live" | "replay") {
     if (!sample) return;
@@ -37,122 +47,78 @@ function SampleActions() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
-        {sample?.replay_available && (
-          <button type="button" disabled={busy !== null} onClick={() => run("replay")} className={button.primary}>
-            {busy === "replay" ? "Starting" : "Watch the recorded run"}
-          </button>
-        )}
-        <button type="button" disabled={!sample || busy !== null} onClick={() => run("live")} className={button.secondary}>
-          {busy === "live" ? "Starting" : "Run it live"}
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <button type="button" onClick={choose} className={button.primary}>
+          <UploadIcon />
+          Upload your documents
+        </button>
+        <button
+          type="button"
+          disabled={!sample || busy !== null}
+          onClick={() => run(replay ? "replay" : "live")}
+          className={button.secondary}
+        >
+          {PLAY}
+          {busy ? "Starting" : replay ? "Watch the recorded run" : "Run the sample live"}
         </button>
       </div>
-      <p className="mt-3 text-[13px] text-pencil">
-        {sample
-          ? `Sample set: ${pretty(sample.topic)}, three outlook reports. The recording replays a real run in about 12 seconds; a live run calls Gemini and takes 1 to 7 minutes.`
-          : !error && "Loading the sample set"}
+      <p className="mt-4 text-[14px] leading-relaxed text-pencil">
+        Two to four reports on one topic: PDF, Markdown, text or JSON.{" "}
+        <span className="font-semibold text-ink">Or drop files anywhere on this page.</span>
+        {sample && (
+          <>
+            <br />
+            No files to hand? {replay ? "Watch a recorded run" : "Run"} on the {pretty(sample.topic)} sample
+            {replay && (
+              <>
+                {" "}(12 seconds), or{" "}
+                <button type="button" disabled={busy !== null} onClick={() => run("live")} className="font-semibold text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink">
+                  run it live
+                </button>
+              </>
+            )}{" "}
+            (1 to 7 minutes, calls Gemini).
+          </>
+        )}
       </p>
       {error && <p className="mt-2 text-[14px] font-semibold text-clash">{error}</p>}
     </div>
   );
 }
 
-function Upload() {
-  const input = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<File[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
-
-  function choose(list: FileList | null) {
-    if (!list) return;
-    const picked = Array.from(list);
-    setFiles(picked);
-    setError(checkUploads(picked));
-  }
-
-  async function submit() {
-    const problem = checkUploads(files);
-    if (problem) return setError(problem);
-    setBusy(true);
-    setError(null);
-    try {
-      const accepted = await api.upload(files);
-      navigate(`/a/${accepted.analysis_id}`);
-    } catch (e) {
-      setError(message(e));
-      setBusy(false);
-    }
-  }
-
+/** The dropzone in "Try it": the same flow as the buttons and the page-wide drop. */
+function Dropzone() {
+  const { choose, add } = useUpload();
+  const [over, setOver] = useState(false);
   return (
     <div>
       <h3 className="text-[20px] font-bold tracking-[-0.02em]">Upload documents</h3>
       <p className="mt-1 text-[15px] text-pencil">Two to four documents on one topic. PDF, Markdown, text or JSON, up to 10 MB each.</p>
-      <label
+      <button
+        type="button"
+        onClick={choose}
         onDragOver={(e) => {
           e.preventDefault();
-          setDragging(true);
+          setOver(true);
         }}
-        onDragLeave={() => setDragging(false)}
+        onDragLeave={() => setOver(false)}
         onDrop={(e) => {
           e.preventDefault();
-          setDragging(false);
-          choose(e.dataTransfer.files);
+          e.stopPropagation();
+          setOver(false);
+          add(e.dataTransfer.files);
         }}
         className={cx(
-          "mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-10 text-center transition-all duration-200",
-          dragging ? "scale-[1.01] border-brand bg-mark/25" : "border-ink/20 hover:border-ink/50 hover:bg-wash",
+          "mt-5 flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-12 text-center transition-all duration-200",
+          over ? "scale-[1.01] border-brand bg-brand/5" : "border-ink/20 hover:border-brand/60 hover:bg-wash",
         )}
       >
-        <span className="text-[16px] font-bold">Drop files here, or choose them</span>
+        <span className="text-brand">
+          <UploadIcon className="h-8 w-8" />
+        </span>
+        <span className="mt-3 text-[16px] font-bold">Drop files here, or choose them</span>
         <span className="mt-1 text-[13px] text-pencil">{ACCEPTED_EXTENSIONS.join("  ")}</span>
-        <input
-          ref={input}
-          type="file"
-          multiple
-          accept={ACCEPTED_EXTENSIONS.join(",")}
-          className="sr-only"
-          onChange={(e) => choose(e.target.files)}
-        />
-      </label>
-      <AnimatePresence initial={false}>
-        {files.length > 0 && (
-          <motion.ul
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="overflow-hidden"
-          >
-            {files.map((f) => (
-              <li key={f.name} className="flex justify-between gap-3 border-b border-rule py-2 text-[14px] first:mt-3">
-                <span className="truncate font-semibold">{f.name}</span>
-                <span className="shrink-0 text-pencil tabular-nums">{(f.size / 1024).toFixed(0)} KB</span>
-              </li>
-            ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
-      {error && <p className="mt-3 text-[14px] font-semibold text-clash">{error}</p>}
-      <div className="mt-5 flex items-center gap-4">
-        <button type="button" disabled={busy || files.length === 0 || error !== null} onClick={submit} className={button.primary}>
-          {busy ? "Uploading" : "Analyse"}
-        </button>
-        {files.length > 0 && !busy && (
-          <button
-            type="button"
-            onClick={() => {
-              setFiles([]);
-              setError(null);
-              if (input.current) input.current.value = "";
-            }}
-            className={button.quiet}
-          >
-            Clear
-          </button>
-        )}
-      </div>
+      </button>
     </div>
   );
 }
@@ -165,7 +131,7 @@ function Recent() {
     api.list(5).then(setItems, () => setItems([]));
   }, []);
   return (
-    <div>
+    <div id="recent" className="scroll-mt-24">
       <h3 className="text-[20px] font-bold tracking-[-0.02em]">Recent analyses</h3>
       {items && items.length === 0 && <p className="mt-3 text-[15px] text-pencil">None yet. Start with the sample set at the top of the page.</p>}
       <ul className="mt-4">
@@ -285,7 +251,7 @@ function Hero() {
             from each source.
           </p>
           <div className="mt-8">
-            <SampleActions />
+            <HeroActions />
           </div>
         </div>
         <motion.div
@@ -468,7 +434,7 @@ function TryIt() {
       <div className="grid gap-5 lg:grid-cols-2">
         <Reveal>
           <div className="h-full rounded-2xl border border-rule bg-paper p-6">
-            <Upload />
+            <Dropzone />
           </div>
         </Reveal>
         <Reveal delay={0.075}>
