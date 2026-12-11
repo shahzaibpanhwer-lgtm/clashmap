@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { cleanProse, formatDuration, STAGE_LABEL, sourceName } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "../types";
 import { EvidencePanel } from "./Evidence";
-import { capital, cx, EASE, findingAnchor, TypeLabel } from "./ui";
+import { capital, cx, EASE, findingAnchor, jumpTo, TypeLabel } from "./ui";
 
 /** Agreements or single-source points: compact rows, evidence one click away. */
 export function FindingList({
@@ -11,13 +11,22 @@ export function FindingList({
   claims,
   metas,
   documents,
+  openId = null,
 }: {
   findings: Finding[];
   claims: Map<string, Claim>;
   metas: DocumentMeta[];
   documents: Map<string, IngestedDocument>;
+  /** A finding to open and scroll to, e.g. from a link elsewhere in the workspace. */
+  openId?: string | null;
 }) {
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(openId);
+  useEffect(() => {
+    if (!openId) return;
+    setOpen(openId);
+    const t = window.setTimeout(() => jumpTo(findingAnchor(openId)), 60);
+    return () => window.clearTimeout(t);
+  }, [openId]);
   const names = new Map(metas.map((m) => [m.doc_id, sourceName(m)]));
   return (
     <div className="divide-y divide-rule">
@@ -92,9 +101,9 @@ export function RejectedList({ findings, metas = [] }: { findings: Finding[]; me
 }
 
 /** Per-agent accounting: the agentic behaviour, auditable. */
-export function TraceTable({ trace }: { trace: TraceStep[] }) {
+export function TraceTable({ trace, defaultOpen = false }: { trace: TraceStep[]; defaultOpen?: boolean }) {
   const total = trace.reduce((sum, s) => sum + (s.duration_ms ?? 0), 0);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   return (
     <div>
       <button

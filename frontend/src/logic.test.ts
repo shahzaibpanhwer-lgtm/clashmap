@@ -4,6 +4,7 @@ import {
   checkUploads,
   clashMapLayout,
   cleanProse,
+  figureLabel,
   headlineFor,
   rulingState,
   evidenceColumns,
@@ -158,6 +159,19 @@ describe("checkUploads", () => {
     expect(checkUploads([file("a.pdf"), file("b.md", 0)])).toMatch(/empty/);
     expect(checkUploads([file("a.pdf"), file("b.md")])).toBeNull();
     expect(checkUploads(["a", "b", "c", "d", "e"].map((x) => file(`${x}.txt`)))).toMatch(/at most 4/);
+  });
+});
+
+describe("figureLabel", () => {
+  const claim = (over: Partial<Claim>): Claim => ({ value: null, unit: null, norm_value: null, norm_unit: null, quote: "", ...over }) as Claim;
+  it("shows the normalised figure", () => {
+    expect(figureLabel(claim({ norm_value: 1180, norm_unit: "tonne", quote: "1.18kt" }))).toBe("1,180 tonne");
+    expect(figureLabel(claim({ norm_value: 3450, norm_unit: "usd_per_oz", quote: "$3,450/oz" }))).toBe("3,450 usd per oz");
+  });
+  it("shows the source's own figure for a price per weight not quoted in ounces", () => {
+    const lithium = claim({ value: 14000, unit: "usd per tonne", norm_value: 0.435, norm_unit: "usd_per_oz", quote: "$14,000 per tonne" });
+    expect(figureLabel(lithium)).toBe("14,000 usd per tonne");
+    expect(figureLabel(claim({ norm_value: 0.4, norm_unit: "usd_per_oz", quote: "$14,000 per tonne" }))).toBeNull();
   });
 });
 

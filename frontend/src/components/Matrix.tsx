@@ -1,7 +1,8 @@
 import { sourceName } from "../logic";
 import type { Claim, DocumentMeta, MatrixRow, MatrixVerdict } from "../types";
 import { prettyDate } from "./ClashMap";
-import { capital, cx, findingAnchor, jumpTo, TypeLabel } from "./ui";
+import { capital, cx, TypeLabel } from "./ui";
+import { useOpenFinding } from "./workspace";
 
 const VERDICT: Record<MatrixVerdict, { label: string; mark: string }> = {
   contradiction: { label: "Contradiction", mark: "bg-clash" },
@@ -15,6 +16,7 @@ const clip = (s: string, n = 150) => (s.length > n ? `${s.slice(0, n - 1)}…` :
 
 /** Who says what on each subject. Click a row to jump to its evidence. */
 export function Matrix({ rows, metas, claims }: { rows: MatrixRow[]; metas: DocumentMeta[]; claims: Map<string, Claim> }) {
+  const open = useOpenFinding();
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] border-collapse text-[14px]">
@@ -35,7 +37,7 @@ export function Matrix({ rows, metas, claims }: { rows: MatrixRow[]; metas: Docu
             return (
               <tr
                 key={row.row_id}
-                onClick={() => jumpTo(findingAnchor(row.finding_id))}
+                onClick={() => open(row.finding_id)}
                 className={cx(
                   "cursor-pointer border-b border-rule align-top transition-colors hover:bg-wash",
                   row.verdict === "rejected" && "text-faint",

@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { evidenceColumns, highlightQuote, sourceName } from "../logic";
+import { evidenceColumns, highlightQuote, sourceName, figureLabel } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument, Paragraph } from "../types";
 import { prettyDate } from "./ClashMap";
 import { cx, EASE } from "./ui";
@@ -24,8 +24,8 @@ function Highlighted({ paragraph, claim, delay }: { paragraph: Paragraph; claim:
 
 function Facets({ claim }: { claim: Claim }) {
   const facets: string[] = [];
-  if (claim.norm_value != null && claim.norm_unit)
-    facets.push(`${claim.norm_value.toLocaleString()} ${claim.norm_unit.replace(/_/g, " ")}`);
+  const figure = figureLabel(claim);
+  if (figure) facets.push(figure);
   if (claim.time_ref) facets.push(claim.time_ref);
   if (!facets.length && !claim.conditions) return null;
   return (

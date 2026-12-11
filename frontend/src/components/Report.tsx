@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import type { Finding, Takeaway } from "../types";
-import { capital, EASE, findingAnchor, jumpTo } from "./ui";
+import { capital, EASE } from "./ui";
+import { useOpenFinding } from "./workspace";
 
 /** The reporter's brief: summary prose, then ranked takeaways with hanging numerals. */
 export function Summary({
@@ -12,6 +13,7 @@ export function Summary({
   takeaways: Takeaway[];
   findings: Map<string, Finding>;
 }) {
+  const open = useOpenFinding();
   return (
     <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
       <motion.p
@@ -41,7 +43,7 @@ export function Summary({
                       <button
                         key={id}
                         type="button"
-                        onClick={() => jumpTo(findingAnchor(id))}
+                        onClick={() => open(id)}
                         className="text-[13px] font-semibold text-ink underline decoration-mark decoration-[3px] underline-offset-4 hover:bg-mark/40"
                       >
                         Evidence: {capital(findings.get(id)?.subject ?? "finding")}
