@@ -9,6 +9,8 @@ Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
 they genuinely contradict each other, and what each one uniquely says — with
 every claim linked back to the exact sentence it came from.
 
+**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (2 minutes; voiceover script in [DEMO.md](DEMO.md#the-demo-video-and-its-voiceover)).
+
 ---
 
 ## Why this isn't just prompting
@@ -469,7 +471,7 @@ frontend/      React + Vite + TypeScript + Tailwind
 deploy/        deploy.sh: Cloud Run, Vertex AI, Firestore, Cloud Storage
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
-DEMO.md        five-minute demo script, fallback plan, judge Q&A
+DEMO.md        five-minute demo script, fallback plan, judge Q&A, video voiceover
 samples/       extra test sets, e.g. ev_2027/: three PDFs with an answer key
 ```
 
