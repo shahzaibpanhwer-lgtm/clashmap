@@ -182,7 +182,7 @@ Two traps worth knowing about:
   contradiction. `gemini-3.6-flash` got it right.
 - **Free tier allows `gemini-3.6-flash` only 20 requests a day.** That is
   about two full runs. When a model's *daily* quota is spent the provider
-  switches to `MODEL_FALLBACKS` (default `gemini-3.6-flash>gemini-3.5-flash-lite`)
+  switches to `MODEL_FALLBACKS` (default `gemini-3.6-flash>gemini-3.5-flash-lite,gemini-3.5-flash-lite>gemini-3.1-flash-lite`)
   for the rest of the process, and the trace records the swap
   (`model_fallback`), so a degraded run is visible, never silent. On the
   labelled corpus the verifier still caught all three traps on the fallback.
