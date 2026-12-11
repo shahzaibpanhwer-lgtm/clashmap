@@ -4,3 +4,96 @@ WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (S
 pipeline run 2/2 on ev_2027 ...
 WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 1.4s
 WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.0s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.6s
+WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.5s
+  saved eval_results/runs/pipeline_ev_2027_9999b23f0f8e.json
+
+==============================================================================
+RUN 1  ·  analysis 1353b361b867
+==============================================================================
+Extraction coverage: 22/22 (100%) | in quote: 22/22 (100%)
+
+Contradiction candidates from the judge: 5  confirmed=4  downgraded=1
+
+                              before verifier   after verifier
+precision                                 80%             100%
+recall                                   100%             100%
+F1                                        89%             100%
+asserted contradictions                     5                4
+false positives                             1                0
+-> verifier removed 1 false positive(s)
+
+True contradictions
+  PASS  EV-X1  NUMERIC      Battery pack price in 2027              confirmed as NUMERIC
+  PASS  EV-X2  NUMERIC      Global EV sales in 2027                 confirmed as NUMERIC
+  PASS  EV-X3  DIRECT       Solid-state batteries in mass-market c  confirmed as DIRECT
+  PASS  EV-X4  DIRECT       European EV sales growth in 2027        confirmed as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  EV-T1  TEMPORAL     Lithium carbonate price, end-2026       judge said NUMERIC; verifier DOWNGRADED -> TEMPORAL
+  PASS  EV-T2  CONDITIONAL  China EV sales in 2027                  never flagged as a contradiction
+  PASS  EV-T3  SCALE        Global cell capacity, end-2026          never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 2/2   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 28  exact 28  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall  100%  asserted 4
+
+==============================================================================
+RUN 2  ·  analysis 9999b23f0f8e
+==============================================================================
+Extraction coverage: 22/22 (100%) | in quote: 22/22 (100%)
+
+Contradiction candidates from the judge: 5  confirmed=4  downgraded=1
+
+                              before verifier   after verifier
+precision                                 75%             100%
+recall                                    75%             100%
+F1                                        75%             100%
+asserted contradictions                     4                4
+false positives                             1                0
+-> verifier removed 1 false positive(s)
+
+True contradictions
+  PASS  EV-X1  NUMERIC      Battery pack price in 2027              confirmed as NUMERIC
+  PASS  EV-X2  NUMERIC      Global EV sales in 2027                 confirmed as NUMERIC
+  PASS  EV-X3  DIRECT       Solid-state batteries in mass-market c  confirmed as DIRECT
+  PASS  EV-X4  DIRECT       European EV sales growth in 2027        confirmed as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  EV-T1  TEMPORAL     Lithium carbonate price, end-2026       judge said NUMERIC; verifier DOWNGRADED -> TEMPORAL
+  PASS  EV-T2  CONDITIONAL  China EV sales in 2027                  never flagged as a contradiction
+  PASS  EV-T3  SCALE        Global cell capacity, end-2026          never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 2/2
+  NUMERIC      true contradiction   kept 2/2
+  TEMPORAL     trap                 caught 1/1
+  CONDITIONAL  trap                 caught 1/1
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 4/4
+
+Consensus found 2/2   Unique insights found 3/3
+
+Quotes checked strictly against the sources: 29  exact 29  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall  100%  asserted 4
+
+==============================================================================
+FOR THE SLIDE  (ClashMap pipeline, 2 runs, ev_2027)
+==============================================================================
+  Precision      78%  ->  100%   (before -> after verifier)
+  Recall         88%  ->  100%
+  False alarms   1.0  ->  0.0   (verifier removed 1.0 per run)
+  Traps caught   3.0 / 3
+  Consensus      2.0 / 2   Unique 3.0 / 3
+  Quotes exact   100% of 28   (not found 0.0, wrong source 0.0, reworded 0.0)
+  Grounded only  precision 100%  recall 100%
+  Cost           34368 prompt + 7272 output tokens, 126s

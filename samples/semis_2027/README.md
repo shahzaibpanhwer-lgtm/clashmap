@@ -62,3 +62,28 @@ tables above (or paste it into ClashMap's *Check an AI answer*):
 > later report revising an earlier one, different scenarios, the same number in
 > different units, different years). Then list points all or most sources agree
 > on, and points only one source makes.
+
+## Measured results (11 Dec 2026)
+
+Both systems on the same model, gemini-3.1-flash-lite. ClashMap: one run of
+the pipeline. One prompt: three runs of a single call holding all three reports
+and the same type definitions (`python -m backend.eval.run --suite semis_2027
+[--baseline]`). Saved results are in `eval_results/runs/`.
+`SCORECARD_do_not_upload.pdf` has every item, with a column to score another
+assistant.
+
+| | ClashMap | One prompt |
+|---|---|---|
+| Real contradictions shown | 7 / 10 | 6 / 10 (same 4 missed every run) |
+| Traps avoided | 5 / 5 | 5 / 5 |
+| Agreements found | 4 / 4 | 1 / 4 |
+| Single-source points found | 3 / 4 | 2 / 4 |
+| **All planted items** | **19 / 23** | **14 / 23** |
+| Extra cards scored as false alarms | 1 (the 2nm clash again, quoted from the conclusions) | 0 |
+| Quotes exactly in the source | 115 / 115 | 16 / 16 |
+| Cost | ~120k tokens, 7 min | ~9k tokens, 5 s |
+
+ClashMap's judge flagged 8 of the 10 contradictions. Its verifier then marked
+automotive demand and export controls as updates over time, because the later
+reports give a reason for the change; the key counts both as misses. ClashMap
+missed DRAM prices, which the one prompt found.
