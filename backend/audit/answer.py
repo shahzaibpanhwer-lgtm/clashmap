@@ -54,10 +54,27 @@ class CheckedItem(BaseModel):
     similarity: float = 0.0
 
 
+Verdict = Literal["confirmed", "explained", "rejected"]
+
+
+class CoverageItem(BaseModel):
+    """Does the answer mention one contradiction ClashMap judged? (coverage.py)"""
+
+    finding_id: str
+    subject: str
+    verdict: Verdict
+    mentioned: bool
+    line: str | None = Field(default=None, description="The answer line that mentions it.")
+
+
 class AnswerCheck(BaseModel):
     items: list[CheckedItem]
     counts: dict[str, int]
     sources: dict[str, str] = Field(description="doc_id -> source name, for display.")
+    coverage: list[CoverageItem] = Field(
+        default_factory=list,
+        description="ClashMap's contradictions, and whether the answer mentions each.",
+    )
 
     @property
     def flagged(self) -> list[CheckedItem]:
