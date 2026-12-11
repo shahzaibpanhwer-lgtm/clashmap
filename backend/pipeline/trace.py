@@ -116,6 +116,13 @@ class Tracer:
             except Exception:  # noqa: BLE001 - a watcher must not break a run
                 logger.exception("trace on_change hook failed")
 
+    @classmethod
+    def resume(cls, steps: list[TraceStep]) -> "Tracer":
+        """Continue a trace recorded earlier, e.g. by the previous ADK stage."""
+        tracer = cls()
+        tracer._steps = [s.model_copy(deep=True) for s in steps]
+        return tracer
+
     @property
     def steps(self) -> list[TraceStep]:
         with self._lock:

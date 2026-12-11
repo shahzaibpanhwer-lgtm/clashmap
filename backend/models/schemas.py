@@ -201,6 +201,13 @@ class Finding(BaseModel):
         description="Type the judge assigned, if the verifier downgraded it.",
     )
     original_confidence: float | None = None
+    verifier_trail: list[str] = Field(
+        default_factory=list,
+        description=(
+            "What the verifier did, step by step, when it took more than one look: "
+            "its first reading, the context it asked for, and its final ruling."
+        ),
+    )
 
     @property
     def is_live(self) -> bool:

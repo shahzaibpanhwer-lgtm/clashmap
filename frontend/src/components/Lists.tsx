@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { cleanProse, formatDuration, STAGE_LABEL, sourceName } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "../types";
 import { EvidencePanel } from "./Evidence";
+import { VerifierTrail } from "./VerifierTrail";
 import { capital, cx, EASE, findingAnchor, jumpTo, TypeLabel } from "./ui";
 
 /** Agreements or single-source points: compact rows, evidence one click away. */
@@ -93,7 +94,10 @@ export function RejectedList({ findings, metas = [] }: { findings: Finding[]; me
               Judge said <TypeLabel type={f.original_contradiction_type ?? f.contradiction_type} />
             </span>
           </span>
-          <span className="text-[15px] leading-relaxed text-ink/80">{cleanProse(f.verifier_reason, metas)}</span>
+          <span className="text-[15px] leading-relaxed text-ink/80">
+            {cleanProse(f.verifier_reason, metas)}
+            <VerifierTrail trail={f.verifier_trail} metas={metas} />
+          </span>
         </motion.li>
       ))}
     </ul>

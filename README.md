@@ -1,11 +1,15 @@
 # ClashMap
 
+[![CI](https://github.com/shahzaibpanhwer-lgtm/clashmap/actions/workflows/ci.yml/badge.svg)](https://github.com/shahzaibpanhwer-lgtm/clashmap/actions/workflows/ci.yml)
+
 **Multi-source document synthesis & contradiction detection agent.**
 S&P Global PS-04 · BuilderSpace Challenge 2026
 
 Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
 they genuinely contradict each other, and what each one uniquely says — with
 every claim linked back to the exact sentence it came from.
+
+**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (2 minutes; voiceover script in [DEMO.md](DEMO.md#the-demo-video-and-its-voiceover)).
 
 ---
 
@@ -19,8 +23,10 @@ from `1.18kt`. Three design decisions address that directly.
 **1. A verifier that can overrule the judge.** Every candidate contradiction is
 re-examined by a separate agent that runs on a stronger model, sees the full
 surrounding paragraphs rather than the bare claim, and is prompted to look for
-reasons to reject. It returns `CONFIRMED`, `REJECTED` or `DOWNGRADED`. The UI
-shows what it threw out and why — the rejection count is the headline number.
+reasons to reject. It returns `CONFIRMED`, `REJECTED` or `DOWNGRADED`. When it
+is unsure, it decides for itself to take a second, wider look before ruling.
+The UI shows what it threw out and why — the rejection count is the headline
+number.
 
 **2. A contradiction taxonomy.** Every finding is typed, because the four types
 mean different things to an analyst:
@@ -61,8 +67,10 @@ flowchart LR
     E -->|atomic claims| A[Aligner]
     A -->|candidate groups| J[Judge]
     J -->|candidate findings| V[Verifier]
+    V -->|unsure: wider context| V
     V -->|verified findings| R[Reporter]
     R --> O[Summary · matrix · evidence · takeaways]
+    O --> Q[Ask the sources<br/>retrieve · answer · check quotes]
 
     N[normalize.py<br/>deterministic units] -.-> J
     N -.-> V
@@ -82,6 +90,14 @@ The verifier differs from the judge on purpose. If it saw the same input as
 the judge, agreement would be meaningless:
 
 - **More context.** It reads the surrounding paragraphs, not just the claim.
+- **A second look it asks for itself.** If its confidence is below
+  `VERIFIER_RECHECK_BELOW` (0.7), or it answers `needs_more_context` and says
+  what it cannot see, it re-reads each source with `VERIFIER_WIDE_CONTEXT` (3)
+  paragraphs either side of the quote and answers every check again. The steps
+  are kept on the finding (`verifier_trail`) and shown in the UI: what it
+  leaned towards, what it asked to read, and whether the wider reading changed
+  the ruling. The trace counts `context_requests` and `rulings_changed`. When a
+  wider window would show nothing new, it does not spend the call.
 - **Tools the judge doesn't have.** Plain Python computes the facts: figures
   after unit normalization (and the % gap), stated conditions, which source is
   newer and by how many days, and *revision cues* — update language like
@@ -280,6 +296,50 @@ the verifier changes them. A replay is always labelled (`mode: "replay"`,
 `replay_of: <recorded id>`) and keeps the run's measured durations; it is
 never passed off as live.
 
+**Ask the sources.** After a run, an analyst can ask a question in plain words
+(`POST /api/analyses/{id}/ask`). A small retrieve-answer-check loop
+([`backend/agents/ask.py`](backend/agents/ask.py)) answers it:
+
+1. **Retrieve.** The question and every paragraph are embedded with Gemini
+   embeddings; the closest paragraphs are kept, at least one from each source,
+   so a comparison question sees every side. Paragraph vectors are cached per
+   analysis, so a follow-up question costs one embedding.
+2. **Answer** from those excerpts only, with the verifier's rulings on the
+   subjects they touch, so the answer cannot contradict the analysis.
+3. **Check every citation in code.** Each quote must appear word for word in
+   the paragraph it cites (one found elsewhere in the same source is
+   re-pointed). If any does not, the model is told which and answers again;
+   quotes that still fail are dropped and counted, never shown as evidence.
+
+It runs on `ASK_MODEL` (Flash-Lite by default), so questions do not spend the
+verifier's quota. A typical answer takes under 10 seconds.
+
+**Running on ADK.** The same six agents also run on Google's Agent
+Development Kit. [`backend/adk/agents.py`](backend/adk/agents.py) wraps each
+stage as an ADK `BaseAgent` that reads the analysis from the ADK session
+state, runs the unchanged stage, and writes the result back as a
+`state_delta`; a `SequentialAgent` chains them. Nothing is rewritten, and
+[`test_adk.py`](backend/tests/test_adk.py) checks that ADK and the web
+service reach the same findings. To try it in ADK's developer UI:
+
+```bash
+pip install -e ".[adk]"
+```
+
+```bash
+adk web backend/adk
+```
+
+Then pick `clashmap` and send a sample topic such as `gold_2027` (this is a
+live run and calls Gemini).
+
+**Export.** A finished analysis downloads as Markdown
+(`GET /api/analyses/{id}/report.md`) or opens as a print-ready page
+(`/report.html`, **Save as PDF** in the browser). Both are built from one
+outline: sources, summary, ranked takeaways, contradictions with their quotes
+and paragraph numbers, explained differences, agreements, the false alarms the
+verifier rejected and why, and the per-agent model calls, tokens and time.
+
 ```bash
 python -m backend.scripts.record_demo                       # run live, check, save
 python -m backend.scripts.record_demo --from-analysis <id>  # record a stored run
@@ -300,15 +360,24 @@ cloud it keeps its state in Firestore, so any instance can answer a poll.
 
 ```
 browser ──> Firebase Hosting (CDN: the built web app)
-              └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini API
+              └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini on Vertex AI
+                                        │                              (generation + embeddings)
+                                        ├─ Cloud Tasks: queue of analyses, calls back
+                                        │  /api/internal/run/{id} with a signed token
                                         ├─ Firestore: summaries, results, parsed documents
-                                        ├─ Cloud Storage: raw uploads, oversized payloads
-                                        └─ Secret Manager: GEMINI_API_KEY
+                                        └─ Cloud Storage: raw uploads, oversized payloads
 ```
 
+Step-by-step, from a browser with Google Cloud Shell: [DEPLOY.md](DEPLOY.md).
+
+Gemini runs on **Vertex AI**: Cloud Run's service account signs in, so there
+is no API key anywhere to store, rotate or leak. Locally, or to use an AI
+Studio key in the cloud, set `GEMINI_BACKEND=api_key` (the key then lives in
+Secret Manager).
+
 You need a Google Cloud project with **billing linked**: Cloud Run requires
-it, even though a hackathon demo stays within the free monthly allowances of
-Cloud Run, Firestore, Cloud Storage and Secret Manager. Set a budget alert in
+it. A hackathon demo stays within the free monthly allowances of Cloud Run,
+Firestore and Cloud Storage; Gemini calls on Vertex AI are billed per token. Set a budget alert in
 the Billing console to be sure. Then, from the repository root:
 
 ```bash
@@ -321,12 +390,13 @@ PROJECT=your-project-id ./deploy/deploy.sh
 
 [`deploy/deploy.sh`](deploy/deploy.sh) is safe to run again. It:
 
-1. enables the APIs and creates the Firestore database and a private bucket;
-2. asks for your Gemini key once, with the input hidden, and keeps it in
-   Secret Manager (never in an image, a file or an environment variable you
-   can read in the console);
-3. creates a service account that can only use Firestore, that one bucket and
-   that one secret;
+1. enables the APIs (Vertex AI included) and creates the Firestore database
+   and a private bucket;
+2. creates a service account that can only call Vertex AI, use Firestore and
+   that one bucket;
+3. with `GEMINI_BACKEND=api_key` instead, asks for your Gemini key once, with
+   the input hidden, and keeps it in Secret Manager (never in an image, a file
+   or an environment variable you can read in the console);
 4. builds the [Dockerfile](Dockerfile) with Cloud Build and deploys it to
    Cloud Run, then checks `/api/health`.
 
@@ -337,11 +407,21 @@ set in [`firebase.json`](firebase.json).
 
 Choices worth knowing:
 
-- **`--no-cpu-throttling`**: an analysis runs in a background thread after the
-  `POST` has returned. Without it Cloud Run freezes the CPU between requests
-  and the run would stall.
-- **`--max-instances 1`**: analyses share one Gemini quota, so more instances
-  would not make them faster. State is in Firestore, so this can be raised.
+- **A queue, not a thread** (`JOB_QUEUE=cloudtasks`, the deploy default). An
+  upload is saved and a Cloud Tasks task is enqueued; Cloud Tasks calls
+  `POST /api/internal/run/{id}` on the service with an OIDC token signed as the
+  service account, and the analysis runs inside that request on whichever
+  instance receives it. The endpoint accepts only that account's tokens, and a
+  redelivered task does nothing unless the analysis is still pending. The
+  queue's `--max-concurrent-dispatches` (2) caps how many analyses share the
+  Gemini quota at once, so Cloud Run itself can scale out (up to 4 instances
+  here) for page loads, polls and questions. Code:
+  [`backend/app/tasks.py`](backend/app/tasks.py).
+- **The deploy ends with a smoke test**: it replays the recorded sample through
+  the queue (no Gemini calls) and reports whether it completed.
+- **`JOB_QUEUE=thread`** runs analyses in a background thread on one instance
+  instead; `--no-cpu-throttling` keeps that thread running after the `POST`
+  has returned.
 - **Runs that die are reported.** Every saved stage renews a 15-minute
   heartbeat; a run that stops updating is shown as *Interrupted* instead of
   spinning for ever, whichever instance is asked.
@@ -388,10 +468,10 @@ backend/
 frontend/      React + Vite + TypeScript + Tailwind
   src/pages/   start page (samples, upload, recent) · analysis page
   src/components/  pipeline, finding cards, evidence view, matrix, report
-deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
+deploy/        deploy.sh: Cloud Run, Vertex AI, Firestore, Cloud Storage
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
-DEMO.md        five-minute demo script, fallback plan, judge Q&A
+DEMO.md        five-minute demo script, fallback plan, judge Q&A, video voiceover
 samples/       extra test sets, e.g. ev_2027/: three PDFs with an answer key
 ```
 

@@ -16,13 +16,14 @@ from backend.config import get_settings
 def main() -> int:
     settings = get_settings()
     try:
-        from google import genai
+        import google.genai  # noqa: F401 - only checks the SDK is installed
     except ImportError:
         print("google-genai is not installed: pip install -e .", file=sys.stderr)
         return 2
 
-    key = settings.gemini_api_key.strip() or "placeholder-key-injected-by-proxy"
-    client = genai.Client(api_key=key)
+    from backend.llm.provider import make_client
+
+    client = make_client(settings)
 
     try:
         models = list(client.models.list())

@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { cleanProse, rulingState } from "../logic";
 import type { Claim, DocumentMeta, Finding, IngestedDocument } from "../types";
 import { EvidencePanel } from "./Evidence";
+import { VerifierTrail } from "./VerifierTrail";
 import { capital, EASE, findingAnchor, Pct, Stamp, TypeLabel } from "./ui";
 
 /**
@@ -59,6 +60,7 @@ export function FindingCard({
       )}
 
       {reason && <p className="mt-2 max-w-[75ch] text-[15px] leading-relaxed text-ink/80">{reason}</p>}
+      <VerifierTrail trail={finding.verifier_trail} metas={metas} />
 
       <div className="mt-5">
         <EvidencePanel finding={finding} claims={claims} metas={metas} documents={documents} />

@@ -446,3 +446,32 @@ export function headlineFor(result: AnalysisResult): { title: string; sub: strin
   if (h.unverified) sub += ` ${plural(h.unverified, "candidate")} could not be verified.`;
   return { title, sub };
 }
+
+// -- run totals -------------------------------------------------------------------
+
+export interface RunTotals {
+  ms: number;
+  calls: number;
+  tokens: number;
+  selfCorrections: number;
+  secondLooks: number;
+  settledInPython: number;
+  quotaWaitS: number;
+}
+
+/** One run in numbers: what the six stages cost together. Stages run one after another. */
+export function runTotals(trace: TraceStep[]): RunTotals {
+  const n = (v: unknown) => Number(v ?? 0) || 0;
+  return trace.reduce<RunTotals>(
+    (t, s) => ({
+      ms: t.ms + n(s.duration_ms),
+      calls: t.calls + s.llm_calls,
+      tokens: t.tokens + n(s.prompt_tokens) + n(s.output_tokens),
+      selfCorrections: t.selfCorrections + s.retries,
+      secondLooks: t.secondLooks + n(s.detail.context_requests),
+      settledInPython: t.settledInPython + n(s.detail.deterministic_rejections),
+      quotaWaitS: t.quotaWaitS + n(s.detail.quota_wait_s),
+    }),
+    { ms: 0, calls: 0, tokens: 0, selfCorrections: 0, secondLooks: 0, settledInPython: 0, quotaWaitS: 0 },
+  );
+}

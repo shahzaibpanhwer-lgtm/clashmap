@@ -79,6 +79,8 @@ export interface Finding {
   verifier_reason: string | null;
   original_contradiction_type: ContradictionType | null;
   original_confidence: number | null;
+  /** The verifier's steps when it took a second, wider look. */
+  verifier_trail?: string[];
 }
 
 export interface Takeaway {
@@ -158,4 +160,27 @@ export interface Accepted {
   analysis_id: string;
   status: AnalysisStatus;
   mode: "live" | "replay";
+}
+
+// -- Ask the sources ---------------------------------------------------------------
+
+export interface AnswerCitation {
+  doc_id: string;
+  paragraph_index: number;
+  quote: string;
+  source: string;
+  published: string | null;
+}
+
+export interface Answer {
+  question: string;
+  answer: string;
+  citations: AnswerCitation[];
+  sources_disagree: boolean;
+  answerable: boolean;
+  dropped_citations: number;
+  corrected: boolean;
+  related_finding_ids: string[];
+  model: string;
+  paragraphs_searched: number;
 }
