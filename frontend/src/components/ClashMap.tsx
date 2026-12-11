@@ -19,7 +19,7 @@ const STYLE: Record<ArcState, { stroke: string; width: number; dash?: string; cl
   checking: { stroke: "var(--color-clash)", width: 2, className: "arc-checking", word: "Being checked" },
   explained: { stroke: "var(--color-steel)", width: 2, dash: "0.5 6", word: "Explained by timing or conditions" },
   rejected: { stroke: "var(--color-faint)", width: 1.5, dash: "0.5 5", word: "Rejected as a false alarm" },
-  agree: { stroke: "var(--color-ink)", width: 1.5, word: "Agreement" },
+  agree: { stroke: "var(--color-agree)", width: 1.5, word: "Agreement" },
 };
 
 export function useWidth<T extends HTMLElement>() {

@@ -92,17 +92,18 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
     { view: "agents", label: "Agents & trace", count: result.trace.length || undefined },
   ];
 
-  const kpis: { view: View; state: ArcState; value: number; label: string; tone: string }[] = [
+  const kpis: { view: View; state: ArcState; value: number; label: string; tone: string; card: string }[] = [
     {
       view: "contradictions",
       state: verifier.ran || !judged ? "clash" : "checking",
       value: buckets.contradictions.length,
       label: verifier.ran ? "Genuine contradictions" : "Candidates being checked",
       tone: "text-clash",
+      card: "border-clash/30 bg-[color-mix(in_srgb,var(--color-clash)_7%,var(--color-paper))]",
     },
-    { view: "explained", state: "explained", value: buckets.explained.length, label: "Explained by timing or conditions", tone: "text-steel" },
-    { view: "rejected", state: "rejected", value: buckets.rejected.length, label: "Rejected as false alarms", tone: "text-pencil" },
-    { view: "agreements", state: "agree", value: buckets.consensus.length, label: "Points of agreement", tone: "text-ink" },
+    { view: "explained", state: "explained", value: buckets.explained.length, label: "Explained by timing or conditions", tone: "text-steel", card: "border-steel/30 bg-[color-mix(in_srgb,var(--color-steel)_7%,var(--color-paper))]" },
+    { view: "rejected", state: "rejected", value: buckets.rejected.length, label: "Rejected as false alarms", tone: "text-pencil", card: "border-rule bg-paper" },
+    { view: "agreements", state: "agree", value: buckets.consensus.length, label: "Points of agreement", tone: "text-agree", card: "border-agree/30 bg-[color-mix(in_srgb,var(--color-agree)_7%,var(--color-paper))]" },
   ];
 
   return (
@@ -129,7 +130,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
                   )}
                 >
                   {active && (
-                    <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-ink" transition={{ duration: 0.3, ease: EASE }} />
+                    <motion.span layoutId="nav-active" className="absolute inset-0 rounded-lg bg-brand" transition={{ duration: 0.3, ease: EASE }} />
                   )}
                   <span className="relative whitespace-nowrap">{n.label}</span>
                   {n.count !== undefined && (
@@ -181,8 +182,9 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
                 onFocus={() => setFocus(k.state)}
                 onBlur={() => setFocus(null)}
                 className={cx(
-                  "group rounded-2xl border bg-paper p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-12px_rgba(16,20,24,0.35)]",
-                  view === k.view ? "border-ink" : "border-rule",
+                  "group rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[0_6px_20px_-12px_rgba(16,20,24,0.35)]",
+                  k.card,
+                  view === k.view && "border-brand ring-1 ring-brand",
                 )}
               >
                 <span className="flex items-start justify-between gap-2">
@@ -314,7 +316,7 @@ function Status({ result }: { result: AnalysisResult }) {
           <span className="text-clash">Failed</span>
         ) : (
           <>
-            <span className="h-2 w-2 rounded-full bg-ink" /> Complete
+            <span className="h-2 w-2 rounded-full bg-brand" /> Complete
           </>
         )}
         <span className="font-medium text-pencil">· {result.topic ? `Sample: ${pretty(result.topic)}` : "Your documents"}</span>
@@ -453,7 +455,7 @@ function MatrixView({
       action={
         single > 0 && twoPlus > 0 ? (
           <label className="inline-flex cursor-pointer items-center gap-2 text-[13px] font-semibold">
-            <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} className="accent-ink" />
+            <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} className="accent-brand" />
             Include {single} single-source subject{single === 1 ? "" : "s"}
           </label>
         ) : undefined

@@ -48,7 +48,7 @@ function SampleActions() {
       </div>
       <p className="mt-3 text-[13px] text-pencil">
         {sample
-          ? `Sample set: ${pretty(sample.topic)}, three outlook reports. The recording replays a real run in about 12 seconds; a live run calls Gemini and takes 3 to 5 minutes.`
+          ? `Sample set: ${pretty(sample.topic)}, three outlook reports. The recording replays a real run in about 12 seconds; a live run calls Gemini and takes 1 to 7 minutes.`
           : !error && "Loading the sample set"}
       </p>
       {error && <p className="mt-2 text-[14px] font-semibold text-clash">{error}</p>}
@@ -101,7 +101,7 @@ function Upload() {
         }}
         className={cx(
           "mt-5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-10 text-center transition-all duration-200",
-          dragging ? "scale-[1.01] border-ink bg-mark/25" : "border-ink/20 hover:border-ink/50 hover:bg-wash",
+          dragging ? "scale-[1.01] border-brand bg-mark/25" : "border-ink/20 hover:border-ink/50 hover:bg-wash",
         )}
       >
         <span className="text-[16px] font-bold">Drop files here, or choose them</span>

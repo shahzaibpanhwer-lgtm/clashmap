@@ -24,8 +24,8 @@ function Station({ state }: { state: State }) {
       className={cx(
         "relative z-10 grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 transition-colors duration-300",
         state === "PENDING" && "border-rule bg-paper",
-        state === "RUNNING" && "breathe border-ink bg-mark",
-        state === "OK" && "border-ink bg-ink",
+        state === "RUNNING" && "breathe border-brand bg-mark",
+        state === "OK" && "border-brand bg-brand",
         state === "FAILED" && "border-clash bg-clash",
       )}
     >
@@ -47,7 +47,7 @@ export function Pipeline({ trace, status }: { trace: TraceStep[]; status: Analys
   const line = (state: State) => (
     <span className="relative mx-1 h-[2px] flex-1 bg-rule">
       <motion.span
-        className="absolute inset-0 origin-left bg-ink"
+        className="absolute inset-0 origin-left bg-brand"
         initial={false}
         animate={{ scaleX: state === "OK" ? 1 : 0 }}
         transition={{ duration: reduce ? 0 : 0.6, ease: EASE }}

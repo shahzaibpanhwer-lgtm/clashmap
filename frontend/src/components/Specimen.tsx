@@ -163,7 +163,7 @@ export function Specimen() {
       </AnimatePresence>
       <div className="mt-2 flex justify-center gap-2" aria-hidden>
         {SCENES.map((_, i) => (
-          <span key={i} className={cx("h-1.5 rounded-full transition-all duration-500", i === scene ? "w-6 bg-ink" : "w-1.5 bg-rule")} />
+          <span key={i} className={cx("h-1.5 rounded-full transition-all duration-500", i === scene ? "w-6 bg-brand" : "w-1.5 bg-rule")} />
         ))}
       </div>
     </div>
