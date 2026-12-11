@@ -9,6 +9,11 @@ axes at once:
   model at all -- "1,180 tonnes" vs "1.18kt" never reaches an LLM.
 * **More context.** It reads the paragraphs around each quote, where the
   conditions, caveats and "this replaces our earlier view" usually live.
+* **A second look it asks for itself.** When its confidence is low, or it
+  says the context shown cannot settle a check, it re-reads each source with
+  a wider window and rules again. Its steps are kept on the finding, so an
+  analyst sees what it was unsure about and whether the extra reading
+  changed its mind.
 * **A stronger model.**
 * **A skeptical prompt,** ordered so that the explanations for an apparent
   clash (different subject, same figure, conditions, an update) are checked
@@ -119,6 +124,17 @@ class VerifierChecks(BaseModel):
     )
     confidence: float = Field(description="0 to 1, confidence in these answers.")
     reason: str = Field(description="One or two sentences for an analyst.")
+    needs_more_context: bool = Field(
+        default=False,
+        description=(
+            "True if the context shown leaves a check open and reading more of "
+            "each source around the quotes would settle it."
+        ),
+    )
+    context_needed: str = Field(
+        default="",
+        description="If more context is needed: what, in one short sentence.",
+    )
 
     def decide(
         self, judge_type: str | None, revision_cue: bool = False
@@ -196,12 +212,9 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
         # 2. Model: full context, stronger model, skeptical prompt.
         model = self.model_for(ctx)
         ctx.step.set_model(model)
+        cue = bool(revision_cues(data))
         try:
-            result = ctx.provider.generate_structured(
-                prompt=self.build_prompt(data, comparisons),
-                schema=VerifierChecks,
-                model=model,
-            )
+            first = self.ask(data, comparisons, ctx, model, window=1)
         except Exception as exc:  # noqa: BLE001
             # Unverified is shown as unverified, never silently passed as
             # confirmed and never silently dropped.
@@ -212,13 +225,73 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
                     "verifier_reason": f"Verification unavailable ({type(exc).__name__}).",
                 }
             )
+        decision, rule = first.decide(finding.contradiction_type, revision_cue=cue)
 
-        ctx.step.record_usage(result.usage)
-        decision, rule = result.data.decide(
-            finding.contradiction_type, revision_cue=bool(revision_cues(data))
-        )
+        # 3. The verifier's own call: is one reading enough?
+        wide = ctx.settings.verifier_wide_context
+        trail: list[str] = []
+        unsure = first.needs_more_context or first.confidence < ctx.settings.verifier_recheck_below
+        if unsure and _wider_context_exists(data, wide):
+            ctx.step.increment("context_requests")
+            why = first.context_needed.strip() or (
+                f"its confidence ({first.confidence:.2f}) was below "
+                f"{ctx.settings.verifier_recheck_below:.2f}"
+            )
+            trail.append(
+                f"First look: leaning {_STATUS_WORD[decision.status]} "
+                f"({RULE_TEXT[rule]}), confidence {first.confidence:.2f}. "
+                f"Asked to read {wide} paragraphs either side of each quote: "
+                f"{_sentence(why)}"
+            )
+            try:
+                second = self.ask(
+                    data, comparisons, ctx, model, window=wide, first=first, why=why
+                )
+            except Exception as exc:  # noqa: BLE001 - the first ruling still stands
+                logger.warning("second look failed for %s: %s", finding.finding_id, exc)
+                trail.append(
+                    f"The second look failed ({type(exc).__name__}), so the first "
+                    "ruling stands."
+                )
+            else:
+                again, again_rule = second.decide(finding.contradiction_type, revision_cue=cue)
+                changed = again.status != decision.status
+                if changed:
+                    ctx.step.increment("rulings_changed")
+                trail.append(
+                    f"Second look: {_STATUS_WORD[again.status]} "
+                    f"({RULE_TEXT[again_rule]}), confidence {second.confidence:.2f}"
+                    + (
+                        f". The wider reading changed the ruling from "
+                        f"{_STATUS_WORD[decision.status]}."
+                        if changed
+                        else ". The wider reading confirmed the first ruling."
+                    )
+                )
+                decision, rule = again, again_rule
+
         ctx.step.increment(f"rule_{rule}")
-        return self.apply(finding, decision)
+        return self.apply(finding, decision, trail)
+
+    def ask(
+        self,
+        data: VerificationTask,
+        comparisons: list[NumericComparison],
+        ctx: RunContext,
+        model: str,
+        *,
+        window: int,
+        first: VerifierChecks | None = None,
+        why: str = "",
+    ) -> VerifierChecks:
+        """One reading of the sources; usage is recorded on the step."""
+        result = ctx.provider.generate_structured(
+            prompt=self.build_prompt(data, comparisons, window=window, first=first, why=why),
+            schema=VerifierChecks,
+            model=model,
+        )
+        ctx.step.record_usage(result.usage)
+        return result.data
 
     # -- deterministic path --------------------------------------------------
 
@@ -261,7 +334,14 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
     # -- model path ----------------------------------------------------------
 
     @staticmethod
-    def build_prompt(task: VerificationTask, comparisons: list[NumericComparison]) -> str:
+    def build_prompt(
+        task: VerificationTask,
+        comparisons: list[NumericComparison],
+        *,
+        window: int = 1,
+        first: VerifierChecks | None = None,
+        why: str = "",
+    ) -> str:
         finding = task.finding
         documents = {d.meta.doc_id: d for d in task.documents}
 
@@ -270,7 +350,7 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
             document = documents.get(claim.doc_id)
             meta = document.meta if document else None
             context = (
-                document.context_window(claim.paragraph_index, before=1, after=1)
+                document.context_window(claim.paragraph_index, before=window, after=window)
                 if document
                 else claim.quote
             )
@@ -287,8 +367,20 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
             ]
             blocks.append("\n".join(lines))
 
+        second_look = ""
+        if first is not None:
+            second_look = (
+                "## Second look\n\n"
+                "You have read these claims once. You were unsure: "
+                f"{_sentence(why)} Below, each quote now comes with {window} "
+                "paragraphs either side. Answer every check again from this wider "
+                "reading. This is your final look, so set `needs_more_context` to "
+                "false.\n\n"
+                f"Your first answers, for reference: {first.model_dump_json(exclude={'needs_more_context', 'context_needed'})}\n\n"
+            )
         return render_prompt(
-            "verifier.v2",
+            "verifier.v3",
+            second_look=second_look,
             subject=finding.subject,
             judge_type=finding.contradiction_type or "unspecified",
             judge_confidence=f"{finding.confidence:.2f}",
@@ -298,17 +390,52 @@ class VerifierAgent(Agent[VerificationTask, Finding]):
         )
 
     @staticmethod
-    def apply(finding: Finding, decision: VerifierDecision) -> Finding:
+    def apply(
+        finding: Finding, decision: VerifierDecision, trail: list[str] | None = None
+    ) -> Finding:
         update: dict = {
             "verifier_status": decision.status,
             "verifier_reason": decision.reason.strip(),
             "original_confidence": finding.confidence,
             "confidence": clamp_confidence(decision.confidence),
+            "verifier_trail": list(trail or []),
         }
         if decision.contradiction_type != finding.contradiction_type:
             update["original_contradiction_type"] = finding.contradiction_type
             update["contradiction_type"] = decision.contradiction_type
         return finding.model_copy(update=update)
+
+
+#: The rule that decided a ruling, in words an analyst reads in the trail.
+RULE_TEXT = {
+    "different_subject": "the claims are about different things",
+    "figures_equivalent": "the figures match once units are normalized",
+    "different_conditions": "each rests on a different condition",
+    "older_view_predates_development": "the older view predates the development the newer one cites",
+    "different_periods": "they cover different periods",
+    "both_can_be_true": "both can be true at once",
+    "genuine_clash": "a genuine clash",
+}
+_STATUS_WORD = {"CONFIRMED": "confirmed", "REJECTED": "rejected", "DOWNGRADED": "explained"}
+
+
+def _sentence(text: str) -> str:
+    text = text.strip()
+    return text if text.endswith((".", "!", "?")) else f"{text}."
+
+
+def _wider_context_exists(task: VerificationTask, wide: int) -> bool:
+    """True if a wider window shows any paragraph the first reading did not."""
+    documents = {d.meta.doc_id: d for d in task.documents}
+    for claim in task.claims:
+        document = documents.get(claim.doc_id)
+        if document is None:
+            continue
+        near = document.context_window(claim.paragraph_index, before=1, after=1)
+        far = document.context_window(claim.paragraph_index, before=wide, after=wide)
+        if far != near:
+            return True
+    return False
 
 
 # --------------------------------------------------------------------------

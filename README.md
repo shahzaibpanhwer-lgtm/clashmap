@@ -19,8 +19,10 @@ from `1.18kt`. Three design decisions address that directly.
 **1. A verifier that can overrule the judge.** Every candidate contradiction is
 re-examined by a separate agent that runs on a stronger model, sees the full
 surrounding paragraphs rather than the bare claim, and is prompted to look for
-reasons to reject. It returns `CONFIRMED`, `REJECTED` or `DOWNGRADED`. The UI
-shows what it threw out and why — the rejection count is the headline number.
+reasons to reject. It returns `CONFIRMED`, `REJECTED` or `DOWNGRADED`. When it
+is unsure, it decides for itself to take a second, wider look before ruling.
+The UI shows what it threw out and why — the rejection count is the headline
+number.
 
 **2. A contradiction taxonomy.** Every finding is typed, because the four types
 mean different things to an analyst:
@@ -82,6 +84,14 @@ The verifier differs from the judge on purpose. If it saw the same input as
 the judge, agreement would be meaningless:
 
 - **More context.** It reads the surrounding paragraphs, not just the claim.
+- **A second look it asks for itself.** If its confidence is below
+  `VERIFIER_RECHECK_BELOW` (0.7), or it answers `needs_more_context` and says
+  what it cannot see, it re-reads each source with `VERIFIER_WIDE_CONTEXT` (3)
+  paragraphs either side of the quote and answers every check again. The steps
+  are kept on the finding (`verifier_trail`) and shown in the UI: what it
+  leaned towards, what it asked to read, and whether the wider reading changed
+  the ruling. The trace counts `context_requests` and `rulings_changed`. When a
+  wider window would show nothing new, it does not spend the call.
 - **Tools the judge doesn't have.** Plain Python computes the facts: figures
   after unit normalization (and the % gap), stated conditions, which source is
   newer and by how many days, and *revision cues* — update language like

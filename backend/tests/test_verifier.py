@@ -284,3 +284,105 @@ def test_no_cue_in_the_newer_paragraph_keeps_the_contradiction():
 def test_confirming_a_soft_candidate_takes_the_verifiers_type():
     decision, _ = checks(clash_type="DIRECT").decide("TEMPORAL")
     assert (decision.status, decision.contradiction_type) == ("CONFIRMED", "DIRECT")
+
+
+# -- the second look ---------------------------------------------------------
+
+LONG_A = build_document(
+    "# A\n\nPublished: 2026-01-14\n\n## Rates\n\n"
+    + "\n\n".join(f"Background paragraph {i}." for i in range(1, 6))
+    + "\n\nFor end-2026 we see the fed funds rate finishing at 4.25%.\n\n"
+    + "\n\n".join(f"More detail {i}." for i in range(1, 3))
+    + "\n\nThis view assumes no cut in March.",
+    doc_id="a",
+)
+
+
+def long_claims():
+    index = next(p.paragraph_index for p in LONG_A.paragraphs if "4.25%" in p.text)
+    return [
+        Claim(claim_id="a1", doc_id="a", text="4.25%", quote="finishing at 4.25%",
+              paragraph_index=index, subject="s", norm_value=4.25, norm_unit="percent"),
+        Claim(claim_id="c1", doc_id="c", text="3.75%", quote="ending 2026 at 3.75%",
+              paragraph_index=3, subject="s", norm_value=3.75, norm_unit="percent"),
+    ]
+
+
+def run_long(decide, documents=None, claims=None):
+    provider = FakeProvider({VerifierChecks: decide})
+    tracer, step, manager = make_step(AgentName.VERIFIER)
+    out = VerifierAgent().run(
+        VerificationTask(finding=finding("NUMERIC"), claims=claims or long_claims(),
+                         documents=documents or [LONG_A, DOC_C]),
+        RunContext(provider=provider, settings=make_settings(), step=step),
+    )
+    manager.__exit__(None, None, None)
+    return out, provider, tracer.snapshot()[0]
+
+
+def test_low_confidence_triggers_a_wider_second_look_that_can_change_the_ruling():
+    def decide(prompt):
+        if "## Second look" in prompt:
+            assert "This view assumes no cut in March." in prompt
+            return checks(different_conditions=True, confidence=0.9, reason="Conditional.")
+        assert "This view assumes no cut in March." not in prompt
+        return checks(confidence=0.55)
+
+    out, provider, step = run_long(decide)
+    assert len(provider.calls_for(VerifierChecks)) == 2
+    assert out.verifier_status == "DOWNGRADED" and out.contradiction_type == "CONDITIONAL"
+    assert len(out.verifier_trail) == 2
+    assert out.verifier_trail[0].startswith("First look: leaning confirmed")
+    assert "confidence (0.55)" in out.verifier_trail[0]
+    assert "changed the ruling from confirmed" in out.verifier_trail[1]
+    assert step.detail["context_requests"] == 1
+    assert step.detail["rulings_changed"] == 1
+    assert step.llm_calls == 2
+
+
+def test_the_verifier_can_ask_for_context_even_when_confident():
+    def decide(prompt):
+        if "## Second look" in prompt:
+            assert "whether A assumes a March cut" in prompt
+            return checks(confidence=0.95)
+        return checks(confidence=0.9, needs_more_context=True,
+                      context_needed="whether A assumes a March cut")
+
+    out, provider, step = run_long(decide)
+    assert out.verifier_status == "CONFIRMED"
+    assert "whether A assumes a March cut." in out.verifier_trail[0]
+    assert "confirmed the first ruling" in out.verifier_trail[1]
+    assert "rulings_changed" not in step.detail
+
+
+def test_a_confident_first_look_is_final():
+    out, provider, step = run_long(lambda prompt: checks(confidence=0.9))
+    assert len(provider.calls_for(VerifierChecks)) == 1
+    assert out.verifier_trail == []
+    assert "context_requests" not in step.detail
+
+
+def test_no_second_look_when_the_quotes_already_show_everything():
+    """Short documents: a wider window would show nothing new."""
+    short_a = build_document("For end-2026 we see the rate at 4.25%.", doc_id="a")
+    short_c = build_document("We now see the rate ending 2026 at 3.75%.", doc_id="c")
+    claims = [
+        Claim(claim_id=cid, doc_id=doc, text=q, quote=q, paragraph_index=0, subject="s",
+              norm_value=v, norm_unit="percent")
+        for cid, doc, q, v in (("a1", "a", "at 4.25%", 4.25), ("c1", "c", "at 3.75%", 3.75))
+    ]
+    out, provider, _ = run_long(lambda p: checks(confidence=0.4),
+                                documents=[short_a, short_c], claims=claims)
+    assert len(provider.calls_for(VerifierChecks)) == 1
+    assert out.verifier_status == "CONFIRMED" and out.verifier_trail == []
+
+
+def test_a_failed_second_look_keeps_the_first_ruling():
+    def decide(prompt):
+        if "## Second look" in prompt:
+            raise TimeoutError("slow")
+        return checks(confidence=0.5)
+
+    out, _, _ = run_long(decide)
+    assert out.verifier_status == "CONFIRMED"
+    assert "second look failed (TimeoutError)" in out.verifier_trail[1]

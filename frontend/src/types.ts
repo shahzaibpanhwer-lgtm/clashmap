@@ -79,6 +79,8 @@ export interface Finding {
   verifier_reason: string | null;
   original_contradiction_type: ContradictionType | null;
   original_confidence: number | null;
+  /** The verifier's steps when it took a second, wider look. */
+  verifier_trail?: string[];
 }
 
 export interface Takeaway {

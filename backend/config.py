@@ -67,6 +67,11 @@ class Settings(BaseSettings):
         alias="NUMERIC_TOLERANCE",
         description="Relative gap below which two figures count as agreeing.",
     )
+    # The verifier's second look. Below this confidence, or when it says the
+    # context shown is not enough, it re-reads each source with this many
+    # paragraphs either side of the quote and rules again.
+    verifier_recheck_below: float = Field(default=0.7, alias="VERIFIER_RECHECK_BELOW")
+    verifier_wide_context: int = Field(default=3, alias="VERIFIER_WIDE_CONTEXT")
     max_documents: int = Field(default=4, alias="MAX_DOCUMENTS")
     max_concurrency: int = Field(default=4, alias="MAX_CONCURRENCY")
 

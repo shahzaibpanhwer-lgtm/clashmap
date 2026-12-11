@@ -14,6 +14,10 @@ function extras(step: TraceStep): string {
   if (wait) bits.push(`${wait} s paced for quota`);
   const rules = Number(step.detail.deterministic_rejections ?? 0);
   if (rules) bits.push(`${rules} settled in Python`);
+  const looks = Number(step.detail.context_requests ?? 0);
+  if (looks) bits.push(`${looks} second look${looks > 1 ? "s" : ""}`);
+  const changed = Number(step.detail.rulings_changed ?? 0);
+  if (changed) bits.push(`${changed} ruling${changed > 1 ? "s" : ""} changed on a second look`);
   if (step.detail.model_fallback) bits.push("fallback model");
   return bits.join(", ");
 }
