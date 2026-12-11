@@ -36,6 +36,46 @@ def test_saving_again_replaces_and_leaves_no_temp_files(store, tmp_path):
     assert not list((tmp_path / "analyses" / "abc123").glob(".tmp-*"))
 
 
+def _busy_then_free(monkeypatch, name, times):
+    """Make ``os.<name>``/``Path.<name>`` fail as Windows does while a reader holds the file."""
+    import backend.storage.local as local
+
+    monkeypatch.setattr(local, "_BUSY_WAIT_SECONDS", 0)
+    target = local.os if name == "replace" else local.Path
+    real = getattr(target, name)
+    calls = {"n": 0}
+
+    def flaky(*args, **kwargs):
+        calls["n"] += 1
+        if calls["n"] <= times:
+            raise PermissionError(13, "The process cannot access the file")
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(target, name, flaky)
+    return calls
+
+
+def test_a_save_waits_while_a_reader_holds_the_file(store, monkeypatch):
+    store.save_result(result(status=AnalysisStatus.RUNNING))
+    calls = _busy_then_free(monkeypatch, "replace", times=3)
+    store.save_result(result(status=AnalysisStatus.COMPLETE))
+    assert calls["n"] > 3
+    assert store.get_result("abc123").status is AnalysisStatus.COMPLETE
+
+
+def test_a_read_waits_while_a_save_holds_the_file(store, monkeypatch):
+    store.save_result(result(status=AnalysisStatus.COMPLETE))
+    _busy_then_free(monkeypatch, "read_text", times=3)
+    assert store.get_result("abc123").status is AnalysisStatus.COMPLETE
+
+
+def test_a_file_that_stays_busy_still_fails(store, monkeypatch, tmp_path):
+    _busy_then_free(monkeypatch, "replace", times=10_000)
+    with pytest.raises(PermissionError):
+        store.save_result(result())
+    assert not list((tmp_path / "analyses" / "abc123").glob(".tmp-*"))
+
+
 def test_missing_result_is_none(store):
     assert store.get_result("nothere") is None
     assert store.get_documents("nothere") is None
