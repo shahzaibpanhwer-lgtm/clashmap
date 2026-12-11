@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from backend.agents.base import Agent, RunContext, render_prompt
-from backend.agents.evidence import HARD_TYPES, merge_findings, clamp_confidence, evidence_for
+from backend.agents.evidence import HARD_TYPES, clamp_confidence, evidence_for, merge_findings, periods
 from backend.models.schemas import (
     Claim,
     ClaimGroup,
@@ -156,12 +156,18 @@ class JudgeAgent(Agent[JudgeTask, list[Finding]]):
         TEMPORAL / CONDITIONAL candidates are never folded into a hard clash:
         if the verifier then downgraded the merged finding, a real
         contradiction would vanish with it.
+
+        Clashes about different periods stay apart too. One group can hold
+        "two cuts in 2027 vs none" and "4.25% vs 3.75% at end-2026"; glued
+        together, the verifier rules on the pair as one timing case and the
+        genuine 2027 clash is lost.
         """
 
-        def key(f: Finding) -> frozenset[str] | None:
+        def key(f: Finding) -> tuple[frozenset[str], frozenset[str]] | None:
             if f.kind != "CONTRADICTION" or f.contradiction_type not in HARD_TYPES:
                 return None
-            return frozenset(by_id[i].doc_id for i in f.claim_ids)
+            claims = [by_id[i] for i in f.claim_ids]
+            return frozenset(c.doc_id for c in claims), periods(claims)
 
         return merge_findings(findings, by_id, key)
 

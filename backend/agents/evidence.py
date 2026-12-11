@@ -32,6 +32,16 @@ def clamp_confidence(value: float | None) -> float:
     return max(0.0, min(1.0, float(value)))
 
 
+def periods(claims: list[Claim]) -> frozenset[str]:
+    """The time frames a set of claims is about, normalised for comparison.
+
+    Part of every merge key: two clashes about different periods ("2027" vs
+    "end-2026") are two findings even when they share sources or paragraphs.
+    An unstated period is its own value ("").
+    """
+    return frozenset(" ".join((c.time_ref or "").lower().split()) for c in claims)
+
+
 def merge_findings(
     findings: list[Finding],
     claims: dict[str, Claim],

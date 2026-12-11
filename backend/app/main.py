@@ -22,6 +22,7 @@ from typing import Callable, Literal
 
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from backend.app.jobs import JobRunner
@@ -74,8 +75,10 @@ def create_app(
     runner: JobRunner | None = None,
     recordings_dir: Path = RECORDINGS_DIR,
     sleep: Callable[[float], None] = time.sleep,
+    static_dir: Path | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
+    static_dir = static_dir if static_dir is not None else settings.static_dir
     store = store or get_store(settings)
     runner = runner or JobRunner(settings.max_parallel_analyses)
     _pipeline: list[Pipeline] = []
@@ -249,7 +252,26 @@ def create_app(
                 return document
         raise HTTPException(404, f"No document {doc_id!r} in this analysis.")
 
+    # -- the web app -----------------------------------------------------------
+    # In the container the built frontend sits beside the API, so one Cloud Run
+    # service serves both from one origin. Mounted last: /api routes win.
+    if (static_dir / "index.html").is_file():
+        app.mount("/", WebApp(directory=static_dir, html=True), name="web")
     return app
+
+
+class WebApp(StaticFiles):
+    """The built frontend. Vite names assets by content hash, so they can be
+    cached for a year; index.html must always be revalidated to pick up a
+    new deploy."""
+
+    async def get_response(self, path: str, scope):  # type: ignore[override]
+        response = await super().get_response(path, scope)
+        if path.startswith("assets/") and response.status_code == 200:
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers.setdefault("Cache-Control", "no-cache")
+        return response
 
 
 # -- helpers -----------------------------------------------------------------

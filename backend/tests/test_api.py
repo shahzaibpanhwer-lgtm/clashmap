@@ -264,3 +264,30 @@ def test_doc_ids_are_safe_and_unique():
     assert _doc_id("Q3 Outlook (final).pdf", used, 1) == "q3_outlook_final"
     assert _doc_id("q3-outlook-final.md", used, 2) == "q3_outlook_final_2"
     assert _doc_id("....txt", used, 3) == "doc3"
+
+
+def _web_client(tmp_path, static_dir):
+    app = create_app(make_settings(LOCAL_STORAGE_DIR=str(tmp_path)), store=LocalStore(tmp_path),
+                     runner=InlineRunner(), static_dir=static_dir)
+    return TestClient(app)
+
+
+def test_serves_the_built_web_app_beside_the_api(tmp_path):
+    dist = tmp_path / "dist"
+    (dist / "assets").mkdir(parents=True)
+    (dist / "index.html").write_text("<!doctype html><title>ClashMap</title>")
+    (dist / "assets" / "index-abc123.js").write_text("console.log(1)")
+    with _web_client(tmp_path, dist) as client:
+        page = client.get("/")
+        assert page.status_code == 200 and "ClashMap" in page.text
+        assert page.headers["cache-control"] == "no-cache"
+        asset = client.get("/assets/index-abc123.js")
+        assert "immutable" in asset.headers["cache-control"]
+        assert client.get("/api/health").json()["status"] == "ok"
+        assert client.get("/api/analyses/nope").status_code == 404
+
+
+def test_without_a_build_only_the_api_is_served(tmp_path):
+    with _web_client(tmp_path, tmp_path / "no-dist") as client:
+        assert client.get("/").status_code == 404
+        assert client.get("/api/health").status_code == 200

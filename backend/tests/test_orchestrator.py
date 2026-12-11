@@ -171,11 +171,11 @@ def _clash(fid, ids, ctype, confidence):
                    subject=fid, claim_ids=ids, confidence=confidence, rationale=fid)
 
 
-def _claim(cid, doc_id):
+def _claim(cid, doc_id, time_ref=None):
     from backend.models.schemas import Claim
 
     return Claim(claim_id=cid, doc_id=doc_id, text=cid, quote=cid,
-                 paragraph_index=0, subject="s")
+                 paragraph_index=0, subject="s", time_ref=time_ref)
 
 
 def _verify(findings, claims, docs):
@@ -213,6 +213,20 @@ def test_clashes_sharing_only_one_source_paragraph_stay_separate():
     ]
     out, step = _verify(findings, claims, [doc("a"), doc("b"), doc("c")])
     assert len(out) == 2
+    assert "duplicates_merged" not in step.detail
+
+
+def test_clashes_about_different_periods_in_one_paragraph_stay_separate():
+    claims = [
+        _claim("a_c01", "a", "2027"), _claim("b_c01", "b", "2027"),
+        _claim("a_c02", "a", "end-2026"), _claim("b_c02", "b", "End-2026"),
+    ]
+    findings = [
+        _clash("g1_f1", ["a_c01", "b_c01"], "DIRECT", 0.9),
+        _clash("g1_f2", ["a_c02", "b_c02"], "NUMERIC", 0.9),
+    ]
+    out, step = _verify(findings, claims, [doc("a"), doc("b")])
+    assert [f.finding_id for f in out] == ["g1_f1", "g1_f2"]
     assert "duplicates_merged" not in step.detail
 
 
