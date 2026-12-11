@@ -12,6 +12,8 @@ import { OpenFinding } from "../components/workspace";
 import { goTo, navigate, useAnalysis } from "../hooks";
 import {
   bucketFindings,
+  formatDuration,
+  runTotals,
   headlineFor,
   isTerminal,
   sourceName,
@@ -273,6 +275,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
 
               {view === "agents" && (
                 <div className="space-y-6">
+                  <RunStats trace={result.trace} />
                   <Card title="Agents" hint="Ingest, then five agents. Hover a finished stage for its details.">
                     <Pipeline trace={result.trace} status={result.status} />
                   </Card>
@@ -465,5 +468,29 @@ function MatrixView({
     >
       {rows.length ? <Matrix rows={rows} metas={result.documents} claims={claims} /> : <Empty>No subjects yet.</Empty>}
     </Card>
+  );
+}
+
+/** The run in numbers, above the per-agent detail. */
+function RunStats({ trace }: { trace: AnalysisResult["trace"] }) {
+  const t = runTotals(trace);
+  if (!trace.length) return null;
+  const tiles: { value: string; label: string }[] = [
+    { value: formatDuration(t.ms), label: "From upload to report" },
+    { value: t.calls.toLocaleString(), label: "Gemini calls" },
+    { value: t.tokens.toLocaleString(), label: "Tokens in and out" },
+    { value: String(t.settledInPython), label: "Clashes settled in Python, no model" },
+    { value: String(t.secondLooks), label: "Second looks the verifier asked for" },
+    { value: String(t.selfCorrections), label: "Self-corrections" },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-rule bg-rule sm:grid-cols-3 xl:grid-cols-6">
+      {tiles.map((tile) => (
+        <div key={tile.label} className="bg-paper px-4 py-3.5">
+          <span className="block text-[22px] font-extrabold leading-tight tracking-[-0.02em] tabular-nums">{tile.value}</span>
+          <span className="mt-0.5 block text-[12px] leading-snug text-pencil">{tile.label}</span>
+        </div>
+      ))}
+    </div>
   );
 }

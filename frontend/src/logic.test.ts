@@ -4,6 +4,7 @@ import {
   checkUploads,
   fileKind,
   mergeUploads,
+  runTotals,
   clashMapLayout,
   cleanProse,
   figureLabel,
@@ -281,5 +282,19 @@ describe("rulingState", () => {
   it("distinguishes waiting from unverified", () => {
     expect(rulingState(finding("x", { verifier_status: "NOT_CHECKED" }), false)).toBe("checking");
     expect(rulingState(finding("x", { verifier_status: "NOT_CHECKED" }), true)).toBe("unverified");
+  });
+});
+
+describe("runTotals", () => {
+  it("adds up time, calls, tokens and the verifier's extra work across stages", () => {
+    const totals = runTotals([
+      step("extractor", { duration_ms: 1500, llm_calls: 3, prompt_tokens: 1000, output_tokens: 200, retries: 1, detail: { quota_wait_s: 2 } }),
+      step("verifier", { duration_ms: 500, llm_calls: 2, prompt_tokens: 300, output_tokens: null, detail: { context_requests: 1, deterministic_rejections: 2 } }),
+    ]);
+    expect(totals).toEqual({ ms: 2000, calls: 5, tokens: 1500, selfCorrections: 1, secondLooks: 1, settledInPython: 2, quotaWaitS: 2 });
+  });
+
+  it("is all zero for an empty trace", () => {
+    expect(runTotals([]).calls).toBe(0);
   });
 });
