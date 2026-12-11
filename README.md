@@ -432,12 +432,12 @@ Extraction coverage 96% · consensus 2 / 3 · unique insights 3 / 3. The two
 runs before it scored the same after the verifier (73–80% precision before),
 with 96–100% extraction coverage and 2–3 / 3 consensus.
 
-Honest footnotes: run 2 first scored 80% after the verifier because one
+Honest footnotes: the second of those two earlier runs first scored 80% after the verifier because one
 genuine clash appeared as two cards under two subjects. That was fixed in the
 pipeline (contradictions citing the exact same paragraphs are merged), and the
 run's candidates were re-verified to get 100%. The answer key was not touched.
-The verifier ran on the fallback model in both runs, because the stronger
-model's daily quota was spent.
+In both earlier runs the verifier ran on the fallback model, because the
+stronger model's daily quota was spent.
 
 A run in between, uploaded through the web app, lost `GT-X2`: the aligner
 put the 2027 Fed clash and the end-2026 rate trap (`GT-T2`) in one group, and
