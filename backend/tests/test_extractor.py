@@ -182,6 +182,14 @@ def test_is_substantive(text, expected):
     assert _is_substantive(text) is expected
 
 
+def test_a_year_reported_as_the_figure_is_not_a_quantity():
+    # Live run: "before 2030" came back as value=2030 and showed as "2,030 count".
+    quote = "Solid-state batteries will not appear in mass-market cars before 2030."
+    assert _pick_quantity(quote, 2030, None) is None
+    # A count that merely equals a year elsewhere is still a count.
+    assert _pick_quantity("Sales reach 2,030 units in 2027.", 2030, "units").value == 2030
+
+
 def test_pick_quantity_falls_back_to_stated_value():
     q = _pick_quantity("expects the Federal Reserve to cut twice in 2027", 2, None)
     assert q is not None and q.value == 2

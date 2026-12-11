@@ -239,10 +239,16 @@ def _pick_quantity(
     stated = (
         parse_quantity(f"{value} {unit or ''}".strip()) if value is not None else None
     )
-    candidates = [q for q in parse_quantities(quote) if not _looks_like_a_year(q)]
+    found = parse_quantities(quote)
+    candidates = [q for q in found if not _looks_like_a_year(q)]
 
     if stated is None:
         # No figure claimed: do not invent one out of whatever the quote holds.
+        return None
+
+    years = {q.value for q in found if _looks_like_a_year(q)}
+    if stated.family == "COUNT" and stated.value in years:
+        # The model reported a year as the figure ("not before 2030").
         return None
 
     same_family = [q for q in candidates if q.family == stated.family]
