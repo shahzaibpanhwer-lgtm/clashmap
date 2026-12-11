@@ -246,12 +246,25 @@ def _infer_title(text: str) -> str | None:
 
 
 def _infer_source(text: str) -> str | None:
-    """First bolded standalone line, which is how our sources are formatted."""
+    """First bolded standalone line, which is how our sources are formatted.
+
+    A PDF loses the bold, so failing that: the short line just above the
+    "Published:" line near the top (a title, then the issuer, then the date).
+    """
     for match in _MD_BOLD_LINE.finditer(text):
         value = match.group("value").strip()
         if not re.match(r"(?i)published|date|as of", value):
-            return value.split("—")[0].split(" - ")[0].strip() or None
+            return _issuer(value)
+    date = _DATE_LINE.search(text[:2000])
+    if date:
+        above = [line.strip() for line in text[: date.start()].splitlines() if line.strip()]
+        if len(above) >= 2 and len(above[-1]) <= 80 and not above[-1].endswith((".", ":")):
+            return _issuer(above[-1])
     return None
+
+
+def _issuer(value: str) -> str | None:
+    return value.split("—")[0].split(" - ")[0].strip() or None
 
 
 def _infer_published(text: str) -> str | None:

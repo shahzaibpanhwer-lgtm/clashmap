@@ -65,6 +65,7 @@ SUITES: dict[str, Path] = {
     "gold_2027": FIXTURES_DIR,
     "copper_2027": FIXTURES_DIR / "copper_2027",
     "ev_2027": REPO_DIR / "samples" / "ev_2027",
+    "semis_2027": REPO_DIR / "samples" / "semis_2027",
 }
 
 
