@@ -135,3 +135,14 @@ def test_context_window_includes_neighbours(fixtures_dir):
     assert "## Monetary policy" in window
     assert "no rate cuts in 2027" in window
     assert len(window) > len(target.text)
+
+
+def test_source_is_the_line_above_the_date_when_bold_is_lost():
+    from backend.ingest.parsers import _infer_source
+
+    pdf_text = "Chips After the Boom\n\nBrightwater Technology Equity — Semiconductor Desk\nPublished: 12 May 2026\n\nSummary"
+    assert _infer_source(pdf_text) == "Brightwater Technology Equity"
+    # a lone line above the date is a title, not an issuer
+    assert _infer_source("Chips After the Boom\nPublished: 12 May 2026") is None
+    # a sentence above the date is not an issuer either
+    assert _infer_source("Title\nWe wrote this note.\nPublished: 12 May 2026") is None

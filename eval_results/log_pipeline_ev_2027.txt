@@ -1,6 +1,0 @@
-pipeline run 1/2 on ev_2027 ...
-WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 1.8s
-  saved eval_results/runs/pipeline_ev_2027_1353b361b867.json
-pipeline run 2/2 on ev_2027 ...
-WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 1.4s
-WARNING:clashmap.llm.retry:generate[gemini-3.5-flash-lite] attempt 1/6 failed (ServerError); retrying in 2.0s

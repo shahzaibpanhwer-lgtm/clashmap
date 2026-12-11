@@ -1,0 +1,623 @@
+{
+  "analysis_id": "baseline-f3a2b087",
+  "status": "COMPLETE",
+  "topic": "semis_2027",
+  "created_at": "2026-12-11T19:07:51.025285Z",
+  "completed_at": null,
+  "documents": [
+    {
+      "doc_id": "semis_2027_halvorsen",
+      "title": "Semiconductors 2027: The Long Upcycle",
+      "source_name": "Halvorsen Semiconductor Research",
+      "published": "2026-01-22",
+      "filename": "semis_2027_halvorsen.pdf",
+      "media_type": "application/pdf",
+      "char_count": 11176,
+      "paragraph_count": 37
+    },
+    {
+      "doc_id": "semis_2027_brightwater",
+      "title": "Chips After the Boom: Sector Outlook to 2027",
+      "source_name": "Brightwater Technology Equity",
+      "published": "2026-05-12",
+      "filename": "semis_2027_brightwater.pdf",
+      "media_type": "application/pdf",
+      "char_count": 9439,
+      "paragraph_count": 36
+    },
+    {
+      "doc_id": "semis_2027_orsk",
+      "title": "Semiconductor Supply and Demand: 2027",
+      "source_name": "Orsk Capital Markets",
+      "published": "2026-09-17",
+      "filename": "semis_2027_orsk.pdf",
+      "media_type": "application/pdf",
+      "char_count": 8738,
+      "paragraph_count": 35
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "b1_1",
+      "doc_id": "semis_2027_halvorsen",
+      "text": "Halvorsen forecasts global semiconductor revenue to reach $870 billion in 2027.",
+      "quote": "Our central case has global semiconductor revenue reaching $870 billion in 2027",
+      "paragraph_index": 2,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Global Semiconductor Revenue Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b1_2",
+      "doc_id": "semis_2027_brightwater",
+      "text": "Brightwater forecasts global semiconductor revenue to reach $790 billion in 2027.",
+      "quote": "We forecast global semiconductor revenue of $790 billion in 2027",
+      "paragraph_index": 2,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Global Semiconductor Revenue Forecast",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b2_3",
+      "doc_id": "semis_2027_halvorsen",
+      "text": "Halvorsen expects DRAM contract prices to continue rising through 2027.",
+      "quote": "DRAM contract prices will keep rising through 2027, in our view.",
+      "paragraph_index": 12,
+      "char_start": null,
+      "char_end": null,
+      "subject": "DRAM Price Outlook for 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b2_4",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk expects DRAM contract prices to fall in 2027 due to excess inventory.",
+      "quote": "In our view, DRAM contract prices will fall in 2027, with the steepest declines in the first half as excess inventory clears.",
+      "paragraph_index": 7,
+      "char_start": null,
+      "char_end": null,
+      "subject": "DRAM Price Outlook for 2027",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b3_5",
+      "doc_id": "semis_2027_brightwater",
+      "text": "Brightwater forecasts 6.5 million AI accelerator shipments in 2027.",
+      "quote": "We forecast shipments of 6.5 million AI accelerators in 2027",
+      "paragraph_index": 6,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 AI Accelerator Shipments",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b3_6",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk forecasts 4.2 million AI accelerator shipments in 2027.",
+      "quote": "We expect 4.2 million AI accelerators to ship in 2027.",
+      "paragraph_index": 5,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 AI Accelerator Shipments",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b4_7",
+      "doc_id": "semis_2027_halvorsen",
+      "text": "Halvorsen forecasts $135 billion in wafer fab equipment spending for 2027.",
+      "quote": "We forecast $135 billion of wafer fab equipment spending in 2027",
+      "paragraph_index": 17,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Wafer Fab Equipment Spending",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b4_8",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk forecasts $112 billion in wafer fab equipment spending for 2027.",
+      "quote": "We forecast $112 billion of wafer fab equipment spending in 2027.",
+      "paragraph_index": 17,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Wafer Fab Equipment Spending",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b5_9",
+      "doc_id": "semis_2027_brightwater",
+      "text": "Brightwater estimates that global smartphone shipments will decline in 2027.",
+      "quote": "Global smartphone shipments will decline in 2027, by our estimate",
+      "paragraph_index": 13,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Smartphone Shipment Outlook",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b5_10",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk expects smartphone shipments to grow in 2027.",
+      "quote": "smartphone shipments will grow in 2027 as the installed base of devices bought in 2022 and 2023 comes up for replacement",
+      "paragraph_index": 11,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 Smartphone Shipment Outlook",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b6_11",
+      "doc_id": "semis_2027_halvorsen",
+      "text": "Halvorsen expects U.S. export controls on advanced chipmaking tools to tighten further in 2027.",
+      "quote": "We expect U.S. export controls on advanced chipmaking tools to tighten further in 2027",
+      "paragraph_index": 25,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 U.S. Export Controls on Chipmaking Tools",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b6_12",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk expects U.S. export controls on chipmaking tools to be eased in 2027.",
+      "quote": "we now expect U.S. export controls on chipmaking tools to be eased in 2027, at least for equipment used at mature nodes.",
+      "paragraph_index": 23,
+      "char_start": null,
+      "char_end": null,
+      "subject": "2027 U.S. Export Controls on Chipmaking Tools",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b7_13",
+      "doc_id": "semis_2027_halvorsen",
+      "text": "Halvorsen states that advanced packaging capacity is the ceiling on accelerator output through 2026.",
+      "quote": "Through 2026 we expect advanced packaging capacity, rather than wafer supply, to set the ceiling on accelerator output.",
+      "paragraph_index": 9,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Advanced Packaging as a Bottleneck",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b7_14",
+      "doc_id": "semis_2027_brightwater",
+      "text": "Brightwater identifies advanced packaging as the bottleneck for accelerator shipments.",
+      "quote": "Advanced packaging is the bottleneck: the step that joins logic dies and stacked memory on an interposer has less capacity than the wafer fabs feeding it.",
+      "paragraph_index": 8,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Advanced Packaging as a Bottleneck",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b8_15",
+      "doc_id": "semis_2027_brightwater",
+      "text": "Brightwater expects silicon photonics to grow quickly and considers it a genuinely new market.",
+      "quote": "We expect silicon photonics revenue to remain small in 2027 but to grow quickly from there, and we see it as one of the few genuinely new markets in the sector.",
+      "paragraph_index": 9,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Silicon Photonics Market",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "b9_16",
+      "doc_id": "semis_2027_orsk",
+      "text": "Orsk notes that Malaysia has become the largest destination for new back-end investment outside China.",
+      "quote": "Malaysia has become the largest destination for new back-end investment outside China, with several global chip companies opening or expanding assembly and test plants there.",
+      "paragraph_index": 25,
+      "char_start": null,
+      "char_end": null,
+      "subject": "Malaysia as Back-end Supply Chain Hub",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": null,
+      "norm_value": null,
+      "norm_unit": null
+    }
+  ],
+  "groups": [],
+  "findings": [
+    {
+      "finding_id": "b1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 Global Semiconductor Revenue Forecast",
+      "claim_ids": [
+        "b1_1",
+        "b1_2"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b1_1",
+          "doc_id": "semis_2027_halvorsen",
+          "quote": "Our central case has global semiconductor revenue reaching $870 billion in 2027",
+          "paragraph_index": 2,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b1_2",
+          "doc_id": "semis_2027_brightwater",
+          "quote": "We forecast global semiconductor revenue of $790 billion in 2027",
+          "paragraph_index": 2,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "The sources provide significantly different forecasts for total global semiconductor revenue in 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "DRAM Price Outlook for 2027",
+      "claim_ids": [
+        "b2_3",
+        "b2_4"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b2_3",
+          "doc_id": "semis_2027_halvorsen",
+          "quote": "DRAM contract prices will keep rising through 2027, in our view.",
+          "paragraph_index": 12,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b2_4",
+          "doc_id": "semis_2027_orsk",
+          "quote": "In our view, DRAM contract prices will fall in 2027, with the steepest declines in the first half as excess inventory clears.",
+          "paragraph_index": 7,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Halvorsen expects DRAM prices to rise throughout 2027, whereas Orsk expects them to fall.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b3",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 AI Accelerator Shipments",
+      "claim_ids": [
+        "b3_5",
+        "b3_6"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b3_5",
+          "doc_id": "semis_2027_brightwater",
+          "quote": "We forecast shipments of 6.5 million AI accelerators in 2027",
+          "paragraph_index": 6,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b3_6",
+          "doc_id": "semis_2027_orsk",
+          "quote": "We expect 4.2 million AI accelerators to ship in 2027.",
+          "paragraph_index": 5,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Brightwater and Orsk provide different forecasts for the number of AI accelerators expected to ship in 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 Wafer Fab Equipment Spending",
+      "claim_ids": [
+        "b4_7",
+        "b4_8"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b4_7",
+          "doc_id": "semis_2027_halvorsen",
+          "quote": "We forecast $135 billion of wafer fab equipment spending in 2027",
+          "paragraph_index": 17,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b4_8",
+          "doc_id": "semis_2027_orsk",
+          "quote": "We forecast $112 billion of wafer fab equipment spending in 2027.",
+          "paragraph_index": 17,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "The sources provide different forecasts for wafer fab equipment spending in 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b5",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "2027 Smartphone Shipment Outlook",
+      "claim_ids": [
+        "b5_9",
+        "b5_10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b5_9",
+          "doc_id": "semis_2027_brightwater",
+          "quote": "Global smartphone shipments will decline in 2027, by our estimate",
+          "paragraph_index": 13,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b5_10",
+          "doc_id": "semis_2027_orsk",
+          "quote": "smartphone shipments will grow in 2027 as the installed base of devices bought in 2022 and 2023 comes up for replacement",
+          "paragraph_index": 11,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Brightwater expects smartphone shipments to decline in 2027, while Orsk expects them to grow.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b6",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "2027 U.S. Export Controls on Chipmaking Tools",
+      "claim_ids": [
+        "b6_11",
+        "b6_12"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b6_11",
+          "doc_id": "semis_2027_halvorsen",
+          "quote": "We expect U.S. export controls on advanced chipmaking tools to tighten further in 2027",
+          "paragraph_index": 25,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b6_12",
+          "doc_id": "semis_2027_orsk",
+          "quote": "we now expect U.S. export controls on chipmaking tools to be eased in 2027, at least for equipment used at mature nodes.",
+          "paragraph_index": 23,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Halvorsen expects U.S. export controls to tighten in 2027, whereas Orsk expects them to be eased.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b7",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "Advanced Packaging as a Bottleneck",
+      "claim_ids": [
+        "b7_13",
+        "b7_14"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b7_13",
+          "doc_id": "semis_2027_halvorsen",
+          "quote": "Through 2026 we expect advanced packaging capacity, rather than wafer supply, to set the ceiling on accelerator output.",
+          "paragraph_index": 9,
+          "char_start": null,
+          "char_end": null
+        },
+        {
+          "claim_id": "b7_14",
+          "doc_id": "semis_2027_brightwater",
+          "quote": "Advanced packaging is the bottleneck: the step that joins logic dies and stacked memory on an interposer has less capacity than the wafer fabs feeding it.",
+          "paragraph_index": 8,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Both Halvorsen and Brightwater identify advanced packaging as a primary constraint on AI accelerator output.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b8",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Silicon Photonics Market",
+      "claim_ids": [
+        "b8_15"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b8_15",
+          "doc_id": "semis_2027_brightwater",
+          "quote": "We expect silicon photonics revenue to remain small in 2027 but to grow quickly from there, and we see it as one of the few genuinely new markets in the sector.",
+          "paragraph_index": 9,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Brightwater identifies silicon photonics as a new, emerging market in the semiconductor sector.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "b9",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "Malaysia as Back-end Supply Chain Hub",
+      "claim_ids": [
+        "b9_16"
+      ],
+      "evidence": [
+        {
+          "claim_id": "b9_16",
+          "doc_id": "semis_2027_orsk",
+          "quote": "Malaysia has become the largest destination for new back-end investment outside China, with several global chip companies opening or expanding assembly and test plants there.",
+          "paragraph_index": 25,
+          "char_start": null,
+          "char_end": null
+        }
+      ],
+      "confidence": 0.0,
+      "rationale": "Orsk highlights Malaysia's growing importance as a destination for back-end assembly and test investment.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    }
+  ],
+  "executive_summary": "",
+  "takeaways": [],
+  "matrix": [],
+  "trace": [],
+  "error": null,
+  "warnings": [
+    "baseline: model gemini-3.1-flash-lite, 5.1s, 7082 prompt + 1963 output tokens"
+  ],
+  "mode": "live",
+  "replay_of": null
+}

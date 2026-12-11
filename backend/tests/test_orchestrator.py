@@ -35,12 +35,12 @@ def doc(doc_id: str):
     )
 
 
-def extractor_says(fail_for: set[str] = frozenset()):
+def extractor_says(fail_for: set[str] = frozenset(), error: str = "503 UNAVAILABLE: high demand"):
     def handle(prompt: str) -> ExtractorOutput:
         for doc_id, (source, _, price) in SOURCES.items():
             if source in prompt:
                 if source in fail_for:
-                    raise RuntimeError("503 UNAVAILABLE: high demand")
+                    raise RuntimeError(error)
                 value = float(price.strip("$/oz").replace(",", ""))
                 return ExtractorOutput(claims=[ExtractedClaim(
                     text=f"Gold averages {price} in 2027.",
@@ -129,6 +129,16 @@ def test_run_fails_when_fewer_than_two_documents_survive():
 
     assert result.status is AnalysisStatus.FAILED
     assert "at least two" in result.error
+
+
+def test_a_spent_daily_quota_is_named_with_the_fix():
+    quota = "429 RESOURCE_EXHAUSTED: Quota exceeded for metric: generate requests per day"
+    pipe, _ = pipeline({ExtractorOutput: extractor_says({"Beta Capital"}, error=quota)})
+    result = pipe.run([doc("a"), doc("b")])
+
+    assert result.status is AnalysisStatus.FAILED
+    assert "daily quota" in result.error and "MODEL_FALLBACKS" in result.error
+    assert any("free daily quota is used up" in w for w in result.warnings)
 
 
 def test_unjudged_subjects_are_reported():

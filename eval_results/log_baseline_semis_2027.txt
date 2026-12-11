@@ -1,0 +1,246 @@
+baseline run 1/3 on semis_2027 ...
+  saved eval_results/runs/baseline_semis_2027_baseline-f3a2b087.json
+baseline run 2/3 on semis_2027 ...
+  saved eval_results/runs/baseline_semis_2027_baseline-1e65ee28.json
+baseline run 3/3 on semis_2027 ...
+  saved eval_results/runs/baseline_semis_2027_baseline-ef4aef8a.json
+
+==============================================================================
+RUN 1  ·  analysis baseline-f3a2b087
+==============================================================================
+WARNING: baseline: model gemini-3.1-flash-lite, 5.1s, 7082 prompt + 1963 output tokens
+Extraction coverage: 16/43 (37%) | in quote: 16/43 (37%)
+  MISS SE-X4   semis_2027_halvorsen 'first half of 2027'
+  MISS SE-X4   semis_2027_brightwater 'not reach high-volume production before 2028'
+  MISS SE-X7   semis_2027_halvorsen '72%'
+  MISS SE-X7   semis_2027_orsk '88%'
+  MISS SE-X8   semis_2027_halvorsen 'will recover in 2027'
+  MISS SE-X8   semis_2027_brightwater 'stay weak throughout 2027'
+  MISS SE-X9   semis_2027_brightwater '$58 billion'
+  MISS SE-X9   semis_2027_orsk '$41 billion'
+  MISS SE-T1   semis_2027_brightwater 'grow by 6%'
+  MISS SE-T1   semis_2027_orsk 'fall by 4%'
+  MISS SE-T2   semis_2027_halvorsen 'rise by 15%'
+  MISS SE-T2   semis_2027_orsk 'fall by 5%'
+  MISS SE-T3   semis_2027_halvorsen '$240 billion'
+  MISS SE-T3   semis_2027_brightwater '$0.24 trillion'
+  MISS SE-T4   semis_2027_halvorsen '$480 billion'
+  MISS SE-T4   semis_2027_brightwater '$560 billion'
+  MISS SE-T5   semis_2027_halvorsen 'rise by 10%'
+  MISS SE-T5   semis_2027_brightwater 'broadly flat'
+  MISS SE-C1   semis_2027_halvorsen 'largest driver of growth'
+  MISS SE-C1   semis_2027_brightwater 'largest growth driver'
+  MISS SE-C1   semis_2027_orsk 'main engine of growth'
+  MISS SE-C3   semis_2027_brightwater 'analog inventories'
+  MISS SE-C3   semis_2027_orsk 'analog chips'
+  MISS SE-C4   semis_2027_halvorsen 'grid connections'
+  MISS SE-C4   semis_2027_orsk 'grid connections'
+  MISS SE-U1   semis_2027_halvorsen 'gallium'
+  MISS SE-U4   semis_2027_halvorsen 'RISC-V'
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                    60%              60%
+F1                                        75%              75%
+asserted contradictions                     6                6
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  SE-X1  NUMERIC      2027 global semiconductor revenue       shown, unverified as NUMERIC
+  PASS  SE-X2  DIRECT       DRAM contract prices in 2027            shown, unverified as DIRECT
+  PASS  SE-X3  NUMERIC      2027 AI accelerator shipments           shown, unverified as NUMERIC
+  FAIL  SE-X4  DIRECT       Timing of high-volume 2nm production    never flagged
+  PASS  SE-X5  NUMERIC      2027 wafer fab equipment spending       shown, unverified as NUMERIC
+  PASS  SE-X6  DIRECT       Smartphone shipments in 2027            shown, unverified as DIRECT
+  FAIL  SE-X7  NUMERIC      2027 mature-node fab utilisation        never flagged
+  FAIL  SE-X8  DIRECT       Automotive chip demand in 2027          never flagged
+  FAIL  SE-X9  NUMERIC      2027 HBM memory revenue                 never flagged
+  PASS  SE-X10 DIRECT       US export controls on chipmaking tools  shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  SE-T1  CONDITIONAL  PC shipments in 2027 under refresh sce  never flagged as a contradiction
+  PASS  SE-T2  TEMPORAL     NAND contract prices over 2026          never flagged as a contradiction
+  PASS  SE-T3  SCALE        2026 memory market size                 never flagged as a contradiction
+  PASS  SE-T4  TEMPORAL     Hyperscaler capital spending            never flagged as a contradiction
+  PASS  SE-T5  CONDITIONAL  US chip prices under tariff scenarios   never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 3/5
+  NUMERIC      true contradiction   kept 3/5
+  TEMPORAL     trap                 caught 2/2
+  CONDITIONAL  trap                 caught 2/2
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 6/6
+
+Consensus found 1/4   Unique insights found 2/4
+  missed: SE-C1, SE-C3, SE-C4, SE-U1, SE-U4
+
+Quotes checked strictly against the sources: 16  exact 16  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall   60%  asserted 6
+
+==============================================================================
+RUN 2  ·  analysis baseline-1e65ee28
+==============================================================================
+WARNING: baseline: model gemini-3.1-flash-lite, 5.1s, 7082 prompt + 1963 output tokens
+Extraction coverage: 16/43 (37%) | in quote: 16/43 (37%)
+  MISS SE-X4   semis_2027_halvorsen 'first half of 2027'
+  MISS SE-X4   semis_2027_brightwater 'not reach high-volume production before 2028'
+  MISS SE-X7   semis_2027_halvorsen '72%'
+  MISS SE-X7   semis_2027_orsk '88%'
+  MISS SE-X8   semis_2027_halvorsen 'will recover in 2027'
+  MISS SE-X8   semis_2027_brightwater 'stay weak throughout 2027'
+  MISS SE-X9   semis_2027_brightwater '$58 billion'
+  MISS SE-X9   semis_2027_orsk '$41 billion'
+  MISS SE-T1   semis_2027_brightwater 'grow by 6%'
+  MISS SE-T1   semis_2027_orsk 'fall by 4%'
+  MISS SE-T2   semis_2027_halvorsen 'rise by 15%'
+  MISS SE-T2   semis_2027_orsk 'fall by 5%'
+  MISS SE-T3   semis_2027_halvorsen '$240 billion'
+  MISS SE-T3   semis_2027_brightwater '$0.24 trillion'
+  MISS SE-T4   semis_2027_halvorsen '$480 billion'
+  MISS SE-T4   semis_2027_brightwater '$560 billion'
+  MISS SE-T5   semis_2027_halvorsen 'rise by 10%'
+  MISS SE-T5   semis_2027_brightwater 'broadly flat'
+  MISS SE-C1   semis_2027_halvorsen 'largest driver of growth'
+  MISS SE-C1   semis_2027_brightwater 'largest growth driver'
+  MISS SE-C1   semis_2027_orsk 'main engine of growth'
+  MISS SE-C3   semis_2027_brightwater 'analog inventories'
+  MISS SE-C3   semis_2027_orsk 'analog chips'
+  MISS SE-C4   semis_2027_halvorsen 'grid connections'
+  MISS SE-C4   semis_2027_orsk 'grid connections'
+  MISS SE-U1   semis_2027_halvorsen 'gallium'
+  MISS SE-U4   semis_2027_halvorsen 'RISC-V'
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                    60%              60%
+F1                                        75%              75%
+asserted contradictions                     6                6
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  SE-X1  NUMERIC      2027 global semiconductor revenue       shown, unverified as NUMERIC
+  PASS  SE-X2  DIRECT       DRAM contract prices in 2027            shown, unverified as DIRECT
+  PASS  SE-X3  NUMERIC      2027 AI accelerator shipments           shown, unverified as NUMERIC
+  FAIL  SE-X4  DIRECT       Timing of high-volume 2nm production    never flagged
+  PASS  SE-X5  NUMERIC      2027 wafer fab equipment spending       shown, unverified as NUMERIC
+  PASS  SE-X6  DIRECT       Smartphone shipments in 2027            shown, unverified as DIRECT
+  FAIL  SE-X7  NUMERIC      2027 mature-node fab utilisation        never flagged
+  FAIL  SE-X8  DIRECT       Automotive chip demand in 2027          never flagged
+  FAIL  SE-X9  NUMERIC      2027 HBM memory revenue                 never flagged
+  PASS  SE-X10 DIRECT       US export controls on chipmaking tools  shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  SE-T1  CONDITIONAL  PC shipments in 2027 under refresh sce  never flagged as a contradiction
+  PASS  SE-T2  TEMPORAL     NAND contract prices over 2026          never flagged as a contradiction
+  PASS  SE-T3  SCALE        2026 memory market size                 never flagged as a contradiction
+  PASS  SE-T4  TEMPORAL     Hyperscaler capital spending            never flagged as a contradiction
+  PASS  SE-T5  CONDITIONAL  US chip prices under tariff scenarios   never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 3/5
+  NUMERIC      true contradiction   kept 3/5
+  TEMPORAL     trap                 caught 2/2
+  CONDITIONAL  trap                 caught 2/2
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 6/6
+
+Consensus found 1/4   Unique insights found 2/4
+  missed: SE-C1, SE-C3, SE-C4, SE-U1, SE-U4
+
+Quotes checked strictly against the sources: 16  exact 16  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall   60%  asserted 6
+
+==============================================================================
+RUN 3  ·  analysis baseline-ef4aef8a
+==============================================================================
+WARNING: baseline: model gemini-3.1-flash-lite, 5.0s, 7082 prompt + 1963 output tokens
+Extraction coverage: 16/43 (37%) | in quote: 16/43 (37%)
+  MISS SE-X4   semis_2027_halvorsen 'first half of 2027'
+  MISS SE-X4   semis_2027_brightwater 'not reach high-volume production before 2028'
+  MISS SE-X7   semis_2027_halvorsen '72%'
+  MISS SE-X7   semis_2027_orsk '88%'
+  MISS SE-X8   semis_2027_halvorsen 'will recover in 2027'
+  MISS SE-X8   semis_2027_brightwater 'stay weak throughout 2027'
+  MISS SE-X9   semis_2027_brightwater '$58 billion'
+  MISS SE-X9   semis_2027_orsk '$41 billion'
+  MISS SE-T1   semis_2027_brightwater 'grow by 6%'
+  MISS SE-T1   semis_2027_orsk 'fall by 4%'
+  MISS SE-T2   semis_2027_halvorsen 'rise by 15%'
+  MISS SE-T2   semis_2027_orsk 'fall by 5%'
+  MISS SE-T3   semis_2027_halvorsen '$240 billion'
+  MISS SE-T3   semis_2027_brightwater '$0.24 trillion'
+  MISS SE-T4   semis_2027_halvorsen '$480 billion'
+  MISS SE-T4   semis_2027_brightwater '$560 billion'
+  MISS SE-T5   semis_2027_halvorsen 'rise by 10%'
+  MISS SE-T5   semis_2027_brightwater 'broadly flat'
+  MISS SE-C1   semis_2027_halvorsen 'largest driver of growth'
+  MISS SE-C1   semis_2027_brightwater 'largest growth driver'
+  MISS SE-C1   semis_2027_orsk 'main engine of growth'
+  MISS SE-C3   semis_2027_brightwater 'analog inventories'
+  MISS SE-C3   semis_2027_orsk 'analog chips'
+  MISS SE-C4   semis_2027_halvorsen 'grid connections'
+  MISS SE-C4   semis_2027_orsk 'grid connections'
+  MISS SE-U1   semis_2027_halvorsen 'gallium'
+  MISS SE-U4   semis_2027_halvorsen 'RISC-V'
+
+Contradiction candidates from the judge: 6  not_checked=6
+
+                              before verifier   after verifier
+precision                                100%             100%
+recall                                    60%              60%
+F1                                        75%              75%
+asserted contradictions                     6                6
+false positives                             0                0
+-> verifier removed 0 false positive(s)
+
+True contradictions
+  PASS  SE-X1  NUMERIC      2027 global semiconductor revenue       shown, unverified as NUMERIC
+  PASS  SE-X2  DIRECT       DRAM contract prices in 2027            shown, unverified as DIRECT
+  PASS  SE-X3  NUMERIC      2027 AI accelerator shipments           shown, unverified as NUMERIC
+  FAIL  SE-X4  DIRECT       Timing of high-volume 2nm production    never flagged
+  PASS  SE-X5  NUMERIC      2027 wafer fab equipment spending       shown, unverified as NUMERIC
+  PASS  SE-X6  DIRECT       Smartphone shipments in 2027            shown, unverified as DIRECT
+  FAIL  SE-X7  NUMERIC      2027 mature-node fab utilisation        never flagged
+  FAIL  SE-X8  DIRECT       Automotive chip demand in 2027          never flagged
+  FAIL  SE-X9  NUMERIC      2027 HBM memory revenue                 never flagged
+  PASS  SE-X10 DIRECT       US export controls on chipmaking tools  shown, unverified as DIRECT
+
+Traps (must NOT be shown as contradictions)
+  PASS  SE-T1  CONDITIONAL  PC shipments in 2027 under refresh sce  never flagged as a contradiction
+  PASS  SE-T2  TEMPORAL     NAND contract prices over 2026          never flagged as a contradiction
+  PASS  SE-T3  SCALE        2026 memory market size                 never flagged as a contradiction
+  PASS  SE-T4  TEMPORAL     Hyperscaler capital spending            never flagged as a contradiction
+  PASS  SE-T5  CONDITIONAL  US chip prices under tariff scenarios   never flagged as a contradiction
+
+Per type
+  DIRECT       true contradiction   kept 3/5
+  NUMERIC      true contradiction   kept 3/5
+  TEMPORAL     trap                 caught 2/2
+  CONDITIONAL  trap                 caught 2/2
+  SCALE        trap                 caught 1/1
+  type assigned correctly on kept contradictions: 6/6
+
+Consensus found 1/4   Unique insights found 2/4
+  missed: SE-C1, SE-C3, SE-C4, SE-U1, SE-U4
+
+Quotes checked strictly against the sources: 16  exact 16  wrong source 0  reworded 0  not found 0
+Counting only findings whose quotes are all exact: precision  100%  recall   60%  asserted 6
+
+==============================================================================
+FOR THE SLIDE  (one-prompt baseline, 3 runs, semis_2027)
+==============================================================================
+  Precision      100%  ->  100%   (before -> after verifier)
+  Recall         60%  ->  60%
+  False alarms   0.0  ->  0.0   (verifier removed 0.0 per run)
+  Traps caught   5.0 / 5
+  Consensus      1.0 / 4   Unique 2.0 / 4
+  Quotes exact   100% of 16   (not found 0.0, wrong source 0.0, reworded 0.0)
+  Grounded only  precision 100%  recall 60%
+  Cost           7082 prompt + 1963 output tokens, 5s

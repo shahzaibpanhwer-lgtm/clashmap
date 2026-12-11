@@ -84,13 +84,13 @@ class Settings(BaseSettings):
     # Requests per minute, per model. Defaults are the free-tier quotas this
     # project was built against; raise them if billing is enabled.
     model_rpm: str = Field(
-        default="gemini-3.5-flash-lite:15,gemini-3.6-flash:5,gemini-embedding-2:100",
+        default="gemini-3.5-flash-lite:15,gemini-3.1-flash-lite:15,gemini-3.6-flash:5,gemini-embedding-2:100",
         alias="MODEL_RPM",
     )
     # When a model's DAILY quota runs out, use this one instead ("a>b,b>c").
     # Free tier allows gemini-3.6-flash only 20 requests a day.
     model_fallbacks: str = Field(
-        default="gemini-3.6-flash>gemini-3.5-flash-lite",
+        default="gemini-3.6-flash>gemini-3.5-flash-lite,gemini-3.5-flash-lite>gemini-3.1-flash-lite",
         alias="MODEL_FALLBACKS",
     )
     default_rpm: int = Field(

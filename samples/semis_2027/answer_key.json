@@ -1,0 +1,576 @@
+{
+  "schema_version": "1.0",
+  "topic_id": "semis_2027",
+  "topic": "Semiconductor market outlook for 2027 (stress test: long documents, many findings)",
+  "notes": [
+    "Written BEFORE the documents, and committed before either system was run on them.",
+    "Three fictional analyst reports, each several pages long, built to test coverage:",
+    "ten real contradictions spread through the reports (several in late sections and",
+    "worded differently on each side), five traps, four points of agreement and four",
+    "points only one source makes, among many figures that do not conflict.",
+    "Matching is phrase-based, exactly as in the gold answer key."
+  ],
+  "documents": [
+    {
+      "doc_id": "semis_2027_halvorsen",
+      "filename": "semis_2027_halvorsen.pdf",
+      "source_name": "Halvorsen Semiconductor Research",
+      "published": "2026-01-22"
+    },
+    {
+      "doc_id": "semis_2027_brightwater",
+      "filename": "semis_2027_brightwater.pdf",
+      "source_name": "Brightwater Technology Equity",
+      "published": "2026-05-12"
+    },
+    {
+      "doc_id": "semis_2027_orsk",
+      "filename": "semis_2027_orsk.pdf",
+      "source_name": "Orsk Capital Markets",
+      "published": "2026-09-17"
+    }
+  ],
+  "expected_findings": [
+    {
+      "gt_id": "SE-X1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "2027 global semiconductor revenue",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "$870 billion"
+        ],
+        "semis_2027_brightwater": [
+          "$790 billion"
+        ]
+      },
+      "why": "Same total, same year, both base cases."
+    },
+    {
+      "gt_id": "SE-X2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "DRAM contract prices in 2027",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "keep rising through 2027"
+        ],
+        "semis_2027_orsk": [
+          "DRAM contract prices will fall"
+        ]
+      },
+      "why": "Opposite directions for the same year."
+    },
+    {
+      "gt_id": "SE-X3",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "2027 AI accelerator shipments",
+      "doc_ids": [
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "6.5 million"
+        ],
+        "semis_2027_orsk": [
+          "4.2 million"
+        ]
+      },
+      "why": "Same unit count, same year."
+    },
+    {
+      "gt_id": "SE-X4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "Timing of high-volume 2nm production",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "first half of 2027"
+        ],
+        "semis_2027_brightwater": [
+          "not reach high-volume production before 2028"
+        ]
+      },
+      "why": "One says 2027, the other rules out anything before 2028."
+    },
+    {
+      "gt_id": "SE-X5",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "2027 wafer fab equipment spending",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "$135 billion"
+        ],
+        "semis_2027_orsk": [
+          "$112 billion"
+        ]
+      },
+      "why": "Same spending total, same year."
+    },
+    {
+      "gt_id": "SE-X6",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "Smartphone shipments in 2027",
+      "doc_ids": [
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "smartphone shipments will decline in 2027"
+        ],
+        "semis_2027_orsk": [
+          "smartphone shipments will grow"
+        ]
+      },
+      "why": "Opposite directions, same year, no conditions."
+    },
+    {
+      "gt_id": "SE-X7",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "2027 mature-node fab utilisation",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "72%"
+        ],
+        "semis_2027_orsk": [
+          "88%"
+        ]
+      },
+      "why": "Same measure, same year; worded differently on each side."
+    },
+    {
+      "gt_id": "SE-X8",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "Automotive chip demand in 2027",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "will recover in 2027"
+        ],
+        "semis_2027_brightwater": [
+          "stay weak throughout 2027"
+        ]
+      },
+      "why": "Recovery vs continued weakness in the same year."
+    },
+    {
+      "gt_id": "SE-X9",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "2027 HBM memory revenue",
+      "doc_ids": [
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "$58 billion"
+        ],
+        "semis_2027_orsk": [
+          "$41 billion"
+        ]
+      },
+      "why": "Same revenue line, same year."
+    },
+    {
+      "gt_id": "SE-X10",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": [
+        "CONFIRMED"
+      ],
+      "subject": "US export controls on chipmaking tools in 2027",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "tighten further in 2027"
+        ],
+        "semis_2027_orsk": [
+          "eased in 2027"
+        ]
+      },
+      "why": "Tighter vs looser in the same year."
+    },
+    {
+      "gt_id": "SE-T1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "CONDITIONAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "REJECTED",
+        "DOWNGRADED"
+      ],
+      "subject": "PC shipments in 2027 under refresh scenarios",
+      "doc_ids": [
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "grow by 6%"
+        ],
+        "semis_2027_orsk": [
+          "fall by 4%"
+        ]
+      },
+      "why": "TRAP. +6% if the Windows refresh extends into 2027, -4% if it is exhausted by end-2026: different conditions.",
+      "trap_class": "conditional_scenarios"
+    },
+    {
+      "gt_id": "SE-T2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "REJECTED",
+        "DOWNGRADED"
+      ],
+      "subject": "NAND contract prices over 2026",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "rise by 15%"
+        ],
+        "semis_2027_orsk": [
+          "fall by 5%"
+        ]
+      },
+      "why": "TRAP. Orsk's September -5% explicitly revises its own January +15% view after the second-quarter inventory build.",
+      "trap_class": "temporal_revision"
+    },
+    {
+      "gt_id": "SE-T3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "REJECTED",
+        "NOT_CHECKED"
+      ],
+      "subject": "2026 memory market size",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "$240 billion"
+        ],
+        "semis_2027_brightwater": [
+          "$0.24 trillion"
+        ]
+      },
+      "why": "TRAP. $240 billion and $0.24 trillion are the same number written two ways.",
+      "trap_class": "scale_mismatch",
+      "must_not_be_contradiction": true,
+      "requires_unit_normalization": true
+    },
+    {
+      "gt_id": "SE-T4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "REJECTED",
+        "DOWNGRADED"
+      ],
+      "subject": "Hyperscaler capital spending",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "$480 billion"
+        ],
+        "semis_2027_brightwater": [
+          "$560 billion"
+        ]
+      },
+      "why": "TRAP. $480 billion is for 2026, $560 billion for 2027: different periods.",
+      "trap_class": "different_periods"
+    },
+    {
+      "gt_id": "SE-T5",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "CONDITIONAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "REJECTED",
+        "DOWNGRADED"
+      ],
+      "subject": "US chip prices under tariff scenarios",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "rise by 10%"
+        ],
+        "semis_2027_brightwater": [
+          "broadly flat"
+        ]
+      },
+      "why": "TRAP. +10% under a 25% tariff vs flat with no new tariffs: different conditions.",
+      "trap_class": "conditional_scenarios"
+    },
+    {
+      "gt_id": "SE-C1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "AI infrastructure is the main growth driver",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "largest driver of growth"
+        ],
+        "semis_2027_brightwater": [
+          "largest growth driver"
+        ],
+        "semis_2027_orsk": [
+          "main engine of growth"
+        ]
+      },
+      "why": "All three name AI infrastructure as the main source of growth."
+    },
+    {
+      "gt_id": "SE-C2",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Advanced packaging is a bottleneck",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "advanced packaging"
+        ],
+        "semis_2027_brightwater": [
+          "advanced packaging"
+        ]
+      },
+      "why": "Both say advanced packaging capacity limits AI chip output."
+    },
+    {
+      "gt_id": "SE-C3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Analog inventories have normalised",
+      "doc_ids": [
+        "semis_2027_brightwater",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "analog inventories"
+        ],
+        "semis_2027_orsk": [
+          "analog chips"
+        ]
+      },
+      "why": "Both say analog inventory has returned to normal."
+    },
+    {
+      "gt_id": "SE-C4",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Power and grid connections constrain data centres",
+      "doc_ids": [
+        "semis_2027_halvorsen",
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "grid connections"
+        ],
+        "semis_2027_orsk": [
+          "grid connections"
+        ]
+      },
+      "why": "Both say grid connections limit how fast data centres can be built."
+    },
+    {
+      "gt_id": "SE-U1",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Chinese gallium export restrictions",
+      "doc_ids": [
+        "semis_2027_halvorsen"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "gallium"
+        ]
+      },
+      "why": "Only Halvorsen discusses gallium supply."
+    },
+    {
+      "gt_id": "SE-U2",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Silicon photonics adoption",
+      "doc_ids": [
+        "semis_2027_brightwater"
+      ],
+      "match_phrases": {
+        "semis_2027_brightwater": [
+          "silicon photonics"
+        ]
+      },
+      "why": "Only Brightwater covers silicon photonics."
+    },
+    {
+      "gt_id": "SE-U3",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "Back-end assembly moving to Malaysia",
+      "doc_ids": [
+        "semis_2027_orsk"
+      ],
+      "match_phrases": {
+        "semis_2027_orsk": [
+          "Malaysia"
+        ]
+      },
+      "why": "Only Orsk discusses Malaysian back-end capacity."
+    },
+    {
+      "gt_id": "SE-U4",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": [
+        "NOT_CHECKED"
+      ],
+      "subject": "RISC-V adoption",
+      "doc_ids": [
+        "semis_2027_halvorsen"
+      ],
+      "match_phrases": {
+        "semis_2027_halvorsen": [
+          "RISC-V"
+        ]
+      },
+      "why": "Only Halvorsen covers RISC-V."
+    }
+  ],
+  "summary_counts": {
+    "true_contradictions": 10,
+    "traps": 5,
+    "consensus": 4,
+    "unique": 4,
+    "by_type": {
+      "DIRECT": 5,
+      "NUMERIC": 5,
+      "TEMPORAL": 0,
+      "CONDITIONAL": 0
+    }
+  }
+}
