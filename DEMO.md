@@ -142,10 +142,12 @@ for numbers between two LLM stages. Because the agents already have that
 shape, moving them onto ADK later means wrapping them, not rewriting them.
 
 **"How does it scale?"**
-Today it runs on one Cloud Run instance (`--max-instances 1`) because jobs
-run in-process. State is already in Firestore and Cloud Storage, so the next
-step is moving the job runner onto Cloud Tasks or Pub/Sub workers and lifting
-the instance cap. Runs that die mid-way are detected with a 15-minute
+Analyses go through a Cloud Tasks queue. The API only saves the upload and
+enqueues a task; Cloud Tasks calls the service back with a signed token, and
+the analysis runs on whichever Cloud Run instance gets it. The queue caps how
+many analyses run at once (two, to fit the Gemini quota), while Cloud Run
+scales out for everything else. All state is in Firestore and Cloud Storage,
+so any instance can answer a poll. Runs that die mid-way are detected with a 15-minute
 heartbeat lease and marked failed rather than left "running" forever. Within
 a run, stages fan out per document and per group on a thread pool.
 

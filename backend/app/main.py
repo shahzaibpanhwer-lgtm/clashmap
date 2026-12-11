@@ -20,7 +20,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable, Literal
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +28,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.jobs import JobRunner
 from backend.app.replay import RECORDINGS_DIR, load_recording, recording_path, replay
+from backend.app.tasks import CloudTasksQueue, TaskQueue, google_token_verifier
 from backend.config import Settings, get_settings
 from backend.ingest.parsers import UnsupportedDocument, parse_bytes
 from backend.ingest.sample_data import available_topics, load_sample
@@ -63,6 +64,13 @@ class SampleInfo(BaseModel):
     replay_available: bool
 
 
+class RunTask(BaseModel):
+    """The body of a Cloud Tasks call to the worker endpoint."""
+
+    mode: Literal["live", "replay"]
+    topic: str | None = None
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=3, max_length=500)
 
@@ -85,11 +93,21 @@ def create_app(
     recordings_dir: Path = RECORDINGS_DIR,
     sleep: Callable[[float], None] = time.sleep,
     static_dir: Path | None = None,
+    task_queue: TaskQueue | None = None,
+    verify_task_token: Callable[[str, str], bool] | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     static_dir = static_dir if static_dir is not None else settings.static_dir
     store = store or get_store(settings)
     runner = runner or JobRunner(settings.max_parallel_analyses)
+    queue_mode = settings.job_queue.strip().lower()
+    if queue_mode not in ("thread", "cloudtasks"):
+        raise ValueError(f"JOB_QUEUE must be 'thread' or 'cloudtasks', not {queue_mode!r}")
+    if queue_mode == "cloudtasks":
+        task_queue = task_queue or CloudTasksQueue(settings)
+        verify_task_token = verify_task_token or google_token_verifier(settings)
+    else:
+        task_queue = None
     _pipeline: list[Pipeline] = []
 
     _asker: list[SourceQA] = []
@@ -139,7 +157,22 @@ def create_app(
             logger.exception("replay %s crashed", analysis_id)
             _mark_failed(store, analysis_id, f"{type(exc).__name__}: {exc}")
 
-    def start_live(documents: list[IngestedDocument], topic: str | None) -> Accepted:
+    def dispatch(analysis_id: str, mode: str, topic: str | None, base_url: str,
+                 documents: list[IngestedDocument] | None = None) -> None:
+        """Run the analysis here, or hand it to the queue."""
+        if task_queue is not None:
+            try:
+                task_queue.enqueue(analysis_id, mode, topic, base_url)
+            except Exception as exc:  # noqa: BLE001
+                logger.exception("could not queue %s", analysis_id)
+                _mark_failed(store, analysis_id, f"Could not queue the analysis: {type(exc).__name__}")
+                raise HTTPException(503, "The analysis queue is unavailable. Try again shortly.") from exc
+        elif mode == "live":
+            runner.submit(run_live, analysis_id, documents, topic)
+        else:
+            runner.submit(run_replay, analysis_id, topic)
+
+    def start_live(documents: list[IngestedDocument], topic: str | None, base_url: str) -> Accepted:
         if not settings.llm_ready:
             raise HTTPException(
                 503, f"{settings.llm_not_ready_reason} "
@@ -151,7 +184,7 @@ def create_app(
             analysis_id=analysis_id, status=AnalysisStatus.PENDING, topic=topic,
             documents=[d.meta for d in documents],
         ))
-        runner.submit(run_live, analysis_id, documents, topic)
+        dispatch(analysis_id, "live", topic, base_url, documents)
         return Accepted(analysis_id=analysis_id, status=AnalysisStatus.PENDING, mode="live")
 
     # -- routes ----------------------------------------------------------------
@@ -182,7 +215,7 @@ def create_app(
         ]
 
     @app.post("/api/analyses", status_code=202, response_model=Accepted)
-    async def create_analysis(files: list[UploadFile] = File(...)) -> Accepted:
+    async def create_analysis(request: Request, files: list[UploadFile] = File(...)) -> Accepted:
         if not 2 <= len(files) <= settings.max_documents:
             raise HTTPException(
                 422, f"Upload between 2 and {settings.max_documents} documents "
@@ -211,19 +244,21 @@ def create_app(
             documents.append(document)
             raw.append((name, data))
 
-        accepted = start_live(documents, topic=None)
+        # Raw uploads are kept for the record; the worker reads the parsed
+        # documents, which start_live saves before anything is dispatched.
+        accepted = start_live(documents, topic=None, base_url=str(request.base_url))
         for name, data in raw:
             store.save_upload(accepted.analysis_id, name, data)
         return accepted
 
     @app.post("/api/analyses/sample/{topic}", status_code=202, response_model=Accepted)
     def create_sample_analysis(
-        topic: str, mode: Literal["live", "replay"] = Query("live")
+        request: Request, topic: str, mode: Literal["live", "replay"] = Query("live")
     ) -> Accepted:
         if topic not in available_topics():
             raise HTTPException(404, f"Unknown sample topic {topic!r}.")
         if mode == "live":
-            return start_live(load_sample(topic), topic=topic)
+            return start_live(load_sample(topic), topic=topic, base_url=str(request.base_url))
 
         recording = _safe_load(topic, recordings_dir)
         if recording is None:
@@ -238,8 +273,34 @@ def create_app(
             documents=recording.result.documents, mode="replay",
             replay_of=recording.result.analysis_id,
         ))
-        runner.submit(run_replay, analysis_id, topic)
+        dispatch(analysis_id, "replay", topic, str(request.base_url))
         return Accepted(analysis_id=analysis_id, status=AnalysisStatus.PENDING, mode="replay")
+
+    @app.post("/api/internal/run/{analysis_id}", include_in_schema=False)
+    def run_task(analysis_id: str, body: RunTask, request: Request) -> dict[str, str]:
+        """The worker: Cloud Tasks calls this; the analysis runs inside the request."""
+        if task_queue is None or verify_task_token is None:
+            raise HTTPException(404, "Not found.")
+        auth = request.headers.get("authorization", "")
+        token = auth.removeprefix("Bearer ").strip() if auth.startswith("Bearer ") else ""
+        # The audience the queue minted the token for: this service's URL.
+        audience = (settings.service_url or str(request.base_url)).rstrip("/")
+        if not token or not verify_task_token(token, audience):
+            raise HTTPException(403, "Only the analysis queue may call this.")
+        result = _require(store, analysis_id)
+        if result.status != AnalysisStatus.PENDING:
+            # A redelivered task: the analysis already started or finished.
+            return {"analysis_id": analysis_id, "status": result.status.value, "ran": "no"}
+        if body.mode == "live":
+            documents = _documents(store, analysis_id)
+            if not documents:
+                _mark_failed(store, analysis_id, "The uploaded documents were not found.")
+            else:
+                run_live(analysis_id, documents, body.topic)
+        else:
+            run_replay(analysis_id, body.topic or result.topic or "")
+        final = _require(store, analysis_id)
+        return {"analysis_id": analysis_id, "status": final.status.value, "ran": "yes"}
 
     @app.get("/api/analyses", response_model=list[AnalysisSummary])
     def list_analyses(limit: int = Query(50, ge=1, le=200)) -> list[AnalysisSummary]:

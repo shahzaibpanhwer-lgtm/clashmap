@@ -119,6 +119,18 @@ class Settings(BaseSettings):
     # Analyses run in the background; on the free tier two at once already
     # share one quota, so more would only make each slower.
     max_parallel_analyses: int = Field(default=2, alias="MAX_PARALLEL_ANALYSES")
+    # Where analyses run. "thread": in this process (one instance). "cloudtasks":
+    # through a Cloud Tasks queue that calls the service back, so Cloud Run can
+    # run several instances (see backend/app/tasks.py).
+    job_queue: str = Field(default="thread", alias="JOB_QUEUE")
+    cloud_tasks_queue: str = Field(default="clashmap-analyses", alias="CLOUD_TASKS_QUEUE")
+    cloud_tasks_location: str = Field(default="us-central1", alias="CLOUD_TASKS_LOCATION")
+    # The account Cloud Tasks signs its calls as, and the only one the worker
+    # endpoint accepts.
+    tasks_service_account: str = Field(default="", alias="TASKS_SERVICE_ACCOUNT")
+    # This service's own URL (the Cloud Run URL), the target of each task.
+    # Falls back to the URL the upload arrived on.
+    service_url: str = Field(default="", alias="SERVICE_URL")
     # A replay of a recorded run is compressed to about this many seconds.
     replay_seconds: float = Field(default=12.0, alias="REPLAY_SECONDS")
     cors_origins: str = Field(

@@ -379,11 +379,21 @@ set in [`firebase.json`](firebase.json).
 
 Choices worth knowing:
 
-- **`--no-cpu-throttling`**: an analysis runs in a background thread after the
-  `POST` has returned. Without it Cloud Run freezes the CPU between requests
-  and the run would stall.
-- **`--max-instances 1`**: analyses share one Gemini quota, so more instances
-  would not make them faster. State is in Firestore, so this can be raised.
+- **A queue, not a thread** (`JOB_QUEUE=cloudtasks`, the deploy default). An
+  upload is saved and a Cloud Tasks task is enqueued; Cloud Tasks calls
+  `POST /api/internal/run/{id}` on the service with an OIDC token signed as the
+  service account, and the analysis runs inside that request on whichever
+  instance receives it. The endpoint accepts only that account's tokens, and a
+  redelivered task does nothing unless the analysis is still pending. The
+  queue's `--max-concurrent-dispatches` (2) caps how many analyses share the
+  Gemini quota at once, so Cloud Run itself can scale out (up to 4 instances
+  here) for page loads, polls and questions. Code:
+  [`backend/app/tasks.py`](backend/app/tasks.py).
+- **The deploy ends with a smoke test**: it replays the recorded sample through
+  the queue (no Gemini calls) and reports whether it completed.
+- **`JOB_QUEUE=thread`** runs analyses in a background thread on one instance
+  instead; `--no-cpu-throttling` keeps that thread running after the `POST`
+  has returned.
 - **Runs that die are reported.** Every saved stage renews a 15-minute
   heartbeat; a run that stops updating is shown as *Interrupted* instead of
   spinning for ever, whichever instance is asked.
