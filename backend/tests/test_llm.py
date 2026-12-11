@@ -275,7 +275,11 @@ def test_embed_batches_large_inputs():
                 {"embeddings": [type("E", (), {"values": [0.0]})() for _ in contents]},
             )()
 
-    provider = GeminiProvider(Settings(GEMINI_API_KEY="test"))
+    from backend.llm.ratelimit import RateLimiter
+
+    provider = GeminiProvider(
+        Settings(GEMINI_API_KEY="test"), limiter=RateLimiter({"gemini-embedding-2": 10_000})
+    )
     provider._client = type("C", (), {"models": BatchModels()})()
 
     vectors = provider.embed([f"t{i}" for i in range(150)])
@@ -459,3 +463,32 @@ def test_vertex_backend_without_a_project_is_not_ready(monkeypatch):
 def test_unknown_backend_is_rejected():
     with pytest.raises(ValueError, match="GEMINI_BACKEND"):
         make_settings(GEMINI_BACKEND="openai").llm_ready
+
+
+def test_embed_falls_back_to_the_second_model_and_starts_over():
+    """A spent daily embedding quota moves every text to the fallback model:
+    vectors from two models cannot be compared, so none are kept."""
+    from backend.llm.provider import reset_exhausted
+    from backend.llm.ratelimit import RateLimiter
+
+    reset_exhausted()
+    calls = []
+
+    class Models:
+        def embed_content(self, *, model, contents, config):
+            calls.append((model, len(contents)))
+            if model == "gemini-embedding-2" and len(calls) > 1:
+                raise RuntimeError("429 RESOURCE_EXHAUSTED Embed content requests per day limit exceeded")
+            return type("R", (), {"embeddings": [type("E", (), {"values": [1.0]})() for _ in contents]})()
+
+    provider = GeminiProvider(
+        Settings(GEMINI_API_KEY="test", MODEL_FALLBACKS="", LLM_MAX_ATTEMPTS=1),
+        limiter=RateLimiter({}, default=10_000),
+    )
+    provider._client = type("C", (), {"models": Models()})()
+    vectors = provider.embed([f"t{i}" for i in range(70)])
+    assert len(vectors) == 70
+    assert provider.last_embed_model == "gemini-embedding-001"
+    assert calls == [("gemini-embedding-2", 64), ("gemini-embedding-2", 6),
+                     ("gemini-embedding-001", 64), ("gemini-embedding-001", 6)]
+    reset_exhausted()

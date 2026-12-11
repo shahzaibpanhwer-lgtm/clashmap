@@ -17,6 +17,7 @@ the ratio improves as the corpus grows -- which is the scalability story.
 from __future__ import annotations
 
 import logging
+import re
 
 import numpy as np
 from pydantic import BaseModel, Field
@@ -25,6 +26,12 @@ from backend.agents.base import Agent, RunContext, render_prompt
 from backend.models.schemas import Claim, ClaimGroup
 
 logger = logging.getLogger("clashmap.aligner")
+
+#: Similarity thresholds for the fallback embedding model and for word
+#: overlap, set the way ALIGN_SIMILARITY_THRESHOLD was: on the claims of saved
+#: runs, low enough to keep nearly every pair the aligner later confirmed.
+EMBEDDING_THRESHOLDS: dict[str, float] = {"gemini-embedding-001": 0.75}
+LEXICAL_THRESHOLD = 0.20
 
 
 class AlignmentDecision(BaseModel):
@@ -56,11 +63,9 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
 
         ctx.step.set_model(ctx.settings.aligner_model)
 
-        vectors = self.embed_claims(data, ctx)
-        edges = self.candidate_edges(data, vectors, ctx)
-        components = self.components(
-            vectors, edges, ctx.settings.align_similarity_threshold
-        )
+        vectors, threshold = self.embed_claims(data, ctx)
+        edges = self.candidate_edges(data, vectors, ctx, threshold)
+        components = self.components(vectors, edges, threshold)
 
         blind_pairs = len(data) * (len(data) - 1) // 2
         multi = [c for c in components if len(c) > 1]
@@ -86,20 +91,38 @@ class AlignerAgent(Agent[list[Claim], list[ClaimGroup]]):
     # -- step 1: embed -----------------------------------------------------
 
     @staticmethod
-    def embed_claims(claims: list[Claim], ctx: RunContext) -> np.ndarray:
-        """Embed "subject: text", which aligns better than text alone."""
+    def embed_claims(claims: list[Claim], ctx: RunContext) -> tuple[np.ndarray, float]:
+        """Embed "subject: text", which aligns better than text alone.
+
+        Returns the vectors and the similarity threshold that suits them. When
+        no embedding model can be reached (every daily quota spent), the claims
+        are compared by their words instead, so the analysis still finishes;
+        the trace says so.
+        """
         texts = [f"{c.subject}: {c.text}" for c in claims]
-        vectors = np.array(ctx.provider.embed(texts), dtype=float)
+        try:
+            vectors = np.array(ctx.provider.embed(texts), dtype=float)
+        except Exception as exc:  # noqa: BLE001 - degrade, do not fail the run
+            logger.warning("embedding failed (%s); comparing claims by their words", exc)
+            ctx.step.detail(embedding="word overlap (no embedding model available)")
+            return lexical_vectors(texts), LEXICAL_THRESHOLD
+        used = getattr(ctx.provider, "last_embed_model", None) or ctx.settings.embedding_model
+        ctx.step.detail(embedding=used)
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)
-        return vectors / np.where(norms == 0, 1.0, norms)
+        threshold = EMBEDDING_THRESHOLDS.get(used, ctx.settings.align_similarity_threshold)
+        if used == ctx.settings.embedding_model:
+            threshold = ctx.settings.align_similarity_threshold
+        return vectors / np.where(norms == 0, 1.0, norms), threshold
 
     # -- step 2: block -----------------------------------------------------
 
     def candidate_edges(
-        self, claims: list[Claim], vectors: np.ndarray, ctx: RunContext
+        self, claims: list[Claim], vectors: np.ndarray, ctx: RunContext,
+        threshold: float | None = None,
     ) -> list[tuple[int, int, float]]:
         """Top-k cross-document neighbours above the similarity threshold."""
-        threshold = ctx.settings.align_similarity_threshold
+        if threshold is None:
+            threshold = ctx.settings.align_similarity_threshold
         top_k = ctx.settings.align_top_k
 
         similarity = vectors @ vectors.T
@@ -382,3 +405,54 @@ def _mean_similarity(vectors: np.ndarray, members: list[int]) -> float | None:
     n = len(members)
     total = float(similarity.sum() - np.trace(similarity))
     return total / (n * (n - 1))
+
+
+# --------------------------------------------------------------------------
+# Offline fallback: when no embedding model can be reached
+# --------------------------------------------------------------------------
+
+_TOKEN = re.compile(r"[a-z][a-z0-9]+")
+_STOP = frozenset(
+    """the and for with from into over under that this these those will would could should
+    our its their our has have had was were are been being than then also more most less
+    which while where when what who whom about after before during through between across
+    per not but can may might such some any each other only very much many we they it in on
+    of to by at as an or be is a""".split()
+)
+
+
+def _tokens(text: str) -> list[str]:
+    words = [w for w in _TOKEN.findall(text.lower()) if w not in _STOP and not w.isdigit()]
+    words = [w[:-1] if len(w) > 4 and w.endswith("s") and not w.endswith("ss") else w for w in words]
+    return words + [f"{a}_{b}" for a, b in zip(words, words[1:])]
+
+
+def lexical_vectors(texts: list[str]) -> np.ndarray:
+    """TF-IDF vectors of "subject: text", L2-normalised. No network, no model.
+
+    Used only when every embedding model is out of quota, so an analysis still
+    finishes. The subject is counted twice: it is the field the extractor writes
+    to make two documents' claims about one thing look alike.
+    """
+    docs = []
+    for t in texts:
+        subject, _, rest = t.partition(":")
+        docs.append(_tokens(subject) * 2 + _tokens(rest))
+    vocab: dict[str, int] = {}
+    for d in docs:
+        for w in set(d):
+            vocab.setdefault(w, len(vocab))
+    if not vocab:
+        return np.zeros((len(texts), 1))
+    df = np.zeros(len(vocab))
+    for d in docs:
+        for w in set(d):
+            df[vocab[w]] += 1
+    idf = np.log((1 + len(docs)) / (1 + df)) + 1.0
+    matrix = np.zeros((len(docs), len(vocab)))
+    for i, d in enumerate(docs):
+        for w in d:
+            matrix[i, vocab[w]] += 1.0
+    matrix = np.log1p(matrix) * idf
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    return matrix / np.where(norms == 0, 1.0, norms)

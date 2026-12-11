@@ -90,6 +90,9 @@ class StructuredResult:
 
 # -- daily-quota fallback ----------------------------------------------------
 
+EMBEDDING_PRIMARY = "gemini-embedding-2"
+EMBEDDING_FALLBACK = "gemini-embedding-001"
+
 #: model -> when its daily quota was found spent. Entries expire, so a
 #: long-running server tries the model again after the quota resets.
 _exhausted: dict[str, float] = {}
@@ -178,6 +181,12 @@ class GeminiProvider(LLMProvider):
         self._client: Any = None
         self._client_lock = threading.Lock()
         self.fallbacks = parse_fallbacks(self.settings.model_fallbacks)
+        # Embeddings have their own small daily quota (1,000 texts on the free
+        # tier, about four long analyses). A second embedding model has a
+        # separate one; a .env that predates it still gets the fallback.
+        self.fallbacks.setdefault(EMBEDDING_PRIMARY, EMBEDDING_FALLBACK)
+        #: The embedding model the last ``embed`` call actually used.
+        self.last_embed_model: str | None = None
 
     def resolve_model(self, model: str) -> str:
         """Follow the fallback chain past any model whose daily quota is spent."""
@@ -327,7 +336,25 @@ class GeminiProvider(LLMProvider):
 
         if not texts:
             return []
-        model = model or self.settings.embedding_model
+        model = self.resolve_model(model or self.settings.embedding_model)
+        while True:
+            try:
+                vectors = self._embed_with(model, texts)
+                self.last_embed_model = model
+                return vectors
+            except Exception as exc:
+                if not is_daily_quota(exc):
+                    raise
+                mark_exhausted(model)
+                nxt = self.resolve_model(model)
+                if nxt == model:
+                    raise
+                # Start over: vectors from two models cannot be compared.
+                logger.warning("%s: daily quota exhausted, embedding with %s", model, nxt)
+                model = nxt
+
+    def _embed_with(self, model: str, texts: Sequence[str]) -> list[list[float]]:
+        from google.genai import types
 
         vectors: list[list[float]] = []
         for chunk in _chunks(list(texts), self.EMBED_BATCH):
@@ -336,7 +363,7 @@ class GeminiProvider(LLMProvider):
             ]
 
             def call(contents: Any = contents) -> Any:
-                self.limiter.acquire(model)
+                self.limiter.acquire(model, cost=len(contents))
                 return self.client.models.embed_content(
                     model=model,
                     contents=contents,

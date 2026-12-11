@@ -127,3 +127,19 @@ def test_daily_quota_is_not_retried():
 
 def test_per_minute_quota_is_retried():
     assert is_retryable(QuotaError(GEMINI_429))
+
+
+def test_a_batch_uses_one_slot_per_text():
+    """The free tier counts each text of an embedding batch as a request."""
+    now = [0.0]
+    slept = []
+
+    def sleep(seconds):
+        slept.append(seconds)
+        now[0] += seconds
+
+    limiter = RateLimiter({"emb": 100}, clock=lambda: now[0], sleep=sleep)
+    assert limiter.acquire("emb", cost=64) == 0.0
+    now[0] = 10.0
+    waited = limiter.acquire("emb", cost=64)  # 128 > 100: waits for the first batch to age out
+    assert waited > 0 and now[0] >= 60.0
