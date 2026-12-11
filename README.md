@@ -417,16 +417,20 @@ python -m backend.eval.run --runs 2 --save-dir runs/
 python -m backend.eval.run --from-file runs/run_<id>.json   # re-score, no API calls
 ```
 
-Latest two live runs on the labelled corpus:
+Latest clean live run (11 December 2026, after the time-period merge fix
+below, with the verifier on the stronger model):
 
 | | before verifier | after verifier |
 |---|---|---|
-| Precision | 73–80% | **100%** |
+| Precision | 80% | **100%** |
 | Recall (4 true contradictions) | 100% | **100%** |
-| Traps caught | — | **3 / 3** in both runs |
+| False alarms | 1 | **0** |
+| Traps caught | — | **3 / 3** |
 | Contradiction type correct | | 4 / 4 |
 
-Extraction coverage 96–100% · consensus 2–3 / 3 · unique insights 3 / 3.
+Extraction coverage 96% · consensus 2 / 3 · unique insights 3 / 3. The two
+runs before it scored the same after the verifier (73–80% precision before),
+with 96–100% extraction coverage and 2–3 / 3 consensus.
 
 Honest footnotes: run 2 first scored 80% after the verifier because one
 genuine clash appeared as two cards under two subjects. That was fixed in the
@@ -435,7 +439,7 @@ run's candidates were re-verified to get 100%. The answer key was not touched.
 The verifier ran on the fallback model in both runs, because the stronger
 model's daily quota was spent.
 
-A later live run, uploaded through the web app, lost `GT-X2`: the aligner
+A run in between, uploaded through the web app, lost `GT-X2`: the aligner
 put the 2027 Fed clash and the end-2026 rate trap (`GT-T2`) in one group, and
 the judge's de-duplication merged them, so the verifier downgraded both as
 one timing case. Merges now also require the same time period, in both the
@@ -443,6 +447,12 @@ judge and the post-verify step, with regression tests. The next live run
 confirmed `GT-X2` as DIRECT, but it ran out of free-tier quota part-way
 (Flash-Lite's 500 requests a day), so three groups went unjudged and two
 candidates unverified; the run said so in its warnings rather than failing.
+The clean run above came after the quota reset.
+
+Run time varies with quota: our live runs took between just over 1 minute
+and 7 minutes. The 7-minute run is the one where the verifier got the
+stronger model: the free tier allows it only a few requests a minute, and the
+run waits for them rather than failing.
 
 ---
 
