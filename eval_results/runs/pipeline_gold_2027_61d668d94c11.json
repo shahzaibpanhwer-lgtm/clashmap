@@ -1,0 +1,2886 @@
+{
+  "analysis_id": "61d668d94c11",
+  "status": "COMPLETE",
+  "topic": "gold_2027",
+  "created_at": "2026-12-11T21:02:53.633724Z",
+  "completed_at": "2026-12-11T21:05:08.921824Z",
+  "documents": [
+    {
+      "doc_id": "gold_2027_a",
+      "title": "Precious Metals Outlook 2027",
+      "source_name": "Aurum Capital Research",
+      "published": "2026-01-14",
+      "filename": "gold_2027_a.md",
+      "media_type": "text/markdown",
+      "char_count": 1685,
+      "paragraph_count": 13
+    },
+    {
+      "doc_id": "gold_2027_b",
+      "title": "Gold Strategy Note",
+      "source_name": "Northbridge Research",
+      "published": "2026-03-03",
+      "filename": "gold_2027_b.md",
+      "media_type": "text/markdown",
+      "char_count": 1565,
+      "paragraph_count": 15
+    },
+    {
+      "doc_id": "gold_2027_c",
+      "title": "Commodities Desk Commentary — Gold",
+      "source_name": "Meridian Global Advisors",
+      "published": "2026-06-22",
+      "filename": "gold_2027_c.md",
+      "media_type": "text/markdown",
+      "char_count": 1756,
+      "paragraph_count": 17
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "gold_2027_a_c01",
+      "doc_id": "gold_2027_a",
+      "text": "Gold enters 2027 with the strongest structural bid seen in a decade.",
+      "quote": "Gold enters 2027 with the strongest structural bid we have seen in a decade.",
+      "paragraph_index": 3,
+      "char_start": 122,
+      "char_end": 198,
+      "subject": "gold structural bid",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c02",
+      "doc_id": "gold_2027_a",
+      "text": "Official-sector demand for gold has become programmatic.",
+      "quote": "Official-sector demand has moved from opportunistic to programmatic, and we do not expect that to reverse.",
+      "paragraph_index": 3,
+      "char_start": 199,
+      "char_end": 305,
+      "subject": "official-sector gold demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c03",
+      "doc_id": "gold_2027_a",
+      "text": "Gold will average $3,450/oz in 2027.",
+      "quote": "We forecast gold averaging $3,450/oz in 2027",
+      "paragraph_index": 3,
+      "char_start": 306,
+      "char_end": 350,
+      "subject": "2027 average gold price forecast",
+      "value": 3450.0,
+      "unit": "USD/oz",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 3450.0,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "gold_2027_a_c04",
+      "doc_id": "gold_2027_a",
+      "text": "Gold will reach a year-end peak near $3,700/oz in 2027.",
+      "quote": "with a year-end peak near $3,700/oz.",
+      "paragraph_index": 3,
+      "char_start": 352,
+      "char_end": 388,
+      "subject": "2027 year-end gold price peak",
+      "value": 3700.0,
+      "unit": "USD/oz",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 3700.0,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "gold_2027_a_c05",
+      "doc_id": "gold_2027_a",
+      "text": "The Federal Reserve will cut the funds rate twice in 2027.",
+      "quote": "Our rates team expects the Federal Reserve to cut twice in 2027",
+      "paragraph_index": 5,
+      "char_start": 410,
+      "char_end": 473,
+      "subject": "federal reserve rate cuts",
+      "value": 2.0,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 2.0,
+      "norm_unit": "count"
+    },
+    {
+      "claim_id": "gold_2027_a_c06",
+      "doc_id": "gold_2027_a",
+      "text": "The terminal federal funds rate will be 3.25% in 2027.",
+      "quote": "taking the funds rate to a terminal 3.25%.",
+      "paragraph_index": 5,
+      "char_start": 475,
+      "char_end": 517,
+      "subject": "terminal federal funds rate",
+      "value": 3.25,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 3.25,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_a_c07",
+      "doc_id": "gold_2027_a",
+      "text": "Real yields are expected to fall through the second half of 2027.",
+      "quote": "Real yields should fall through the second half, which has historically been the single most reliable driver of gold returns.",
+      "paragraph_index": 5,
+      "char_start": 518,
+      "char_end": 643,
+      "subject": "real yields",
+      "value": null,
+      "unit": null,
+      "time_ref": "second half 2027",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c08",
+      "doc_id": "gold_2027_a",
+      "text": "The fed funds rate will finish at 4.25% at the end of 2026.",
+      "quote": "For end-2026 we see the fed funds rate finishing at 4.25%.",
+      "paragraph_index": 5,
+      "char_start": 644,
+      "char_end": 702,
+      "subject": "fed funds rate",
+      "value": 4.25,
+      "unit": "%",
+      "time_ref": "end-2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 4.25,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_a_c09",
+      "doc_id": "gold_2027_a",
+      "text": "Central banks added 1,180 tonnes of gold in 2026.",
+      "quote": "Central banks added 1,180 tonnes of gold in 2026",
+      "paragraph_index": 7,
+      "char_start": 731,
+      "char_end": 779,
+      "subject": "central bank gold purchases",
+      "value": 1180.0,
+      "unit": "tonnes",
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 1180.0,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "gold_2027_a_c10",
+      "doc_id": "gold_2027_a",
+      "text": "Central bank gold accumulation will continue through 2027.",
+      "quote": "published reserve targets imply continued accumulation through 2027.",
+      "paragraph_index": 7,
+      "char_start": 945,
+      "char_end": 1013,
+      "subject": "central bank gold accumulation",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c11",
+      "doc_id": "gold_2027_a",
+      "text": "Official-sector buying acts as a price floor for the gold market.",
+      "quote": "We regard official-sector buying as the floor under this market.",
+      "paragraph_index": 7,
+      "char_start": 1014,
+      "char_end": 1078,
+      "subject": "official-sector gold buying",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c12",
+      "doc_id": "gold_2027_a",
+      "text": "ETF inflows turned positive in 2026.",
+      "quote": "ETF inflows turned positive in 2026",
+      "paragraph_index": 9,
+      "char_start": 1133,
+      "char_end": 1168,
+      "subject": "etf inflows",
+      "value": null,
+      "unit": null,
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c13",
+      "doc_id": "gold_2027_a",
+      "text": "ETF inflows are expected to continue into 2027.",
+      "quote": "we expect that recovery to extend into 2027",
+      "paragraph_index": 9,
+      "char_start": 1173,
+      "char_end": 1216,
+      "subject": "etf inflows",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c14",
+      "doc_id": "gold_2027_a",
+      "text": "Mine supply will reach 3,650 tonnes in 2027.",
+      "quote": "Mine supply should reach 3,650 tonnes in 2027.",
+      "paragraph_index": 11,
+      "char_start": 1280,
+      "char_end": 1326,
+      "subject": "mine supply",
+      "value": 3650.0,
+      "unit": "tonnes",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 3650.0,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "gold_2027_a_c15",
+      "doc_id": "gold_2027_a",
+      "text": "Gold mine supply growth is constrained by permitting delays and a thin project pipeline.",
+      "quote": "Growth remains constrained by permitting delays and a thin pipeline of new large-scale projects; we see no meaningful supply response to higher prices before 2029.",
+      "paragraph_index": 11,
+      "char_start": 1327,
+      "char_end": 1490,
+      "subject": "gold mine supply growth",
+      "value": null,
+      "unit": null,
+      "time_ref": "before 2029",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_a_c16",
+      "doc_id": "gold_2027_a",
+      "text": "A proposed 15% export levy on refined gold in Ghana could reduce annual supply by 40 tonnes.",
+      "quote": "A proposed 15% export levy on refined gold in Ghana represents an underappreciated risk to West African output, and could remove up to 40 tonnes of annual supply if enacted in its current form.",
+      "paragraph_index": 12,
+      "char_start": 1492,
+      "char_end": 1685,
+      "subject": "ghana gold export levy",
+      "value": 40.0,
+      "unit": "tonnes",
+      "time_ref": "annual",
+      "conditions": "if enacted in its current form",
+      "stance": "negative",
+      "norm_value": 40.0,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "gold_2027_b_c01",
+      "doc_id": "gold_2027_b",
+      "text": "The firm is constructive on gold prices.",
+      "quote": "We are constructive on gold but well below consensus on price.",
+      "paragraph_index": 3,
+      "char_start": 105,
+      "char_end": 167,
+      "subject": "gold price outlook",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c02",
+      "doc_id": "gold_2027_b",
+      "text": "The 2027 average gold price forecast is $2,900/oz.",
+      "quote": "Our 2027 average gold price forecast is $2,900/oz.",
+      "paragraph_index": 3,
+      "char_start": 168,
+      "char_end": 218,
+      "subject": "2027 average gold price forecast",
+      "value": 2900.0,
+      "unit": "USD/oz",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 2900.0,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "gold_2027_b_c03",
+      "doc_id": "gold_2027_b",
+      "text": "Official-sector gold demand is already reflected in the spot price.",
+      "quote": "Much of the official-sector story is, in our view, already in the spot price",
+      "paragraph_index": 3,
+      "char_start": 219,
+      "char_end": 295,
+      "subject": "official-sector gold demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c04",
+      "doc_id": "gold_2027_b",
+      "text": "Gold market positioning is currently crowded.",
+      "quote": "positioning is crowded.",
+      "paragraph_index": 3,
+      "char_start": 301,
+      "char_end": 324,
+      "subject": "gold market positioning",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c05",
+      "doc_id": "gold_2027_b",
+      "text": "Central banks remain net buyers of gold.",
+      "quote": "We agree that central banks remain net buyers",
+      "paragraph_index": 5,
+      "char_start": 346,
+      "char_end": 391,
+      "subject": "central bank gold purchases",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c06",
+      "doc_id": "gold_2027_b",
+      "text": "Central banks will continue to be net buyers of gold through 2027.",
+      "quote": "expect that to continue through 2027.",
+      "paragraph_index": 5,
+      "char_start": 396,
+      "char_end": 433,
+      "subject": "central bank gold purchases",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c07",
+      "doc_id": "gold_2027_b",
+      "text": "Reserve diversification is a slow-moving flow.",
+      "quote": "reserve diversification is a slow-moving flow",
+      "paragraph_index": 5,
+      "char_start": 493,
+      "char_end": 538,
+      "subject": "reserve diversification",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c08",
+      "doc_id": "gold_2027_b",
+      "text": "The price elasticity of reserve diversification is lower than market models assume.",
+      "quote": "its price elasticity is lower than most models assume.",
+      "paragraph_index": 5,
+      "char_start": 544,
+      "char_end": 598,
+      "subject": "reserve diversification price elasticity",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c09",
+      "doc_id": "gold_2027_b",
+      "text": "Indian jewellery demand will strengthen in 2027.",
+      "quote": "Indian jewellery demand should strengthen in 2027.",
+      "paragraph_index": 7,
+      "char_start": 620,
+      "char_end": 670,
+      "subject": "indian jewellery demand",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c10",
+      "doc_id": "gold_2027_b",
+      "text": "Rural incomes are recovering.",
+      "quote": "Rural incomes are recovering after two good monsoons",
+      "paragraph_index": 7,
+      "char_start": 671,
+      "char_end": 723,
+      "subject": "rural income",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c11",
+      "doc_id": "gold_2027_b",
+      "text": "The festival and wedding calendar is favourable for gold demand.",
+      "quote": "the festival and wedding calendar is unusually favourable.",
+      "paragraph_index": 7,
+      "char_start": 729,
+      "char_end": 787,
+      "subject": "festival and wedding calendar",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c12",
+      "doc_id": "gold_2027_b",
+      "text": "Indian jewellery demand is expected to increase by a high-single-digit percentage in 2027.",
+      "quote": "We look for a high-single-digit percentage increase in tonnage terms.",
+      "paragraph_index": 7,
+      "char_start": 788,
+      "char_end": 857,
+      "subject": "indian jewellery demand",
+      "value": 8.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 8.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_b_c13",
+      "doc_id": "gold_2027_b",
+      "text": "ETF inflows resumed during 2026.",
+      "quote": "ETF inflows resumed during 2026",
+      "paragraph_index": 9,
+      "char_start": 880,
+      "char_end": 911,
+      "subject": "etf gold inflows",
+      "value": null,
+      "unit": null,
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c14",
+      "doc_id": "gold_2027_b",
+      "text": "Modest further ETF additions are expected in 2027.",
+      "quote": "we expect modest further additions in 2027",
+      "paragraph_index": 9,
+      "char_start": 916,
+      "char_end": 958,
+      "subject": "etf gold inflows",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c15",
+      "doc_id": "gold_2027_b",
+      "text": "ETF demand would reverse quickly if the dollar strengthens.",
+      "quote": "ETF demand is procyclical and would reverse quickly on any dollar strength.",
+      "paragraph_index": 9,
+      "char_start": 983,
+      "char_end": 1058,
+      "subject": "etf gold demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": "on any dollar strength",
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c16",
+      "doc_id": "gold_2027_b",
+      "text": "Mine supply is modeled at 3.35kt in 2027.",
+      "quote": "We model 2027 mine supply at 3.35kt.",
+      "paragraph_index": 11,
+      "char_start": 1071,
+      "char_end": 1107,
+      "subject": "2027 mine supply",
+      "value": 3.35,
+      "unit": "kt",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 3350.0,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "gold_2027_b_c17",
+      "doc_id": "gold_2027_b",
+      "text": "Mine supply growth remains constrained.",
+      "quote": "Supply growth remains constrained",
+      "paragraph_index": 11,
+      "char_start": 1108,
+      "char_end": 1141,
+      "subject": "mine supply growth",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c18",
+      "doc_id": "gold_2027_b",
+      "text": "Higher prices will not bring meaningful new output online this decade.",
+      "quote": "higher prices will not bring meaningful new output online this decade.",
+      "paragraph_index": 11,
+      "char_start": 1170,
+      "char_end": 1240,
+      "subject": "mine supply response to price",
+      "value": null,
+      "unit": null,
+      "time_ref": "this decade",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_b_c19",
+      "doc_id": "gold_2027_b",
+      "text": "Gold could test $3,800/oz if the dollar index falls below 95.",
+      "quote": "If the dollar index falls below 95, gold could test $3,800/oz.",
+      "paragraph_index": 13,
+      "char_start": 1256,
+      "char_end": 1318,
+      "subject": "gold price under a weak dollar scenario",
+      "value": 3800.0,
+      "unit": "USD/oz",
+      "time_ref": null,
+      "conditions": "If the dollar index falls below 95",
+      "stance": "positive",
+      "norm_value": 3800.0,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "gold_2027_b_c20",
+      "doc_id": "gold_2027_b",
+      "text": "The gold-silver ratio is expected to compress toward 60.",
+      "quote": "we flag compression in the gold-silver ratio toward 60",
+      "paragraph_index": 14,
+      "char_start": 1427,
+      "char_end": 1481,
+      "subject": "gold-silver ratio",
+      "value": 60.0,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 60.0,
+      "norm_unit": "count"
+    },
+    {
+      "claim_id": "gold_2027_c_c01",
+      "doc_id": "gold_2027_c",
+      "text": "Gold has held up better than rates alone would imply.",
+      "quote": "Gold has held up better than rates alone would imply",
+      "paragraph_index": 3,
+      "char_start": 214,
+      "char_end": 266,
+      "subject": "gold price performance",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c02",
+      "doc_id": "gold_2027_c",
+      "text": "Official-sector demand is the primary driver of gold's performance.",
+      "quote": "Gold has held up better than rates alone would imply, which we attribute almost entirely to official-sector demand.",
+      "paragraph_index": 3,
+      "char_start": 214,
+      "char_end": 329,
+      "subject": "official-sector gold demand",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c03",
+      "doc_id": "gold_2027_c",
+      "text": "The Federal Reserve will hold interest rates through December 2027.",
+      "quote": "We expect no rate cuts in 2027; the Federal Reserve will hold through December.",
+      "paragraph_index": 5,
+      "char_start": 351,
+      "char_end": 430,
+      "subject": "federal reserve interest rate policy",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c04",
+      "doc_id": "gold_2027_c",
+      "text": "Core services inflation is higher than market expectations.",
+      "quote": "Core services inflation has proved stickier than the market expects",
+      "paragraph_index": 5,
+      "char_start": 431,
+      "char_end": 498,
+      "subject": "core services inflation",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c05",
+      "doc_id": "gold_2027_c",
+      "text": "The labour market is resilient.",
+      "quote": "the committee has little incentive to ease into a resilient labour market.",
+      "paragraph_index": 5,
+      "char_start": 504,
+      "char_end": 578,
+      "subject": "labour market",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c06",
+      "doc_id": "gold_2027_c",
+      "text": "The fed funds rate will end 2026 at 3.75%.",
+      "quote": "Following the March cut, we now see the fed funds rate ending 2026 at 3.75%.",
+      "paragraph_index": 6,
+      "char_start": 580,
+      "char_end": 656,
+      "subject": "fed funds rate",
+      "value": 3.75,
+      "unit": "%",
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 3.75,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_c_c07",
+      "doc_id": "gold_2027_c",
+      "text": "The updated projection for the federal reserve interest rate is 4.25%.",
+      "quote": "This replaces our January projection of 4.25%, which was published before the March meeting.",
+      "paragraph_index": 6,
+      "char_start": 657,
+      "char_end": 749,
+      "subject": "federal reserve interest rate",
+      "value": 4.25,
+      "unit": "percent",
+      "time_ref": null,
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 4.25,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_c_c08",
+      "doc_id": "gold_2027_c",
+      "text": "Central bank gold purchases totalled 1.18kt in 2026.",
+      "quote": "Central bank purchases totalled roughly 1.18kt in 2026",
+      "paragraph_index": 8,
+      "char_start": 771,
+      "char_end": 825,
+      "subject": "central bank gold purchases",
+      "value": 1.18,
+      "unit": "kt",
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": 1180.0,
+      "norm_unit": "tonne"
+    },
+    {
+      "claim_id": "gold_2027_c_c09",
+      "doc_id": "gold_2027_c",
+      "text": "Central bank gold purchases are expected to continue at a similar pace in 2027.",
+      "quote": "we expect a similar pace in 2027.",
+      "paragraph_index": 8,
+      "char_start": 831,
+      "char_end": 864,
+      "subject": "central bank gold purchases",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "neutral",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c10",
+      "doc_id": "gold_2027_c",
+      "text": "Structural support for the gold price remains dominant.",
+      "quote": "This remains the dominant structural support for the gold price.",
+      "paragraph_index": 8,
+      "char_start": 865,
+      "char_end": 929,
+      "subject": "gold price",
+      "value": null,
+      "unit": null,
+      "time_ref": null,
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c11",
+      "doc_id": "gold_2027_c",
+      "text": "Indian jewellery demand will weaken in 2027.",
+      "quote": "Indian jewellery demand will weaken in 2027.",
+      "paragraph_index": 10,
+      "char_start": 951,
+      "char_end": 995,
+      "subject": "indian jewellery demand",
+      "value": null,
+      "unit": null,
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c12",
+      "doc_id": "gold_2027_c",
+      "text": "Indian jewellery demand is expected to decline by a mid-single-digit percentage in 2027.",
+      "quote": "we expect a mid-single-digit decline in tonnage.",
+      "paragraph_index": 10,
+      "char_start": 1109,
+      "char_end": 1157,
+      "subject": "indian jewellery demand",
+      "value": 5.0,
+      "unit": "%",
+      "time_ref": "2027",
+      "conditions": null,
+      "stance": "negative",
+      "norm_value": 5.0,
+      "norm_unit": "percent"
+    },
+    {
+      "claim_id": "gold_2027_c_c13",
+      "doc_id": "gold_2027_c",
+      "text": "ETF inflows resumed in 2026.",
+      "quote": "ETF inflows resumed in 2026 after a prolonged period of outflows",
+      "paragraph_index": 12,
+      "char_start": 1180,
+      "char_end": 1244,
+      "subject": "etf gold inflows",
+      "value": null,
+      "unit": null,
+      "time_ref": "2026",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": null,
+      "norm_unit": null
+    },
+    {
+      "claim_id": "gold_2027_c_c14",
+      "doc_id": "gold_2027_c",
+      "text": "Gold retreats toward $2,600/oz by end-2027 if the dollar index holds above 105.",
+      "quote": "Should the dollar index hold above 105, gold is likely to retreat toward $2,600/oz by end-2027.",
+      "paragraph_index": 14,
+      "char_start": 1342,
+      "char_end": 1437,
+      "subject": "gold price under a strong dollar scenario",
+      "value": 2600.0,
+      "unit": "USD/oz",
+      "time_ref": "end-2027",
+      "conditions": "Should the dollar index hold above 105",
+      "stance": "negative",
+      "norm_value": 2600.0,
+      "norm_unit": "usd_per_oz"
+    },
+    {
+      "claim_id": "gold_2027_c_c15",
+      "doc_id": "gold_2027_c",
+      "text": "Recycling supply from Turkey has increased by 90 tonnes over the last twelve months.",
+      "quote": "One underfollowed development is the surge in recycling supply out of Turkey, where high local prices and currency instability have pulled an estimated 90 tonnes of scrap back into the market over twelve months.",
+      "paragraph_index": 16,
+      "char_start": 1545,
+      "char_end": 1756,
+      "subject": "turkish gold recycling supply",
+      "value": 90.0,
+      "unit": "tonnes",
+      "time_ref": "last twelve months",
+      "conditions": null,
+      "stance": "positive",
+      "norm_value": 90.0,
+      "norm_unit": "tonne"
+    }
+  ],
+  "groups": [
+    {
+      "group_id": "g00",
+      "claim_ids": [
+        "gold_2027_a_c01",
+        "gold_2027_c_c10"
+      ],
+      "subject": "structural support for gold",
+      "similarity": 0.7916181063058556,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g01",
+      "claim_ids": [
+        "gold_2027_a_c02",
+        "gold_2027_a_c11",
+        "gold_2027_b_c03",
+        "gold_2027_c_c02"
+      ],
+      "subject": "impact of official-sector gold demand on the market",
+      "similarity": 0.8457099803716095,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g02",
+      "claim_ids": [
+        "gold_2027_a_c03",
+        "gold_2027_b_c02"
+      ],
+      "subject": "2027 average gold price",
+      "similarity": 0.8964618421696287,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g03_gold_2027_a_c04",
+      "claim_ids": [
+        "gold_2027_a_c04"
+      ],
+      "subject": "2027 year-end gold price peak",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g04",
+      "claim_ids": [
+        "gold_2027_a_c05",
+        "gold_2027_c_c03"
+      ],
+      "subject": "federal reserve interest rate policy",
+      "similarity": 0.8238827332719132,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g05",
+      "claim_ids": [
+        "gold_2027_a_c08",
+        "gold_2027_c_c06"
+      ],
+      "subject": "fed funds rate at the end of 2026",
+      "similarity": 0.9290572350469815,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g06_gold_2027_a_c06",
+      "claim_ids": [
+        "gold_2027_a_c06"
+      ],
+      "subject": "terminal federal funds rate",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g07_gold_2027_c_c07",
+      "claim_ids": [
+        "gold_2027_c_c07"
+      ],
+      "subject": "federal reserve interest rate",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g08_gold_2027_a_c07",
+      "claim_ids": [
+        "gold_2027_a_c07"
+      ],
+      "subject": "real yields",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g09",
+      "claim_ids": [
+        "gold_2027_a_c09",
+        "gold_2027_a_c10",
+        "gold_2027_b_c05",
+        "gold_2027_b_c06",
+        "gold_2027_c_c08",
+        "gold_2027_c_c09"
+      ],
+      "subject": "central bank gold purchases",
+      "similarity": 0.8441021257895919,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g10",
+      "claim_ids": [
+        "gold_2027_a_c12",
+        "gold_2027_a_c13",
+        "gold_2027_b_c13",
+        "gold_2027_b_c14",
+        "gold_2027_c_c13"
+      ],
+      "subject": "etf gold inflows",
+      "similarity": 0.8540546539224817,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g11",
+      "claim_ids": [
+        "gold_2027_a_c14",
+        "gold_2027_b_c16"
+      ],
+      "subject": "2027 mine supply",
+      "similarity": 0.898161765091325,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g12",
+      "claim_ids": [
+        "gold_2027_a_c15",
+        "gold_2027_b_c17"
+      ],
+      "subject": "gold mine supply growth constraints",
+      "similarity": 0.8255987793758073,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g13_gold_2027_a_c16",
+      "claim_ids": [
+        "gold_2027_a_c16"
+      ],
+      "subject": "ghana gold export levy",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g14_gold_2027_b_c01",
+      "claim_ids": [
+        "gold_2027_b_c01"
+      ],
+      "subject": "gold price outlook",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g15_gold_2027_b_c04",
+      "claim_ids": [
+        "gold_2027_b_c04"
+      ],
+      "subject": "gold market positioning",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g16_gold_2027_b_c07",
+      "claim_ids": [
+        "gold_2027_b_c07"
+      ],
+      "subject": "reserve diversification",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g17_gold_2027_b_c08",
+      "claim_ids": [
+        "gold_2027_b_c08"
+      ],
+      "subject": "reserve diversification price elasticity",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g18",
+      "claim_ids": [
+        "gold_2027_b_c09",
+        "gold_2027_b_c12",
+        "gold_2027_c_c11",
+        "gold_2027_c_c12"
+      ],
+      "subject": "indian jewellery demand in 2027",
+      "similarity": 0.940319225848843,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g19_gold_2027_b_c10",
+      "claim_ids": [
+        "gold_2027_b_c10"
+      ],
+      "subject": "rural income",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g20_gold_2027_b_c11",
+      "claim_ids": [
+        "gold_2027_b_c11"
+      ],
+      "subject": "festival and wedding calendar",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g21_gold_2027_b_c15",
+      "claim_ids": [
+        "gold_2027_b_c15"
+      ],
+      "subject": "etf gold demand",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g22_gold_2027_b_c18",
+      "claim_ids": [
+        "gold_2027_b_c18"
+      ],
+      "subject": "mine supply response to price",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g23",
+      "claim_ids": [
+        "gold_2027_b_c19",
+        "gold_2027_c_c14"
+      ],
+      "subject": "gold price sensitivity to the dollar index",
+      "similarity": 0.7874219792951214,
+      "confirmed_by_llm": true
+    },
+    {
+      "group_id": "g24_gold_2027_b_c20",
+      "claim_ids": [
+        "gold_2027_b_c20"
+      ],
+      "subject": "gold-silver ratio",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g25_gold_2027_c_c01",
+      "claim_ids": [
+        "gold_2027_c_c01"
+      ],
+      "subject": "gold price performance",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g26_gold_2027_c_c04",
+      "claim_ids": [
+        "gold_2027_c_c04"
+      ],
+      "subject": "core services inflation",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g27_gold_2027_c_c05",
+      "claim_ids": [
+        "gold_2027_c_c05"
+      ],
+      "subject": "labour market",
+      "similarity": null,
+      "confirmed_by_llm": false
+    },
+    {
+      "group_id": "g28_gold_2027_c_c15",
+      "claim_ids": [
+        "gold_2027_c_c15"
+      ],
+      "subject": "turkish gold recycling supply",
+      "similarity": null,
+      "confirmed_by_llm": false
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "g00_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "structural support for gold",
+      "claim_ids": [
+        "gold_2027_a_c01",
+        "gold_2027_c_c10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c01",
+          "doc_id": "gold_2027_a",
+          "quote": "Gold enters 2027 with the strongest structural bid we have seen in a decade.",
+          "paragraph_index": 3,
+          "char_start": 122,
+          "char_end": 198
+        },
+        {
+          "claim_id": "gold_2027_c_c10",
+          "doc_id": "gold_2027_c",
+          "quote": "This remains the dominant structural support for the gold price.",
+          "paragraph_index": 8,
+          "char_start": 865,
+          "char_end": 929
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Both Aurum Capital Research and Meridian Global Advisors characterize the structural support for gold as exceptionally strong or dominant, indicating a consistent bullish outlook on the metal's structural foundation.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g01_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "impact of official-sector gold demand on the market",
+      "claim_ids": [
+        "gold_2027_a_c11",
+        "gold_2027_b_c03",
+        "gold_2027_c_c02"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c11",
+          "doc_id": "gold_2027_a",
+          "quote": "We regard official-sector buying as the floor under this market.",
+          "paragraph_index": 7,
+          "char_start": 1014,
+          "char_end": 1078
+        },
+        {
+          "claim_id": "gold_2027_b_c03",
+          "doc_id": "gold_2027_b",
+          "quote": "Much of the official-sector story is, in our view, already in the spot price",
+          "paragraph_index": 3,
+          "char_start": 219,
+          "char_end": 295
+        },
+        {
+          "claim_id": "gold_2027_c_c02",
+          "doc_id": "gold_2027_c",
+          "quote": "Gold has held up better than rates alone would imply, which we attribute almost entirely to official-sector demand.",
+          "paragraph_index": 3,
+          "char_start": 214,
+          "char_end": 329
+        }
+      ],
+      "confidence": 0.9,
+      "rationale": "There is a fundamental disagreement regarding the market impact of official-sector demand. While gold_2027_a and gold_2027_c view this demand as a foundational support or primary driver of gold's performance, gold_2027_b argues that this influence is already fully priced into the market, suggesting a more limited future impact.",
+      "verifier_status": "REJECTED",
+      "verifier_reason": "The claims represent different analytical perspectives on market pricing rather than a factual contradiction. One source views official demand as a structural floor, while another suggests that the impact is already reflected in current prices; these are subjective market assessments that can coexist.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.85,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g02_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 average gold price",
+      "claim_ids": [
+        "gold_2027_a_c03",
+        "gold_2027_b_c02"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c03",
+          "doc_id": "gold_2027_a",
+          "quote": "We forecast gold averaging $3,450/oz in 2027",
+          "paragraph_index": 3,
+          "char_start": 306,
+          "char_end": 350
+        },
+        {
+          "claim_id": "gold_2027_b_c02",
+          "doc_id": "gold_2027_b",
+          "quote": "Our 2027 average gold price forecast is $2,900/oz.",
+          "paragraph_index": 3,
+          "char_start": 168,
+          "char_end": 218
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research and Northbridge Research provide significantly different numerical forecasts for the average price of gold in 2027, with values of $3,450/oz and $2,900/oz respectively.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Both sources provide explicit, unconditional forecasts for the same metric (average gold price in 2027) that differ significantly. The newer report does not cite a specific new development as the reason for its lower forecast, but simply presents a different house view.",
+      "original_contradiction_type": null,
+      "original_confidence": 1.0,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g03_gold_2027_a_c04_u_gold_2027_a_c04",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "2027 year-end gold price peak",
+      "claim_ids": [
+        "gold_2027_a_c04"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c04",
+          "doc_id": "gold_2027_a",
+          "quote": "with a year-end peak near $3,700/oz.",
+          "paragraph_index": 3,
+          "char_start": 352,
+          "char_end": 388
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Aurum Capital Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g04_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "federal reserve interest rate policy",
+      "claim_ids": [
+        "gold_2027_a_c05",
+        "gold_2027_c_c03"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c05",
+          "doc_id": "gold_2027_a",
+          "quote": "Our rates team expects the Federal Reserve to cut twice in 2027",
+          "paragraph_index": 5,
+          "char_start": 410,
+          "char_end": 473
+        },
+        {
+          "claim_id": "gold_2027_c_c03",
+          "doc_id": "gold_2027_c",
+          "quote": "We expect no rate cuts in 2027; the Federal Reserve will hold through December.",
+          "paragraph_index": 5,
+          "char_start": 351,
+          "char_end": 430
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research (gold_2027_a) predicts two interest rate cuts in 2027, while Meridian Global Advisors (gold_2027_c) explicitly expects no rate cuts and a hold through December 2027.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "The sources provide mutually exclusive forecasts for Federal Reserve interest rate cuts in 2027. The newer source explicitly updates its outlook following the March 2026 policy meeting, whereas the older source was published in January 2026 and could not account for subsequent economic data or policy shifts.",
+      "original_contradiction_type": null,
+      "original_confidence": 1.0,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g05_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "subject": "fed funds rate at the end of 2026",
+      "claim_ids": [
+        "gold_2027_a_c08",
+        "gold_2027_c_c06"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c08",
+          "doc_id": "gold_2027_a",
+          "quote": "For end-2026 we see the fed funds rate finishing at 4.25%.",
+          "paragraph_index": 5,
+          "char_start": 644,
+          "char_end": 702
+        },
+        {
+          "claim_id": "gold_2027_c_c06",
+          "doc_id": "gold_2027_c",
+          "quote": "Following the March cut, we now see the fed funds rate ending 2026 at 3.75%.",
+          "paragraph_index": 6,
+          "char_start": 580,
+          "char_end": 656
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research (gold_2027_a) projects the fed funds rate at 4.25% for the end of 2026, while Meridian Global Advisors (gold_2027_c) projects a lower rate of 3.75% for the same period.",
+      "verifier_status": "DOWNGRADED",
+      "verifier_reason": "The sources provide different projections for the same metric at the same time. The newer source explicitly updates its previous forecast based on the March interest rate cut, rendering the older figure obsolete.",
+      "original_contradiction_type": "NUMERIC",
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g06_gold_2027_a_c06_u_gold_2027_a_c06",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "terminal federal funds rate",
+      "claim_ids": [
+        "gold_2027_a_c06"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c06",
+          "doc_id": "gold_2027_a",
+          "quote": "taking the funds rate to a terminal 3.25%.",
+          "paragraph_index": 5,
+          "char_start": 475,
+          "char_end": 517
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Aurum Capital Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g07_gold_2027_c_c07_u_gold_2027_c_c07",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "federal reserve interest rate",
+      "claim_ids": [
+        "gold_2027_c_c07"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_c_c07",
+          "doc_id": "gold_2027_c",
+          "quote": "This replaces our January projection of 4.25%, which was published before the March meeting.",
+          "paragraph_index": 6,
+          "char_start": 657,
+          "char_end": 749
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Meridian Global Advisors addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g08_gold_2027_a_c07_u_gold_2027_a_c07",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "real yields",
+      "claim_ids": [
+        "gold_2027_a_c07"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c07",
+          "doc_id": "gold_2027_a",
+          "quote": "Real yields should fall through the second half, which has historically been the single most reliable driver of gold returns.",
+          "paragraph_index": 5,
+          "char_start": 518,
+          "char_end": 643
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Aurum Capital Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g09_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "central bank gold purchases",
+      "claim_ids": [
+        "gold_2027_a_c09",
+        "gold_2027_c_c08"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c09",
+          "doc_id": "gold_2027_a",
+          "quote": "Central banks added 1,180 tonnes of gold in 2026",
+          "paragraph_index": 7,
+          "char_start": 731,
+          "char_end": 779
+        },
+        {
+          "claim_id": "gold_2027_c_c08",
+          "doc_id": "gold_2027_c",
+          "quote": "Central bank purchases totalled roughly 1.18kt in 2026",
+          "paragraph_index": 8,
+          "char_start": 771,
+          "char_end": 825
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research and Meridian Global Advisors both report that central bank gold purchases in 2026 amounted to 1,180 tonnes (1.18kt).",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g09_f2",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "central bank gold purchases",
+      "claim_ids": [
+        "gold_2027_a_c10",
+        "gold_2027_b_c06",
+        "gold_2027_c_c09"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c10",
+          "doc_id": "gold_2027_a",
+          "quote": "published reserve targets imply continued accumulation through 2027.",
+          "paragraph_index": 7,
+          "char_start": 945,
+          "char_end": 1013
+        },
+        {
+          "claim_id": "gold_2027_b_c06",
+          "doc_id": "gold_2027_b",
+          "quote": "expect that to continue through 2027.",
+          "paragraph_index": 5,
+          "char_start": 396,
+          "char_end": 433
+        },
+        {
+          "claim_id": "gold_2027_c_c09",
+          "doc_id": "gold_2027_c",
+          "quote": "we expect a similar pace in 2027.",
+          "paragraph_index": 8,
+          "char_start": 831,
+          "char_end": 864
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "All three sources agree that central bank gold accumulation or net buying is expected to continue through 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g09_f3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "central bank gold purchases",
+      "claim_ids": [
+        "gold_2027_a_c09",
+        "gold_2027_b_c05"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c09",
+          "doc_id": "gold_2027_a",
+          "quote": "Central banks added 1,180 tonnes of gold in 2026",
+          "paragraph_index": 7,
+          "char_start": 731,
+          "char_end": 779
+        },
+        {
+          "claim_id": "gold_2027_b_c05",
+          "doc_id": "gold_2027_b",
+          "quote": "We agree that central banks remain net buyers",
+          "paragraph_index": 5,
+          "char_start": 346,
+          "char_end": 391
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Aurum Capital Research's report of specific 2026 purchase volumes is consistent with Northbridge Research's broader observation that central banks remain net buyers.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g10_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "etf gold inflows",
+      "claim_ids": [
+        "gold_2027_a_c12",
+        "gold_2027_b_c13",
+        "gold_2027_c_c13"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c12",
+          "doc_id": "gold_2027_a",
+          "quote": "ETF inflows turned positive in 2026",
+          "paragraph_index": 9,
+          "char_start": 1133,
+          "char_end": 1168
+        },
+        {
+          "claim_id": "gold_2027_b_c13",
+          "doc_id": "gold_2027_b",
+          "quote": "ETF inflows resumed during 2026",
+          "paragraph_index": 9,
+          "char_start": 880,
+          "char_end": 911
+        },
+        {
+          "claim_id": "gold_2027_c_c13",
+          "doc_id": "gold_2027_c",
+          "quote": "ETF inflows resumed in 2026 after a prolonged period of outflows",
+          "paragraph_index": 12,
+          "char_start": 1180,
+          "char_end": 1244
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research, Northbridge Research, and Meridian Global Advisors all consistently report that gold ETF inflows resumed or turned positive during 2026.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g10_f2",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "etf inflows",
+      "claim_ids": [
+        "gold_2027_a_c13",
+        "gold_2027_b_c14"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c13",
+          "doc_id": "gold_2027_a",
+          "quote": "we expect that recovery to extend into 2027",
+          "paragraph_index": 9,
+          "char_start": 1173,
+          "char_end": 1216
+        },
+        {
+          "claim_id": "gold_2027_b_c14",
+          "doc_id": "gold_2027_b",
+          "quote": "we expect modest further additions in 2027",
+          "paragraph_index": 9,
+          "char_start": 916,
+          "char_end": 958
+        }
+      ],
+      "confidence": 0.95,
+      "rationale": "Aurum Capital Research and Northbridge Research both project that the trend of ETF inflows will continue into 2027.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g11_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "subject": "2027 mine supply",
+      "claim_ids": [
+        "gold_2027_a_c14",
+        "gold_2027_b_c16"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c14",
+          "doc_id": "gold_2027_a",
+          "quote": "Mine supply should reach 3,650 tonnes in 2027.",
+          "paragraph_index": 11,
+          "char_start": 1280,
+          "char_end": 1326
+        },
+        {
+          "claim_id": "gold_2027_b_c16",
+          "doc_id": "gold_2027_b",
+          "quote": "We model 2027 mine supply at 3.35kt.",
+          "paragraph_index": 11,
+          "char_start": 1071,
+          "char_end": 1107
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Aurum Capital Research projects 3,650 tonnes of mine supply in 2027, while Northbridge Research models the supply at 3,350 tonnes (3.35kt) for the same year, representing a significant numerical discrepancy.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "Both sources provide a specific point estimate for global mine supply in 2027 without citing differing conditions or specific intervening events, resulting in a direct numerical discrepancy of 300 tonnes.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g12_f1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "subject": "gold mine supply growth constraints",
+      "claim_ids": [
+        "gold_2027_a_c15",
+        "gold_2027_b_c17"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c15",
+          "doc_id": "gold_2027_a",
+          "quote": "Growth remains constrained by permitting delays and a thin pipeline of new large-scale projects; we see no meaningful supply response to higher prices before 2029.",
+          "paragraph_index": 11,
+          "char_start": 1327,
+          "char_end": 1490
+        },
+        {
+          "claim_id": "gold_2027_b_c17",
+          "doc_id": "gold_2027_b",
+          "quote": "Supply growth remains constrained",
+          "paragraph_index": 11,
+          "char_start": 1108,
+          "char_end": 1141
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Both Aurum Capital Research and Northbridge Research agree that gold mine supply growth is currently constrained.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g13_gold_2027_a_c16_u_gold_2027_a_c16",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "ghana gold export levy",
+      "claim_ids": [
+        "gold_2027_a_c16"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_a_c16",
+          "doc_id": "gold_2027_a",
+          "quote": "A proposed 15% export levy on refined gold in Ghana represents an underappreciated risk to West African output, and could remove up to 40 tonnes of annual supply if enacted in its current form.",
+          "paragraph_index": 12,
+          "char_start": 1492,
+          "char_end": 1685
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Aurum Capital Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g14_gold_2027_b_c01_u_gold_2027_b_c01",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "gold price outlook",
+      "claim_ids": [
+        "gold_2027_b_c01"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c01",
+          "doc_id": "gold_2027_b",
+          "quote": "We are constructive on gold but well below consensus on price.",
+          "paragraph_index": 3,
+          "char_start": 105,
+          "char_end": 167
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g15_gold_2027_b_c04_u_gold_2027_b_c04",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "gold market positioning",
+      "claim_ids": [
+        "gold_2027_b_c04"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c04",
+          "doc_id": "gold_2027_b",
+          "quote": "positioning is crowded.",
+          "paragraph_index": 3,
+          "char_start": 301,
+          "char_end": 324
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g16_gold_2027_b_c07_u_gold_2027_b_c07",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "reserve diversification",
+      "claim_ids": [
+        "gold_2027_b_c07"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c07",
+          "doc_id": "gold_2027_b",
+          "quote": "reserve diversification is a slow-moving flow",
+          "paragraph_index": 5,
+          "char_start": 493,
+          "char_end": 538
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g17_gold_2027_b_c08_u_gold_2027_b_c08",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "reserve diversification price elasticity",
+      "claim_ids": [
+        "gold_2027_b_c08"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c08",
+          "doc_id": "gold_2027_b",
+          "quote": "its price elasticity is lower than most models assume.",
+          "paragraph_index": 5,
+          "char_start": 544,
+          "char_end": 598
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g18_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "subject": "indian jewellery demand",
+      "claim_ids": [
+        "gold_2027_b_c09",
+        "gold_2027_c_c11",
+        "gold_2027_b_c12",
+        "gold_2027_c_c12"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c09",
+          "doc_id": "gold_2027_b",
+          "quote": "Indian jewellery demand should strengthen in 2027.",
+          "paragraph_index": 7,
+          "char_start": 620,
+          "char_end": 670
+        },
+        {
+          "claim_id": "gold_2027_b_c12",
+          "doc_id": "gold_2027_b",
+          "quote": "We look for a high-single-digit percentage increase in tonnage terms.",
+          "paragraph_index": 7,
+          "char_start": 788,
+          "char_end": 857
+        },
+        {
+          "claim_id": "gold_2027_c_c11",
+          "doc_id": "gold_2027_c",
+          "quote": "Indian jewellery demand will weaken in 2027.",
+          "paragraph_index": 10,
+          "char_start": 951,
+          "char_end": 995
+        },
+        {
+          "claim_id": "gold_2027_c_c12",
+          "doc_id": "gold_2027_c",
+          "quote": "we expect a mid-single-digit decline in tonnage.",
+          "paragraph_index": 10,
+          "char_start": 1109,
+          "char_end": 1157
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Northbridge Research (gold_2027_b) predicts that Indian jewellery demand will strengthen in 2027, while Meridian Global Advisors (gold_2027_c) explicitly states that demand will weaken. Also: The sources provide conflicting quantitative projections for 2027, with Northbridge Research expecting a high-single-digit percentage increase and Meridian Global Advisors expecting a mid-single-digit decline.",
+      "verifier_status": "CONFIRMED",
+      "verifier_reason": "The sources provide mutually exclusive forecasts for Indian jewellery demand in 2027, with one predicting a high-single-digit increase and the other a mid-single-digit decline. These are direct contradictions regarding the same metric for the same period.",
+      "original_contradiction_type": null,
+      "original_confidence": 1.0,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g19_gold_2027_b_c10_u_gold_2027_b_c10",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "rural income",
+      "claim_ids": [
+        "gold_2027_b_c10"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c10",
+          "doc_id": "gold_2027_b",
+          "quote": "Rural incomes are recovering after two good monsoons",
+          "paragraph_index": 7,
+          "char_start": 671,
+          "char_end": 723
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g20_gold_2027_b_c11_u_gold_2027_b_c11",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "festival and wedding calendar",
+      "claim_ids": [
+        "gold_2027_b_c11"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c11",
+          "doc_id": "gold_2027_b",
+          "quote": "the festival and wedding calendar is unusually favourable.",
+          "paragraph_index": 7,
+          "char_start": 729,
+          "char_end": 787
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g21_gold_2027_b_c15_u_gold_2027_b_c15",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "etf gold demand",
+      "claim_ids": [
+        "gold_2027_b_c15"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c15",
+          "doc_id": "gold_2027_b",
+          "quote": "ETF demand is procyclical and would reverse quickly on any dollar strength.",
+          "paragraph_index": 9,
+          "char_start": 983,
+          "char_end": 1058
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g22_gold_2027_b_c18_u_gold_2027_b_c18",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "mine supply response to price",
+      "claim_ids": [
+        "gold_2027_b_c18"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c18",
+          "doc_id": "gold_2027_b",
+          "quote": "higher prices will not bring meaningful new output online this decade.",
+          "paragraph_index": 11,
+          "char_start": 1170,
+          "char_end": 1240
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g23_f1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "CONDITIONAL",
+      "subject": "gold price sensitivity to the dollar index",
+      "claim_ids": [
+        "gold_2027_b_c19",
+        "gold_2027_c_c14"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c19",
+          "doc_id": "gold_2027_b",
+          "quote": "If the dollar index falls below 95, gold could test $3,800/oz.",
+          "paragraph_index": 13,
+          "char_start": 1256,
+          "char_end": 1318
+        },
+        {
+          "claim_id": "gold_2027_c_c14",
+          "doc_id": "gold_2027_c",
+          "quote": "Should the dollar index hold above 105, gold is likely to retreat toward $2,600/oz by end-2027.",
+          "paragraph_index": 14,
+          "char_start": 1342,
+          "char_end": 1437
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "The sources provide different price projections for gold based on distinct, non-overlapping conditions for the dollar index. Northbridge Research (gold_2027_b) projects a price increase if the dollar index falls below 95, while Meridian Global Advisors (gold_2027_c) projects a price retreat if the dollar index remains above 105.",
+      "verifier_status": "DOWNGRADED",
+      "verifier_reason": "The claims describe gold price outcomes under mutually exclusive conditions for the dollar index (below 95 versus above 105). Because the scenarios are distinct, both projections can be true simultaneously.",
+      "original_contradiction_type": null,
+      "original_confidence": 0.95,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g24_gold_2027_b_c20_u_gold_2027_b_c20",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "gold-silver ratio",
+      "claim_ids": [
+        "gold_2027_b_c20"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_b_c20",
+          "doc_id": "gold_2027_b",
+          "quote": "we flag compression in the gold-silver ratio toward 60",
+          "paragraph_index": 14,
+          "char_start": 1427,
+          "char_end": 1481
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Northbridge Research addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g25_gold_2027_c_c01_u_gold_2027_c_c01",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "gold price performance",
+      "claim_ids": [
+        "gold_2027_c_c01"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_c_c01",
+          "doc_id": "gold_2027_c",
+          "quote": "Gold has held up better than rates alone would imply",
+          "paragraph_index": 3,
+          "char_start": 214,
+          "char_end": 266
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Meridian Global Advisors addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g26_gold_2027_c_c04_u_gold_2027_c_c04",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "core services inflation",
+      "claim_ids": [
+        "gold_2027_c_c04"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_c_c04",
+          "doc_id": "gold_2027_c",
+          "quote": "Core services inflation has proved stickier than the market expects",
+          "paragraph_index": 5,
+          "char_start": 431,
+          "char_end": 498
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Meridian Global Advisors addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g27_gold_2027_c_c05_u_gold_2027_c_c05",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "labour market",
+      "claim_ids": [
+        "gold_2027_c_c05"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_c_c05",
+          "doc_id": "gold_2027_c",
+          "quote": "the committee has little incentive to ease into a resilient labour market.",
+          "paragraph_index": 5,
+          "char_start": 504,
+          "char_end": 578
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Meridian Global Advisors addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    },
+    {
+      "finding_id": "g28_gold_2027_c_c15_u_gold_2027_c_c15",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "subject": "turkish gold recycling supply",
+      "claim_ids": [
+        "gold_2027_c_c15"
+      ],
+      "evidence": [
+        {
+          "claim_id": "gold_2027_c_c15",
+          "doc_id": "gold_2027_c",
+          "quote": "One underfollowed development is the surge in recycling supply out of Turkey, where high local prices and currency instability have pulled an estimated 90 tonnes of scrap back into the market over twelve months.",
+          "paragraph_index": 16,
+          "char_start": 1545,
+          "char_end": 1756
+        }
+      ],
+      "confidence": 1.0,
+      "rationale": "Only Meridian Global Advisors addresses this; no other source makes a comparable claim.",
+      "verifier_status": "NOT_CHECKED",
+      "verifier_reason": null,
+      "original_contradiction_type": null,
+      "original_confidence": null,
+      "verifier_trail": []
+    }
+  ],
+  "executive_summary": "Analysts face significant uncertainty regarding 2027 gold price forecasts, with Aurum Capital Research projecting $3,450/oz while Northbridge Research anticipates a lower $2,900/oz. Disagreements also persist regarding Federal Reserve policy, as Aurum expects two rate cuts in 2027, whereas Meridian Global Advisors forecasts no cuts due to a resilient labor market. Despite these differences, there is broad consensus across Aurum, Northbridge, and Meridian that structural support for gold remains strong and that central bank accumulation will continue through 2027. While some projections for the 2026 fed funds rate differ, these are not true disagreements as Meridian updated its outlook following the March 2026 policy meeting.",
+  "takeaways": [
+    {
+      "takeaway_id": "t1",
+      "text": "Incorporate the $2,900 to $3,450/oz range into 2027 gold price models, as Aurum Capital Research and Northbridge Research offer conflicting forecasts.",
+      "rank": 1,
+      "importance": 1.0,
+      "finding_ids": [
+        "g02_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t2",
+      "text": "Monitor Federal Reserve policy closely, as Aurum Capital Research and Meridian Global Advisors hold mutually exclusive views on the necessity of rate cuts in 2027.",
+      "rank": 2,
+      "importance": 0.95,
+      "finding_ids": [
+        "g04_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t3",
+      "text": "Account for divergent outlooks on Indian jewellery demand, where Northbridge Research expects growth while Meridian Global Advisors forecasts a decline.",
+      "rank": 3,
+      "importance": 0.85,
+      "finding_ids": [
+        "g18_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t4",
+      "text": "Factor in the 300-tonne discrepancy in 2027 mine supply projections between Aurum Capital Research and Northbridge Research.",
+      "rank": 4,
+      "importance": 0.8,
+      "finding_ids": [
+        "g11_f1"
+      ]
+    },
+    {
+      "takeaway_id": "t5",
+      "text": "Base long-term strategies on the consensus among all three sources that central bank gold accumulation and structural market support will persist through 2027.",
+      "rank": 5,
+      "importance": 0.75,
+      "finding_ids": [
+        "g00_f1",
+        "g09_f2",
+        "g09_f3"
+      ]
+    },
+    {
+      "takeaway_id": "t6",
+      "text": "Recognize that gold ETF inflows, which resumed in 2026, are expected by Aurum Capital Research and Northbridge Research to continue into 2027.",
+      "rank": 6,
+      "importance": 0.7,
+      "finding_ids": [
+        "g10_f1",
+        "g10_f2"
+      ]
+    }
+  ],
+  "matrix": [
+    {
+      "row_id": "r1",
+      "finding_id": "g02_f1",
+      "subject": "2027 average gold price",
+      "verdict": "contradiction",
+      "contradiction_type": "NUMERIC",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c03"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c02"
+        ]
+      }
+    },
+    {
+      "row_id": "r2",
+      "finding_id": "g04_f1",
+      "subject": "federal reserve interest rate policy",
+      "verdict": "contradiction",
+      "contradiction_type": "DIRECT",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c05"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c03"
+        ]
+      }
+    },
+    {
+      "row_id": "r3",
+      "finding_id": "g11_f1",
+      "subject": "2027 mine supply",
+      "verdict": "contradiction",
+      "contradiction_type": "NUMERIC",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c14"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c16"
+        ]
+      }
+    },
+    {
+      "row_id": "r4",
+      "finding_id": "g18_f1",
+      "subject": "indian jewellery demand",
+      "verdict": "contradiction",
+      "contradiction_type": "DIRECT",
+      "verifier_status": "CONFIRMED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c09",
+          "gold_2027_b_c12"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c11",
+          "gold_2027_c_c12"
+        ]
+      }
+    },
+    {
+      "row_id": "r5",
+      "finding_id": "g05_f1",
+      "subject": "fed funds rate at the end of 2026",
+      "verdict": "explained",
+      "contradiction_type": "TEMPORAL",
+      "verifier_status": "DOWNGRADED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c08"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c06"
+        ]
+      }
+    },
+    {
+      "row_id": "r6",
+      "finding_id": "g23_f1",
+      "subject": "gold price sensitivity to the dollar index",
+      "verdict": "explained",
+      "contradiction_type": "CONDITIONAL",
+      "verifier_status": "DOWNGRADED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c19"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c14"
+        ]
+      }
+    },
+    {
+      "row_id": "r7",
+      "finding_id": "g09_f1",
+      "subject": "central bank gold purchases",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c09"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c08"
+        ]
+      }
+    },
+    {
+      "row_id": "r8",
+      "finding_id": "g10_f1",
+      "subject": "etf gold inflows",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c12"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c13"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c13"
+        ]
+      }
+    },
+    {
+      "row_id": "r9",
+      "finding_id": "g12_f1",
+      "subject": "gold mine supply growth constraints",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c15"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c17"
+        ]
+      }
+    },
+    {
+      "row_id": "r10",
+      "finding_id": "g00_f1",
+      "subject": "structural support for gold",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c01"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c10"
+        ]
+      }
+    },
+    {
+      "row_id": "r11",
+      "finding_id": "g09_f2",
+      "subject": "central bank gold purchases",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c10"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c06"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c09"
+        ]
+      }
+    },
+    {
+      "row_id": "r12",
+      "finding_id": "g09_f3",
+      "subject": "central bank gold purchases",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c09"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c05"
+        ]
+      }
+    },
+    {
+      "row_id": "r13",
+      "finding_id": "g10_f2",
+      "subject": "etf inflows",
+      "verdict": "consensus",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c13"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c14"
+        ]
+      }
+    },
+    {
+      "row_id": "r14",
+      "finding_id": "g03_gold_2027_a_c04_u_gold_2027_a_c04",
+      "subject": "2027 year-end gold price peak",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c04"
+        ]
+      }
+    },
+    {
+      "row_id": "r15",
+      "finding_id": "g06_gold_2027_a_c06_u_gold_2027_a_c06",
+      "subject": "terminal federal funds rate",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c06"
+        ]
+      }
+    },
+    {
+      "row_id": "r16",
+      "finding_id": "g07_gold_2027_c_c07_u_gold_2027_c_c07",
+      "subject": "federal reserve interest rate",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_c": [
+          "gold_2027_c_c07"
+        ]
+      }
+    },
+    {
+      "row_id": "r17",
+      "finding_id": "g08_gold_2027_a_c07_u_gold_2027_a_c07",
+      "subject": "real yields",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c07"
+        ]
+      }
+    },
+    {
+      "row_id": "r18",
+      "finding_id": "g13_gold_2027_a_c16_u_gold_2027_a_c16",
+      "subject": "ghana gold export levy",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c16"
+        ]
+      }
+    },
+    {
+      "row_id": "r19",
+      "finding_id": "g14_gold_2027_b_c01_u_gold_2027_b_c01",
+      "subject": "gold price outlook",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c01"
+        ]
+      }
+    },
+    {
+      "row_id": "r20",
+      "finding_id": "g15_gold_2027_b_c04_u_gold_2027_b_c04",
+      "subject": "gold market positioning",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c04"
+        ]
+      }
+    },
+    {
+      "row_id": "r21",
+      "finding_id": "g16_gold_2027_b_c07_u_gold_2027_b_c07",
+      "subject": "reserve diversification",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c07"
+        ]
+      }
+    },
+    {
+      "row_id": "r22",
+      "finding_id": "g17_gold_2027_b_c08_u_gold_2027_b_c08",
+      "subject": "reserve diversification price elasticity",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c08"
+        ]
+      }
+    },
+    {
+      "row_id": "r23",
+      "finding_id": "g19_gold_2027_b_c10_u_gold_2027_b_c10",
+      "subject": "rural income",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c10"
+        ]
+      }
+    },
+    {
+      "row_id": "r24",
+      "finding_id": "g20_gold_2027_b_c11_u_gold_2027_b_c11",
+      "subject": "festival and wedding calendar",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c11"
+        ]
+      }
+    },
+    {
+      "row_id": "r25",
+      "finding_id": "g21_gold_2027_b_c15_u_gold_2027_b_c15",
+      "subject": "etf gold demand",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c15"
+        ]
+      }
+    },
+    {
+      "row_id": "r26",
+      "finding_id": "g22_gold_2027_b_c18_u_gold_2027_b_c18",
+      "subject": "mine supply response to price",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c18"
+        ]
+      }
+    },
+    {
+      "row_id": "r27",
+      "finding_id": "g24_gold_2027_b_c20_u_gold_2027_b_c20",
+      "subject": "gold-silver ratio",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_b": [
+          "gold_2027_b_c20"
+        ]
+      }
+    },
+    {
+      "row_id": "r28",
+      "finding_id": "g25_gold_2027_c_c01_u_gold_2027_c_c01",
+      "subject": "gold price performance",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_c": [
+          "gold_2027_c_c01"
+        ]
+      }
+    },
+    {
+      "row_id": "r29",
+      "finding_id": "g26_gold_2027_c_c04_u_gold_2027_c_c04",
+      "subject": "core services inflation",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_c": [
+          "gold_2027_c_c04"
+        ]
+      }
+    },
+    {
+      "row_id": "r30",
+      "finding_id": "g27_gold_2027_c_c05_u_gold_2027_c_c05",
+      "subject": "labour market",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_c": [
+          "gold_2027_c_c05"
+        ]
+      }
+    },
+    {
+      "row_id": "r31",
+      "finding_id": "g28_gold_2027_c_c15_u_gold_2027_c_c15",
+      "subject": "turkish gold recycling supply",
+      "verdict": "unique",
+      "contradiction_type": null,
+      "verifier_status": "NOT_CHECKED",
+      "cells": {
+        "gold_2027_c": [
+          "gold_2027_c_c15"
+        ]
+      }
+    },
+    {
+      "row_id": "r32",
+      "finding_id": "g01_f1",
+      "subject": "impact of official-sector gold demand on the market",
+      "verdict": "rejected",
+      "contradiction_type": "DIRECT",
+      "verifier_status": "REJECTED",
+      "cells": {
+        "gold_2027_a": [
+          "gold_2027_a_c11"
+        ],
+        "gold_2027_b": [
+          "gold_2027_b_c03"
+        ],
+        "gold_2027_c": [
+          "gold_2027_c_c02"
+        ]
+      }
+    }
+  ],
+  "trace": [
+    {
+      "step_index": 0,
+      "agent": "ingest",
+      "status": "OK",
+      "started_at": "2026-12-11T21:02:53.633746Z",
+      "finished_at": "2026-12-11T21:02:53.633882Z",
+      "duration_ms": 0,
+      "inputs_count": 3,
+      "outputs_count": 45,
+      "model": null,
+      "prompt_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "retries": 0,
+      "message": "3 documents, 45 paragraphs",
+      "detail": {},
+      "error": null
+    },
+    {
+      "step_index": 1,
+      "agent": "extractor",
+      "status": "OK",
+      "started_at": "2026-12-11T21:02:53.633944Z",
+      "finished_at": "2026-12-11T21:02:59.002554Z",
+      "duration_ms": 5368,
+      "inputs_count": 3,
+      "outputs_count": 51,
+      "model": "gemini-3.1-flash-lite",
+      "prompt_tokens": 8096,
+      "output_tokens": 5856,
+      "llm_calls": 6,
+      "retries": 0,
+      "message": "51 claims extracted",
+      "detail": {
+        "gold_2027_c_claims": 15,
+        "gold_2027_c_gap_recovered": 4,
+        "gold_2027_c_ungrounded": 0,
+        "gold_2027_a_claims": 16,
+        "gold_2027_a_gap_recovered": 6,
+        "gold_2027_a_ungrounded": 1,
+        "gold_2027_b_claims": 20,
+        "gold_2027_b_gap_recovered": 7,
+        "gold_2027_b_ungrounded": 0
+      },
+      "error": null
+    },
+    {
+      "step_index": 2,
+      "agent": "aligner",
+      "status": "OK",
+      "started_at": "2026-12-11T21:02:59.002791Z",
+      "finished_at": "2026-12-11T21:04:04.716628Z",
+      "duration_ms": 65713,
+      "inputs_count": 51,
+      "outputs_count": 29,
+      "model": "gemini-3.1-flash-lite",
+      "prompt_tokens": 10878,
+      "output_tokens": 892,
+      "llm_calls": 11,
+      "retries": 0,
+      "message": "11 cross-source groups, 18 single-source",
+      "detail": {
+        "embedding": "gemini-embedding-001",
+        "claims": 51,
+        "pairs_if_blind": 1275,
+        "pairs_considered": 64,
+        "groups_proposed": 10,
+        "groups_confirmed": 11,
+        "groups_rejected": 0,
+        "claims_excluded": 6,
+        "reclustered_rounds": 1,
+        "singletons": 18
+      },
+      "error": null
+    },
+    {
+      "step_index": 3,
+      "agent": "judge",
+      "status": "OK",
+      "started_at": "2026-12-11T21:04:04.716808Z",
+      "finished_at": "2026-12-11T21:05:03.366191Z",
+      "duration_ms": 58649,
+      "inputs_count": 29,
+      "outputs_count": 32,
+      "model": "gemini-3.1-flash-lite",
+      "prompt_tokens": 9771,
+      "output_tokens": 2126,
+      "llm_calls": 11,
+      "retries": 0,
+      "message": "7 candidate contradictions, 7 consensus, 18 unique",
+      "detail": {
+        "quota_wait_s": 59,
+        "groups": 29,
+        "groups_needing_judgement": 11,
+        "consensus": 7,
+        "contradiction_candidates": 7,
+        "unique": 18
+      },
+      "error": null
+    },
+    {
+      "step_index": 4,
+      "agent": "verifier",
+      "status": "OK",
+      "started_at": "2026-12-11T21:05:03.366486Z",
+      "finished_at": "2026-12-11T21:05:06.719975Z",
+      "duration_ms": 3353,
+      "inputs_count": 7,
+      "outputs_count": 4,
+      "model": "gemini-3.1-flash-lite",
+      "prompt_tokens": 11553,
+      "output_tokens": 1203,
+      "llm_calls": 7,
+      "retries": 0,
+      "message": "7 candidates: 4 confirmed, 2 downgraded, 1 rejected",
+      "detail": {
+        "rule_older_view_predates_development": 1,
+        "rule_both_can_be_true": 1,
+        "quota_wait_s": 4,
+        "rule_genuine_clash": 4,
+        "rule_different_conditions": 1,
+        "candidates": 7,
+        "confirmed": 4,
+        "downgraded": 2,
+        "rejected": 1,
+        "not_checked": 0
+      },
+      "error": null
+    },
+    {
+      "step_index": 5,
+      "agent": "reporter",
+      "status": "OK",
+      "started_at": "2026-12-11T21:05:06.720230Z",
+      "finished_at": "2026-12-11T21:05:08.921599Z",
+      "duration_ms": 2201,
+      "inputs_count": 32,
+      "outputs_count": 6,
+      "model": "gemini-3.1-flash-lite",
+      "prompt_tokens": 3561,
+      "output_tokens": 655,
+      "llm_calls": 1,
+      "retries": 0,
+      "message": "6 takeaways, 32 matrix rows",
+      "detail": {
+        "takeaways": 6,
+        "citations_dropped": 0,
+        "contradictions_added": 0
+      },
+      "error": null
+    }
+  ],
+  "error": null,
+  "warnings": [],
+  "mode": "live",
+  "replay_of": null
+}

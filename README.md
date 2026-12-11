@@ -555,10 +555,10 @@ before any system ran on them.
 
 | Suite | Size | ClashMap: all planted items | One prompt: all planted items |
 |---|---|---|---|
-| `gold_2027` | 3 short reports | **13 / 13** (2 runs) | 12 / 13 (3 runs) |
-| `ev_2027` | 3 short PDFs | **12 / 12** (2 runs) | **12 / 12** (3 runs) |
+| `gold_2027` | 3 short reports | **13 / 13** (3 runs) | 12 / 13 (3 runs) |
+| `ev_2027` | 3 short PDFs | **12 / 12** (3 runs) | **12 / 12** (3 runs) |
 | `copper_2027` | 3 long reports | **13 / 16** (1 run) | 11 / 16 (3 runs) |
-| `semis_2027` | 3 long PDFs, 10 contradictions | **19 / 23** (1 run) | 14 / 23 (3 runs) |
+| `semis_2027` | 3 long PDFs, 10 contradictions | **21 / 23** (1 run, after fixes; 19 / 23 before) | 14 / 23 (3 runs) |
 
 "Planted items" counts true contradictions kept, traps avoided, agreements
 found and single-source points found, averaged over runs. All runs used a
@@ -574,16 +574,33 @@ What the numbers say, both ways:
   agreements in every run; on `copper_2027` it found 1 of 3 agreements and,
   once, invented a quote. ClashMap reads each document on its own and compares
   subject by subject, so it found more.
-* **The prompt is more precise.** It raised no false alarms on the long
-  suites. ClashMap showed one extra card on each (on `semis_2027` a second
-  card for the 2nm clash, quoted from the conclusions); on `gold_2027`, before
-  the duplicate-card fix, its precision was 73%.
-* **ClashMap is slower and costs more:** on `semis_2027` about 120k tokens and
-  7 minutes, against 9k tokens and 5 seconds.
+* **The prompt is a little more precise.** It raised no false alarms on the
+  long suites; ClashMap showed one extra card on each. On the short suites
+  ClashMap's latest runs had none (`gold_2027` precision 100%, 73% before the
+  duplicate-card fix).
+* **ClashMap is slower and costs more:** on `semis_2027` about 190k tokens and
+  9 minutes, against 9k tokens and 5 seconds.
+* **`semis_2027` is no longer a blind test.** Its first ClashMap run (19 / 23)
+  exposed three bugs: PDF line wraps cut sentences into fragments before the
+  gap pass, and two words ("after the shortages of 2021", "customers replacing
+  imported chips") were read as signs a newer report had revised an older one,
+  so real clashes were downgraded. The fixed run found 8 of 10 contradictions
+  and every trap, agreement and single-source point (21 / 23); re-verified with
+  the last fix, the mature-node clash is confirmed too. The one it still
+  explains away is export controls, where the newer report writes "the policy
+  environment has shifted since the start of the year ... we now expect",
+  which is an update by the same rule as the NAND trap. The fixes were then
+  re-run on `gold_2027` and `ev_2027`: 13 / 13 and 12 / 12, no false alarms.
 * **Every ClashMap quote is checked.** A strict check (`backend/audit/quotes.py`)
   found every one of ClashMap's quotes word for word in the right source, on
-  every suite (for example 135 of 135 on `copper_2027`, 115 of 115 on
+  every suite (for example 135 of 135 on `copper_2027`, 213 of 213 on
   `semis_2027`).
+
+**Check an AI answer** turns this into something a reader can do with any
+assistant: paste its answer about the same documents, and ClashMap checks every
+quote and figure in it against the sources, lists the verified contradictions
+the answer never mentions (with their evidence), and flags apparent clashes it
+mentions that the verifier explained, with the reason. No model is used.
 
 Saved runs are in `eval_results/` and re-score without API calls with
 `--from-file`. `samples/semis_2027/SCORECARD_do_not_upload.pdf` lists every
