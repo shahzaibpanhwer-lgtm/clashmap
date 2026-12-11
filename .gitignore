@@ -12,3 +12,5 @@ node_modules/
 frontend/dist/
 .DS_Store
 frontend/*.tsbuildinfo
+.firebase.deploy.json
+.firebase/

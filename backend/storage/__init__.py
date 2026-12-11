@@ -1,4 +1,5 @@
-"""Storage backends. ``get_store`` picks one from ``STORAGE_BACKEND``."""
+"""Storage backends. ``get_store`` picks one from ``STORAGE_BACKEND``: ``local``
+(JSON files) or ``firestore`` (Firestore + Cloud Storage, for Cloud Run)."""
 
 from __future__ import annotations
 
@@ -15,8 +16,14 @@ def get_store(settings: Settings | None = None) -> AnalysisStore:
     if backend == "local":
         return LocalStore(settings.local_storage_dir)
     if backend == "firestore":
-        raise NotImplementedError(
-            "STORAGE_BACKEND=firestore arrives with the GCP deployment (Phase 6); "
-            "use STORAGE_BACKEND=local for now."
+        from backend.storage.firestore import connect  # noqa: PLC0415 - optional deps
+
+        return connect(
+            settings.gcp_project_id,
+            settings.firestore_database,
+            settings.firestore_collection,
+            settings.gcs_bucket,
         )
-    raise ValueError(f"unknown STORAGE_BACKEND {settings.storage_backend!r}: use 'local'")
+    raise ValueError(
+        f"unknown STORAGE_BACKEND {settings.storage_backend!r}: use 'local' or 'firestore'"
+    )

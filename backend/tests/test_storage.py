@@ -96,7 +96,5 @@ def test_safe_filename(raw, safe):
 
 def test_get_store_picks_local_and_refuses_unknown(tmp_path):
     assert isinstance(get_store(make_settings(LOCAL_STORAGE_DIR=str(tmp_path))), LocalStore)
-    with pytest.raises(NotImplementedError):
-        get_store(make_settings(STORAGE_BACKEND="firestore"))
     with pytest.raises(ValueError):
         get_store(make_settings(STORAGE_BACKEND="s3"))

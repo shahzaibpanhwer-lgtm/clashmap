@@ -286,6 +286,82 @@ labelled sample, kept every true contradiction and caught every trap.
 
 ---
 
+## Deploy to Google Cloud
+
+One container serves the web app and the API from the same origin. In the
+cloud it keeps its state in Firestore, so any instance can answer a poll.
+
+```
+browser ──> Firebase Hosting (CDN: the built web app)
+              └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini API
+                                        ├─ Firestore: summaries, results, parsed documents
+                                        ├─ Cloud Storage: raw uploads, oversized payloads
+                                        └─ Secret Manager: GEMINI_API_KEY
+```
+
+You need a Google Cloud project with **billing linked**: Cloud Run requires
+it, even though a hackathon demo stays within the free monthly allowances of
+Cloud Run, Firestore, Cloud Storage and Secret Manager. Set a budget alert in
+the Billing console to be sure. Then, from the repository root:
+
+```bash
+gcloud auth login
+```
+
+```bash
+PROJECT=your-project-id ./deploy/deploy.sh
+```
+
+[`deploy/deploy.sh`](deploy/deploy.sh) is safe to run again. It:
+
+1. enables the APIs and creates the Firestore database and a private bucket;
+2. asks for your Gemini key once, with the input hidden, and keeps it in
+   Secret Manager (never in an image, a file or an environment variable you
+   can read in the console);
+3. creates a service account that can only use Firestore, that one bucket and
+   that one secret;
+4. builds the [Dockerfile](Dockerfile) with Cloud Build and deploys it to
+   Cloud Run, then checks `/api/health`.
+
+Add `--hosting` to also put Firebase Hosting in front (needs
+`npx firebase-tools login` and Firebase enabled on the project). The site is
+then at `https://<project>.web.app`, with `/api/**` rewritten to Cloud Run as
+set in [`firebase.json`](firebase.json).
+
+Choices worth knowing:
+
+- **`--no-cpu-throttling`**: an analysis runs in a background thread after the
+  `POST` has returned. Without it Cloud Run freezes the CPU between requests
+  and the run would stall.
+- **`--max-instances 1`**: analyses share one Gemini quota, so more instances
+  would not make them faster. State is in Firestore, so this can be raised.
+- **Runs that die are reported.** Every saved stage renews a 15-minute
+  heartbeat; a run that stops updating is shown as *Interrupted* instead of
+  spinning for ever, whichever instance is asked.
+- **Firestore layout**: `analyses/{id}` holds only the summary the list needs;
+  the result and the parsed documents sit beside it as compressed documents
+  (about 4-6x smaller), so listing is cheap and nothing nears the 1 MiB limit.
+  Anything still too large goes to Cloud Storage.
+
+Try the container locally (the replay needs no key and no cloud account):
+
+```bash
+docker build -t clashmap .
+```
+
+```bash
+docker run --rm -p 8080:8080 -e STORAGE_BACKEND=local clashmap
+```
+
+Then open <http://localhost:8080>.
+
+To run against Firestore from a laptop, install the extras
+(`pip install -e ".[gcp]"`), run `gcloud auth application-default login`,
+and set `STORAGE_BACKEND=firestore`, `GCP_PROJECT_ID` and `GCS_BUCKET` in
+`.env`.
+
+---
+
 ## Repository layout
 
 ```
@@ -297,7 +373,7 @@ backend/
   models/      Pydantic schemas (the contract between agents)
   ingest/      parsing, chunking, quote location, unit normalization
   llm/         Gemini provider, retry, self-correction
-  storage/     storage interface + local JSON store (Firestore in Phase 6)
+  storage/     storage interface: local JSON files, or Firestore + Cloud Storage
   demo/        recorded runs for replay
   eval/        scores the pipeline against the answer key
   tests/
@@ -305,6 +381,9 @@ backend/
 frontend/      React + Vite + TypeScript + Tailwind
   src/pages/   start page (samples, upload, recent) · analysis page
   src/components/  pipeline, finding cards, evidence view, matrix, report
+deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
+Dockerfile     web app + API in one image
+firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
 ```
 
 ---
@@ -370,7 +449,9 @@ model's daily quota was spent.
       findings only), FastAPI, local storage, background jobs, recorded replay
 - [x] **Phase 5** — frontend: live pipeline view, verifier headline, side-by-side
       evidence with highlighted quotes, matrix, upload, recorded replay
-- [ ] **Phase 6** — Firestore + Cloud Run + Firebase Hosting
+- [ ] **Phase 6** — Firestore + Cloud Storage store, container, Cloud Run deploy
+      script and Firebase Hosting config are built and tested; the first deploy
+      to a real project is still to do (it needs a billing-linked project)
 - [ ] **Phase 7** — polish, demo script
 
 ## Out of scope for the MVP

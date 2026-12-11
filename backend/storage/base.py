@@ -1,4 +1,4 @@
-"""Where analyses live: one interface, a local implementation, Firestore later.
+"""Where analyses live: one interface, a local and a Firestore implementation.
 
 The API only talks to ``AnalysisStore``. Everything a run produces is stored:
 the result (updated after every stage, so the UI can watch it progress), the

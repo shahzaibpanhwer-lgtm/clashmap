@@ -96,6 +96,8 @@ class Settings(BaseSettings):
         default=REPO_ROOT / ".data", alias="LOCAL_STORAGE_DIR"
     )
     gcs_bucket: str = Field(default="", alias="GCS_BUCKET")
+    firestore_database: str = Field(default="(default)", alias="FIRESTORE_DATABASE")
+    firestore_collection: str = Field(default="analyses", alias="FIRESTORE_COLLECTION")
 
     # -- app ---------------------------------------------------------------
     max_upload_mb: float = Field(default=10.0, alias="MAX_UPLOAD_MB")
@@ -108,6 +110,9 @@ class Settings(BaseSettings):
         default="http://localhost:5173,http://127.0.0.1:5173", alias="CORS_ORIGINS"
     )
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    # The built frontend (npm run build). Served at / when present, so a single
+    # container serves the web app and the API from one origin.
+    static_dir: Path = Field(default=REPO_ROOT / "frontend" / "dist", alias="STATIC_DIR")
 
     @property
     def cors_origin_list(self) -> list[str]:
