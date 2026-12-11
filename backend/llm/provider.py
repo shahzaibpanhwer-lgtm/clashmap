@@ -37,6 +37,29 @@ logger = logging.getLogger("clashmap.llm")
 
 TModel = TypeVar("TModel", bound=BaseModel)
 
+# In a proxied cloud session the real key is injected into the request header;
+# the SDK still refuses to construct without something in its place.
+PLACEHOLDER_KEY = "placeholder-key-injected-by-proxy"
+
+
+def make_client(settings: Settings) -> Any:
+    """Build the Gemini client for the configured backend.
+
+    The same ``google-genai`` client speaks to both: the Gemini Developer API
+    (an API key) and Vertex AI (Google Cloud credentials, no key). Everything
+    above this function is identical for the two.
+    """
+    from google import genai
+
+    if settings.use_vertex:
+        project = settings.gcp_project_id.strip()
+        if not project:
+            raise RuntimeError(settings.llm_not_ready_reason)
+        return genai.Client(
+            vertexai=True, project=project, location=settings.vertex_location.strip()
+        )
+    return genai.Client(api_key=settings.gemini_api_key.strip() or PLACEHOLDER_KEY)
+
 
 class LLMError(RuntimeError):
     """Raised when a call cannot be salvaged by retry or self-correction."""
@@ -183,15 +206,7 @@ class GeminiProvider(LLMProvider):
         with self._client_lock:
             if self._client is not None:
                 return self._client
-            from google import genai
-
-            key = self.settings.gemini_api_key.strip()
-            if not key:
-                # In a proxied cloud session the real key is injected into the
-                # request header; the SDK still refuses to construct without
-                # something here.
-                key = "placeholder-key-injected-by-proxy"
-            self._client = genai.Client(api_key=key)
+            self._client = make_client(self.settings)
         return self._client
 
     # -- generation --------------------------------------------------------

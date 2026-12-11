@@ -64,6 +64,8 @@ class Health(BaseModel):
     status: str
     storage: str
     api_key_configured: bool
+    gemini_backend: str
+    llm_ready: bool
     models: dict[str, str]
 
 
@@ -124,9 +126,9 @@ def create_app(
             _mark_failed(store, analysis_id, f"{type(exc).__name__}: {exc}")
 
     def start_live(documents: list[IngestedDocument], topic: str | None) -> Accepted:
-        if not settings.has_api_key:
+        if not settings.llm_ready:
             raise HTTPException(
-                503, "GEMINI_API_KEY is not configured on the server. "
+                503, f"{settings.llm_not_ready_reason} "
                      "A recorded sample can still be replayed (mode=replay).",
             )
         analysis_id = _new_id()
@@ -146,6 +148,8 @@ def create_app(
             status="ok",
             storage=store.name,
             api_key_configured=settings.has_api_key,
+            gemini_backend="vertex" if settings.use_vertex else "api_key",
+            llm_ready=settings.llm_ready,
             models={
                 "extractor": settings.extractor_model,
                 "aligner": settings.aligner_model,

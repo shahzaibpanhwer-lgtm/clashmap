@@ -25,8 +25,15 @@ class Settings(BaseSettings):
     )
 
     # -- credentials -------------------------------------------------------
+    # How Gemini is reached. "api_key": the Gemini Developer API with
+    # GEMINI_API_KEY (AI Studio). "vertex": Vertex AI on Google Cloud, signed in
+    # with Application Default Credentials (on Cloud Run, the service account),
+    # so no key exists to leak. Vertex needs GCP_PROJECT_ID.
+    gemini_backend: str = Field(default="api_key", alias="GEMINI_BACKEND")
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     gcp_project_id: str = Field(default="", alias="GCP_PROJECT_ID")
+    # "global" serves the newest Gemini models; pick a region for data residency.
+    vertex_location: str = Field(default="global", alias="VERTEX_LOCATION")
 
     # -- models ------------------------------------------------------------
     # High-volume lane. These defaults work on a free-tier key;
@@ -121,6 +128,26 @@ class Settings(BaseSettings):
     @property
     def has_api_key(self) -> bool:
         return bool(self.gemini_api_key.strip())
+
+    @property
+    def use_vertex(self) -> bool:
+        backend = self.gemini_backend.strip().lower()
+        if backend not in ("api_key", "vertex"):
+            raise ValueError(f"GEMINI_BACKEND must be 'api_key' or 'vertex', not {backend!r}")
+        return backend == "vertex"
+
+    @property
+    def llm_ready(self) -> bool:
+        """Whether a live analysis can reach Gemini with these settings."""
+        if self.use_vertex:
+            return bool(self.gcp_project_id.strip())
+        return self.has_api_key
+
+    @property
+    def llm_not_ready_reason(self) -> str:
+        if self.use_vertex:
+            return "GEMINI_BACKEND=vertex needs GCP_PROJECT_ID on the server."
+        return "GEMINI_API_KEY is not configured on the server."
 
 
 @lru_cache

@@ -15,6 +15,7 @@ from backend.llm.provider import (
     parse_fallbacks,
 )
 from backend.llm.retry import is_retryable, retry_call
+from backend.tests.fakes import make_settings
 
 
 class Answer(BaseModel):
@@ -409,3 +410,52 @@ def test_exhaustion_expires_so_a_server_retries_after_the_daily_reset():
     assert is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S - 1)
     assert not is_exhausted("strong", now=1000.0 + EXHAUSTION_TTL_S + 1)
     assert not is_exhausted("strong", now=1000.0 + 1)  # entry was dropped
+
+
+# -- backend choice: Gemini API key or Vertex AI ------------------------------
+
+
+def capture_client(monkeypatch) -> list[dict]:
+    from google import genai
+
+    calls: list[dict] = []
+    monkeypatch.setattr(genai, "Client", lambda **kwargs: calls.append(kwargs) or kwargs)
+    return calls
+
+
+def test_api_key_backend_builds_a_key_client(monkeypatch):
+    from backend.llm.provider import make_client
+
+    calls = capture_client(monkeypatch)
+    make_client(make_settings(GEMINI_API_KEY=" abc "))
+    assert calls == [{"api_key": "abc"}]
+
+
+def test_vertex_backend_uses_project_credentials_not_a_key(monkeypatch):
+    from backend.llm.provider import make_client
+
+    calls = capture_client(monkeypatch)
+    settings = make_settings(
+        GEMINI_BACKEND="vertex", GEMINI_API_KEY="", GCP_PROJECT_ID="demo-project",
+        VERTEX_LOCATION="us-central1",
+    )
+    make_client(settings)
+    assert calls == [{"vertexai": True, "project": "demo-project", "location": "us-central1"}]
+    assert settings.llm_ready and not settings.has_api_key
+
+
+def test_vertex_backend_without_a_project_is_not_ready(monkeypatch):
+    from backend.llm.provider import make_client
+
+    calls = capture_client(monkeypatch)
+    settings = make_settings(GEMINI_BACKEND="Vertex", GCP_PROJECT_ID="")
+    assert not settings.llm_ready
+    assert "GCP_PROJECT_ID" in settings.llm_not_ready_reason
+    with pytest.raises(RuntimeError, match="GCP_PROJECT_ID"):
+        make_client(settings)
+    assert calls == []
+
+
+def test_unknown_backend_is_rejected():
+    with pytest.raises(ValueError, match="GEMINI_BACKEND"):
+        make_settings(GEMINI_BACKEND="openai").llm_ready

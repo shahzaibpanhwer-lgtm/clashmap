@@ -41,7 +41,22 @@ def test_health_reports_storage_and_models(env):
     body = client.get("/api/health").json()
     assert body["status"] == "ok" and body["storage"] == "local"
     assert body["api_key_configured"] is True
+    assert body["gemini_backend"] == "api_key" and body["llm_ready"] is True
     assert set(body["models"]) >= {"judge", "verifier", "reporter"}
+
+
+def test_vertex_without_a_project_refuses_live_runs_with_the_reason(tmp_path):
+    settings = make_settings(
+        LOCAL_STORAGE_DIR=str(tmp_path), GEMINI_BACKEND="vertex", GCP_PROJECT_ID=""
+    )
+    app = create_app(settings, store=LocalStore(tmp_path), runner=InlineRunner(),
+                     recordings_dir=tmp_path / "recordings")
+    with TestClient(app) as client:
+        health = client.get("/api/health").json()
+        assert health["gemini_backend"] == "vertex" and health["llm_ready"] is False
+        response = client.post("/api/analyses", files=[upload("a"), upload("b")])
+    assert response.status_code == 503
+    assert "GCP_PROJECT_ID" in response.json()["detail"]
 
 
 def test_upload_runs_the_pipeline_to_a_complete_result(env):

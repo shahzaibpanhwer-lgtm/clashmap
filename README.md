@@ -300,15 +300,19 @@ cloud it keeps its state in Firestore, so any instance can answer a poll.
 
 ```
 browser ──> Firebase Hosting (CDN: the built web app)
-              └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini API
+              └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini on Vertex AI
                                         ├─ Firestore: summaries, results, parsed documents
-                                        ├─ Cloud Storage: raw uploads, oversized payloads
-                                        └─ Secret Manager: GEMINI_API_KEY
+                                        └─ Cloud Storage: raw uploads, oversized payloads
 ```
 
+Gemini runs on **Vertex AI**: Cloud Run's service account signs in, so there
+is no API key anywhere to store, rotate or leak. Locally, or to use an AI
+Studio key in the cloud, set `GEMINI_BACKEND=api_key` (the key then lives in
+Secret Manager).
+
 You need a Google Cloud project with **billing linked**: Cloud Run requires
-it, even though a hackathon demo stays within the free monthly allowances of
-Cloud Run, Firestore, Cloud Storage and Secret Manager. Set a budget alert in
+it. A hackathon demo stays within the free monthly allowances of Cloud Run,
+Firestore and Cloud Storage; Gemini calls on Vertex AI are billed per token. Set a budget alert in
 the Billing console to be sure. Then, from the repository root:
 
 ```bash
@@ -321,12 +325,13 @@ PROJECT=your-project-id ./deploy/deploy.sh
 
 [`deploy/deploy.sh`](deploy/deploy.sh) is safe to run again. It:
 
-1. enables the APIs and creates the Firestore database and a private bucket;
-2. asks for your Gemini key once, with the input hidden, and keeps it in
-   Secret Manager (never in an image, a file or an environment variable you
-   can read in the console);
-3. creates a service account that can only use Firestore, that one bucket and
-   that one secret;
+1. enables the APIs (Vertex AI included) and creates the Firestore database
+   and a private bucket;
+2. creates a service account that can only call Vertex AI, use Firestore and
+   that one bucket;
+3. with `GEMINI_BACKEND=api_key` instead, asks for your Gemini key once, with
+   the input hidden, and keeps it in Secret Manager (never in an image, a file
+   or an environment variable you can read in the console);
 4. builds the [Dockerfile](Dockerfile) with Cloud Build and deploys it to
    Cloud Run, then checks `/api/health`.
 
@@ -388,7 +393,7 @@ backend/
 frontend/      React + Vite + TypeScript + Tailwind
   src/pages/   start page (samples, upload, recent) · analysis page
   src/components/  pipeline, finding cards, evidence view, matrix, report
-deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
+deploy/        deploy.sh: Cloud Run, Vertex AI, Firestore, Cloud Storage
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
 DEMO.md        five-minute demo script, fallback plan, judge Q&A
