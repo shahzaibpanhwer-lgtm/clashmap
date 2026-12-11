@@ -522,6 +522,29 @@ _REVISION_CUE = re.compile(
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
+#: Cues that point at an event ("after the March cut"). The event only makes an
+#: older view stale if it could have happened after that view was published.
+_EVENT_CUE = re.compile(r"following|in light of|in the wake of|after the|since the", re.IGNORECASE)
+_YEAR = re.compile(r"\b(?:19|20)\d\d\b")
+
+
+def _names_a_fresh_development(sentence: str, earliest_older: date) -> bool:
+    """True if the sentence carries a revision cue that could postdate the older source.
+
+    "Car makers are cautious after the shortages of 2021 and 2022" uses an
+    update word, but the event it names is years older than every source being
+    compared, so it cannot be why a newer source differs from them. A cue whose
+    own clause names only years before the earliest older source is ignored;
+    every other cue counts, as before.
+    """
+    for match in _REVISION_CUE.finditer(sentence):
+        if not _EVENT_CUE.fullmatch(match.group()):
+            return True
+        clause = re.split(r"[,;.]", sentence[match.end():], maxsplit=1)[0]
+        years = [int(y) for y in _YEAR.findall(clause)]
+        if not years or max(years) >= earliest_older.year:
+            return True
+    return False
 
 
 def revision_cues(task: VerificationTask) -> list[str]:
@@ -544,6 +567,7 @@ def revision_cues(task: VerificationTask) -> list[str]:
         return []
 
     document = dated[newest][0]
+    earliest_older = min(known[doc_id] for doc_id in older)
     found: list[str] = []
     for claim in task.claims:
         if claim.doc_id != newest:
@@ -551,7 +575,7 @@ def revision_cues(task: VerificationTask) -> list[str]:
         paragraph = document.paragraph(claim.paragraph_index)
         text = paragraph.text if paragraph else claim.quote
         for sentence in _SENTENCE.split(text):
-            if _REVISION_CUE.search(sentence) and sentence not in found:
+            if _names_a_fresh_development(sentence, earliest_older) and sentence not in found:
                 found.append(sentence.strip())
     if not found:
         return []

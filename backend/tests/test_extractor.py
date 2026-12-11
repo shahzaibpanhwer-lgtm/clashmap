@@ -246,3 +246,48 @@ def test_pick_quantity_falls_back_to_stated_value():
 def test_short_single_sentence_paragraph_is_still_substantive():
     """Regression: an 80-char length cutoff skipped real one-line claims."""
     assert _is_substantive("Indian jewellery demand will weaken in 2027.")
+
+
+def test_gap_sentences_are_whole_when_pdf_lines_wrap_mid_sentence():
+    """PDF text keeps the page's line breaks; the gap pass must see sentences,
+    not the fragments between breaks."""
+    wrapped = build_document(
+        "# Memory\n\nPublished: 22 January 2026\n\n"
+        "DRAM contract prices will keep rising through 2027, in our view. Producers have kept capital spending\n"
+        "on conventional DRAM low and have shifted wafer capacity toward high-bandwidth memory, which\n"
+        "consumes about three times as much wafer area per bit. The result is tight supply of conventional\n"
+        "DRAM even though total wafer starts are rising.\n",
+        doc_id="h",
+    )
+    (_, sentences), = uncovered_sentences(wrapped, [])
+    assert sentences == [
+        "DRAM contract prices will keep rising through 2027, in our view.",
+        "Producers have kept capital spending on conventional DRAM low and have shifted wafer "
+        "capacity toward high-bandwidth memory, which consumes about three times as much wafer "
+        "area per bit.",
+        "The result is tight supply of conventional DRAM even though total wafer starts are rising.",
+    ]
+
+
+def test_headings_and_list_items_keep_their_line_breaks():
+    from backend.agents.extractor import sentence_spans
+
+    text = "Risks\nUpside risks include a stronger upgrade cycle.\n- Prices will rise in 2027\n- Supply will stay tight in 2027"
+    assert [s for _, _, s in sentence_spans(text)] == [
+        "Risks",
+        "Upside risks include a stronger upgrade cycle.",
+        "- Prices will rise in 2027",
+        "- Supply will stay tight in 2027",
+    ]
+
+
+def test_gap_batches_hold_whole_paragraphs_within_the_limit():
+    from backend.agents.extractor import batch_gaps
+
+    gaps = [(1, ["a", "b", "c"]), (2, ["d", "e"]), (3, ["f"]), (4, ["g", "h", "i", "j"])]
+    assert batch_gaps(gaps, 5) == [
+        [(1, ["a", "b", "c"]), (2, ["d", "e"])],
+        [(3, ["f"]), (4, ["g", "h", "i", "j"])],
+    ]
+    # A paragraph longer than the limit still goes in one piece.
+    assert batch_gaps([(9, list("abcdefg"))], 5) == [[(9, list("abcdefg"))]]

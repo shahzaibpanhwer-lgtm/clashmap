@@ -102,31 +102,38 @@ class ExtractorAgent(Agent[IngestedDocument, list[Claim]]):
             return []
 
         subjects = sorted({c.subject for c in claims})
-        prompt = render_prompt(
-            "extractor_gap.v2",
-            existing_subjects="\n".join(f"- {s}" for s in subjects) or "(none)",
-            uncovered_paragraphs="\n\n".join(
-                f"Paragraph {index}:\n" + "\n".join(sentences)
-                for index, sentences in gaps
-            ),
-        )
-
         model = self.model_for(ctx)
-        result = ctx.provider.generate_structured(
-            prompt=prompt, schema=ExtractorOutput, model=model
-        )
-        ctx.step.record_usage(result.usage)
-
-        extra, _ = self.ground(result.data.claims, document)
         seen = {fold(c.quote) for c in claims}
-        return [c for c in extra if fold(c.quote) not in seen]
+        recovered: list[Claim] = []
+        # A long PDF can leave 80+ sentences uncovered; asked about all of them
+        # at once, the model answered for a sixth and skipped a headline
+        # forecast. Small batches keep each sentence in view.
+        for batch in batch_gaps(gaps, GAP_BATCH_SENTENCES):
+            prompt = render_prompt(
+                "extractor_gap.v2",
+                existing_subjects="\n".join(f"- {s}" for s in subjects) or "(none)",
+                uncovered_paragraphs="\n\n".join(
+                    f"Paragraph {index}:\n" + "\n".join(sentences)
+                    for index, sentences in batch
+                ),
+            )
+            result = ctx.provider.generate_structured(
+                prompt=prompt, schema=ExtractorOutput, model=model
+            )
+            ctx.step.record_usage(result.usage)
+            extra, _ = self.ground(result.data.claims, document)
+            for c in extra:
+                if fold(c.quote) not in seen:
+                    seen.add(fold(c.quote))
+                    recovered.append(c)
+        return recovered
 
     # -- prompt ------------------------------------------------------------
 
     @staticmethod
     def build_prompt(document: IngestedDocument) -> str:
         numbered = "\n\n".join(
-            f"Paragraph {p.paragraph_index}:\n{p.text}" for p in document.paragraphs
+            f"Paragraph {p.paragraph_index}:\n{_unwrap(p.text)}" for p in document.paragraphs
         )
         return render_prompt(
             "extractor.v1",
@@ -210,6 +217,62 @@ def _is_substantive(text: str) -> bool:
 _SENTENCE_END = re.compile(r"(?<=[.!?])[\"\u201d\u2019)]?\s+(?=[A-Z0-9\"\u201c(])")
 
 
+#: Most uncovered sentences sent to the model in one gap-pass call.
+GAP_BATCH_SENTENCES = 20
+
+
+def batch_gaps(
+    gaps: list[tuple[int, list[str]]], limit: int
+) -> list[list[tuple[int, list[str]]]]:
+    """Group uncovered paragraphs into batches of at most ``limit`` sentences.
+
+    A paragraph is never split, so the model always sees its sentences together.
+    """
+    batches: list[list[tuple[int, list[str]]]] = []
+    current: list[tuple[int, list[str]]] = []
+    size = 0
+    for index, sentences in gaps:
+        if current and size + len(sentences) > limit:
+            batches.append(current)
+            current, size = [], 0
+        current.append((index, sentences))
+        size += len(sentences)
+    if current:
+        batches.append(current)
+    return batches
+
+
+_LIST_MARKER = re.compile(r"\s*(?:[-*\u2022]|\d+[.)])\s")
+#: A line at least this long that stops mid-sentence was wrapped by the layout.
+_WRAPPED_LINE_CHARS = 60
+
+
+def _unwrap(text: str) -> str:
+    """Turn soft line wraps into spaces, keeping the length (so offsets hold).
+
+    PDF text keeps the page's line breaks, so "DRAM contract prices will keep
+    rising. Producers have kept capital spending\non conventional DRAM low"
+    would split into fragments, and the gap pass would be shown half-sentences.
+    A break is a wrap when the line before it does not end a sentence and the
+    next line continues it: it starts in lower case, or the line before is a
+    full-width line. Headings and list items keep their breaks.
+    """
+    lines = text.split("\n")
+    out = [lines[0]]
+    for before, after in zip(lines, lines[1:]):
+        b, a = before.rstrip(), after.lstrip()
+        wrapped = (
+            b
+            and a
+            and b[-1] not in ".!?:"
+            and not _LIST_MARKER.match(after)
+            and not _LIST_MARKER.match(before)
+            and (a[0].islower() or len(b) >= _WRAPPED_LINE_CHARS)
+        )
+        out.append((" " if wrapped else "\n") + after)
+    return "".join(out)
+
+
 def sentence_spans(text: str, offset: int = 0) -> list[tuple[int, int, str]]:
     """Split paragraph text into sentences with document offsets.
 
@@ -220,7 +283,7 @@ def sentence_spans(text: str, offset: int = 0) -> list[tuple[int, int, str]]:
     """
     spans: list[tuple[int, int, str]] = []
     line_start = 0
-    for line in text.split("\n"):
+    for line in _unwrap(text).split("\n"):
         cursor = 0
         for match in list(_SENTENCE_END.finditer(line)) + [None]:
             end = match.start() if match else len(line)
