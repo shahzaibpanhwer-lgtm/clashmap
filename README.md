@@ -384,6 +384,7 @@ frontend/      React + Vite + TypeScript + Tailwind
 deploy/        deploy.sh: Cloud Run, Firestore, Cloud Storage, Secret Manager
 Dockerfile     web app + API in one image
 firebase.json  Firebase Hosting, /api/** rewritten to Cloud Run
+DEMO.md        five-minute demo script, fallback plan, judge Q&A
 ```
 
 ---
@@ -434,6 +435,15 @@ run's candidates were re-verified to get 100%. The answer key was not touched.
 The verifier ran on the fallback model in both runs, because the stronger
 model's daily quota was spent.
 
+A later live run, uploaded through the web app, lost `GT-X2`: the aligner
+put the 2027 Fed clash and the end-2026 rate trap (`GT-T2`) in one group, and
+the judge's de-duplication merged them, so the verifier downgraded both as
+one timing case. Merges now also require the same time period, in both the
+judge and the post-verify step, with regression tests. The next live run
+confirmed `GT-X2` as DIRECT, but it ran out of free-tier quota part-way
+(Flash-Lite's 500 requests a day), so three groups went unjudged and two
+candidates unverified; the run said so in its warnings rather than failing.
+
 ---
 
 ## Status
@@ -452,7 +462,8 @@ model's daily quota was spent.
 - [ ] **Phase 6** — Firestore + Cloud Storage store, container, Cloud Run deploy
       script and Firebase Hosting config are built and tested; the first deploy
       to a real project is still to do (it needs a billing-linked project)
-- [ ] **Phase 7** — polish, demo script
+- [x] **Phase 7** — upload and live run tested in the browser; a merge bug it
+      surfaced is fixed; demo script with fallback plan and Q&A in [DEMO.md](DEMO.md)
 
 ## Out of scope for the MVP
 

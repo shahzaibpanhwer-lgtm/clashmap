@@ -1,0 +1,149 @@
+# ClashMap: demo script
+
+A five-minute live demo, with a three-minute cut, a fallback plan and answers
+to the questions judges are likely to ask. Every number here comes from a
+real run or test and can be checked in the repo.
+
+---
+
+## The one sentence
+
+> Ask an LLM whether three reports contradict each other and it says yes far
+> too often. ClashMap separates genuine disagreements from updates and
+> scenarios, and lets a second agent overrule the first.
+
+Say this in the first 15 seconds and repeat it at the close.
+
+---
+
+## Before you go on stage
+
+**The day before**
+
+- [ ] Don't run live analyses on demo day except the one in the demo. A live
+      run makes about **26 model calls**. On the free tier `gemini-3.5-flash-lite`
+      allows **500 requests a day** (about 20 runs) and `gemini-3.6-flash`,
+      the verifier's and reporter's stronger model, only **20 a day**. Quotas
+      reset at midnight Pacific time.
+- [ ] Check the API key works: `curl localhost:8000/api/health` should show
+      `"api_key_configured": true`.
+- [ ] If deployed, open the Cloud Run or Firebase URL from the demo laptop's
+      network; a venue's Wi-Fi may block it.
+- [ ] Have the three sample files on the desktop for the upload beat:
+      `backend/tests/fixtures/gold_2027_{a,b,c}.md`.
+
+**Ten minutes before**
+
+- [ ] Start the app (`uvicorn backend.app.main:app` with the built frontend,
+      or the deployed URL) and load the home page once so fonts are cached.
+- [ ] Open two tabs: **Tab 1** at the home page, **Tab 2** empty.
+- [ ] Zoom the browser to 125% so the back row can read the quotes.
+- [ ] Turn off notifications. Close every other tab.
+
+---
+
+## The five-minute script
+
+The trick: **start the live run first** (usually one to two minutes) and narrate the
+recorded run while it works. Both are labelled on screen; never pass one off
+as the other.
+
+| Time | Do | Say | Criterion |
+|---|---|---|---|
+| **0:00** | Tab 1, home page. Let the looping specimen play. | The one sentence. "Analysts at S&P read several reports on one topic and need to know where they actually disagree." | — |
+| **0:20** | Tab 2: go to the home page, click **Run it live**. Switch back to Tab 1. | "That's a live run on Gemini. It takes about a minute, so while it works I'll show you a recorded one." | MVP completeness |
+| **0:30** | Tab 1: click **Watch the recorded run**. Point at the **replay** badge. | "This is a real run, recorded and replayed. Three advisor reports on the 2027 gold outlook." | — |
+| **0:40** | Point at the pipeline as stations light up. | "Six stages: ingest, then five agents: extract, align, judge, verify, report. The aligner uses Gemini embeddings so only 44 of the 496 possible claim pairs go any further." | Agentic behaviour, Google tech |
+| **1:10** | The clash map: arcs march while **checking**. | "Each arc is a candidate contradiction between two sources, oldest source on the left. Right now the judge has flagged six." | Innovation |
+| **1:25** | Arcs settle: four solid red, two dotted steel. Point at the stamps. | "Then a second agent, the verifier, re-reads the full paragraphs and tries to reject each one. Four stand. Two it explains away." | **Verifier** |
+| **1:45** | Scroll to the end-2026 fed funds card (**explained**, TEMPORAL). | "4.25% against 3.75%: a naive model calls that a contradiction. But the newer report says, in the very next sentence, that it replaces its January figure. That's an update, not a disagreement." | **Taxonomy** |
+| **2:15** | Scroll to the dollar-scenario card (**explained**, CONDITIONAL). | "$3,800 against $2,600, a $1,200 gap. But they're two scenarios under opposite dollar paths. Both can be true." | **Taxonomy** |
+| **2:35** | Click a takeaway's **Evidence:** button to jump to the 2027 average price card. Hover the highlighted quotes. | "Every finding is evidence-first: the exact sentence from each source, paragraph and character offsets, side by side. A quote we can't find in the source is treated as a hallucination and dropped." | **Evidence view** |
+| **3:05** | Switch to Tab 2. The live run should be done or nearly. | "And here's the live one." Read its headline. If it differs from the recording, say so: "Live runs vary a little; the verifier is what keeps that variance from becoming false alarms." | Agentic behaviour |
+| **3:30** | Scroll to the pipeline's small print (calls, self-corrections, **settled in Python**, fallback model). | "Numbers are compared in Python, not by the model: 1,180 tonnes and 1.18 kt are the same, 3,650 and 3,350 tonnes are not. When the stronger model's quota runs out, the run falls back to Flash-Lite and says so." | Technical depth |
+| **3:55** | Show the architecture (README diagram, or one slide). | "It runs on Cloud Run, with Firestore for results, Cloud Storage for uploads and oversized results, Secret Manager for the key and Firebase Hosting in front." | GCP, scalability |
+| **4:20** | One slide or the README's results table. | "We wrote the answer key before any agent existed: 4 real contradictions, 3 traps. Across our best two live runs the verifier lifted precision from 73–80% to 100% at 100% recall, and caught 3 of 3 traps." | Credibility |
+| **4:45** | Back to the clash map. | Repeat the one sentence. "That's ClashMap." | — |
+
+### The three-minute cut
+
+Keep 0:00–0:30 (recorded run only; skip the live tab), 1:10–2:15 (clash map,
+verifier, one explained card), 2:35–3:05 (evidence), and close with the
+results line. Drop the live run, the pipeline small print and the
+architecture.
+
+---
+
+## If something goes wrong
+
+| Problem | What you see | Do this |
+|---|---|---|
+| Live run is slow | Judge shows a **quota wait** | Keep narrating the recorded run; come back to it at the end. The wait is the free tier's per-minute limit, and the UI says so. |
+| Live run is degraded | Highlighted warnings at the top: "could not be judged" or "shown as unverified" | Point at them: "Free-tier quota ran out mid-run. Nothing fails silently: it tells you exactly which parts are missing." Then go back to the recorded run. |
+| Live run fails | Status **FAILED** | "That's the free tier." Stay on the recorded run; it carries the whole demo. |
+| No network | Home page doesn't load from the deployed URL | Run locally. Replay needs no network and no API key: `mode=replay` reads `backend/demo/recordings/gold_2027.json`. |
+| Upload asked for | — | Drag the three fixture files onto the drop zone. Fewer than two shows "Choose at least 2 documents to compare." |
+
+**Never** describe the replay as live. It is labelled `replay` in the UI and
+the API (`mode: "replay"`, `replay_of: <id>`).
+
+---
+
+## Judge Q&A
+
+**"Isn't this just a prompt?"**
+No. Six agents with typed inputs and outputs, and three things a prompt can't
+do: the verifier can overrule the judge; numbers and units are compared in
+Python (`backend/ingest/normalize.py`); and every quote is checked against the
+source text, and dropped if it isn't there. The trace table at the bottom of
+each analysis shows every stage's model, calls, retries and tokens.
+
+**"How do you know it works?"**
+A labelled corpus with an answer key written before the agents
+(`backend/tests/fixtures/answer_key.json`) and an eval harness
+(`python -m backend.eval.run`). It scores precision and recall before and
+after the verifier, so the verifier's own contribution is measured.
+About 280 backend tests and 16 frontend tests run offline.
+
+**"What does the verifier actually add?"**
+On our best two live runs: precision 73–80% before, 100% after, with recall
+unchanged at 100%. It is prompted to look for reasons to reject and sees the
+full surrounding paragraphs, not just the extracted claim.
+
+**"Did anything break during testing?"**
+Yes, and we fixed it. In one live run the aligner put a genuine 2027 Fed
+clash and the end-2026 rate trap in one group, and our de-duplication merged
+them, so the verifier ruled on the pair as one timing case and lost the real
+clash. Merges now also require the same time period, with a regression test.
+
+**"Why Gemini? Which models?"**
+Flash-Lite for the high-volume stages (extract, align, judge), Flash for the
+two stages where judgement matters most (verify, report), and
+`gemini-embedding-2` to group claims. In the recorded run, the aligner's
+embeddings cut 496 possible claim pairs to 44 before any model compares them. On the free
+tier, Flash allows 20 requests a day, so the app falls back to Flash-Lite
+and records that in the trace.
+
+**"How does it scale?"**
+Today it runs on one Cloud Run instance (`--max-instances 1`) because jobs
+run in-process. State is already in Firestore and Cloud Storage, so the next
+step is moving the job runner onto Cloud Tasks or Pub/Sub workers and lifting
+the instance cap. Runs that die mid-way are detected with a 15-minute
+heartbeat lease and marked failed rather than left "running" forever. Within
+a run, stages fan out per document and per group on a thread pool.
+
+**"What about more than four documents, or scanned PDFs?"**
+Out of scope for the MVP. The limit of four keeps every run inside the free
+tier; the embedding pre-filter is what would let it grow. Scanned PDFs need
+OCR (Document AI would be the Google choice).
+
+**"What would you build next?"**
+Analyst feedback on rulings (agree or disagree with the verifier) feeding the
+eval set; a queue-backed job runner; alerts when a newly uploaded report
+contradicts one already on file.
+
+**"Is the data safe?"**
+The Cloud Run service runs as its own service account with only the roles
+it needs, the bucket blocks public access, and the API key lives in Secret
+Manager. No user accounts in the MVP; that's the first thing to add before
+real client documents.
