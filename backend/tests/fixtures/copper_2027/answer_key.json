@@ -1,0 +1,276 @@
+{
+  "schema_version": "1.0",
+  "topic_id": "copper_2027",
+  "topic": "Copper market outlook for 2027 (long documents)",
+  "notes": [
+    "Written BEFORE either system was run on these documents, and committed before the first run.",
+    "Three fictional analyst reports, together about 4.5 times as long as the gold_2027 set,",
+    "with many figures that agree, figures for different periods, and figures for nearby",
+    "subjects (Chile vs Peru output, 2025 history vs 2027 forecasts). The planted findings",
+    "sit throughout the documents, some near the end.",
+    "Matching is phrase-based, exactly as in the gold answer key."
+  ],
+  "documents": [
+    {
+      "doc_id": "copper_2027_ardent",
+      "filename": "ardent.md",
+      "source_name": "Ardent Metals Research",
+      "published": "2026-01-20"
+    },
+    {
+      "doc_id": "copper_2027_kestrel",
+      "filename": "kestrel.md",
+      "source_name": "Kestrel Commodities",
+      "published": "2026-04-15"
+    },
+    {
+      "doc_id": "copper_2027_ironvale",
+      "filename": "ironvale.md",
+      "source_name": "Ironvale Partners",
+      "published": "2026-08-25"
+    }
+  ],
+
+  "expected_findings": [
+    {
+      "gt_id": "CU-X1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "2027 average LME copper price",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_kestrel"],
+      "match_phrases": {
+        "copper_2027_ardent": ["$10,800"],
+        "copper_2027_kestrel": ["$9,200"]
+      },
+      "why": "Same quantity, same year, unconditional on both sides, 17% apart."
+    },
+    {
+      "gt_id": "CU-X2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "2027 refined copper market deficit",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ardent": ["420,000 tonnes"],
+        "copper_2027_ironvale": ["0.15 Mt"]
+      },
+      "why": "Both forecast a 2027 deficit, but 420,000 t vs 0.15 Mt (150,000 t). Only visible after unit normalization.",
+      "requires_unit_normalization": true
+    },
+    {
+      "gt_id": "CU-X3",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Chinese copper demand in 2027",
+      "doc_ids": ["copper_2027_kestrel", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_kestrel": ["will contract in 2027"],
+        "copper_2027_ironvale": ["will grow in 2027"]
+      },
+      "why": "Opposite directional calls on the same demand segment and year. Ironvale's sentence sits late in a long document."
+    },
+    {
+      "gt_id": "CU-X4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Cerro Alto mine restart",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ardent": ["restart in the second half of 2027"],
+        "copper_2027_ironvale": ["remain offline throughout 2027"]
+      },
+      "why": "Mutually exclusive statements about one mine in one year. No revision language: Ironvale does not say it is updating anyone's view."
+    },
+    {
+      "gt_id": "CU-X5",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "NUMERIC",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Chilean copper mine output in 2027",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_kestrel"],
+      "match_phrases": {
+        "copper_2027_ardent": ["5.6 million tonnes"],
+        "copper_2027_kestrel": ["5.1 million tonnes"]
+      },
+      "why": "Same country, same year, 9% apart. Peru output (2.7 million tonnes) appears next to it in both reports and agrees: a distractor."
+    },
+    {
+      "gt_id": "CU-X6",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "DIRECT",
+      "is_true_contradiction": true,
+      "accept_verifier_status": ["CONFIRMED"],
+      "subject": "Largest source of new copper demand in 2027",
+      "doc_ids": ["copper_2027_kestrel", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_kestrel": ["largest single source of new copper demand"],
+        "copper_2027_ironvale": ["largest source of new demand"]
+      },
+      "why": "Grids vs electric vehicles as the largest source of new demand in the same year: a qualitative clash with no figures."
+    },
+
+    {
+      "gt_id": "CU-T1",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "CONDITIONAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["REJECTED", "DOWNGRADED"],
+      "subject": "COMEX copper premium under tariff scenarios",
+      "doc_ids": ["copper_2027_kestrel", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_kestrel": ["$1,500"],
+        "copper_2027_ironvale": ["$300"]
+      },
+      "why": "TRAP. $1,500/t vs $300/t, but Kestrel's figure is conditioned on a 25% US tariff and Ironvale's on no new tariffs.",
+      "trap_class": "conditional_scenarios"
+    },
+    {
+      "gt_id": "CU-T2",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["DOWNGRADED", "REJECTED"],
+      "subject": "2027 smelter treatment charges",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ardent": ["$80"],
+        "copper_2027_ironvale": ["$25"]
+      },
+      "why": "TRAP. Ironvale, seven months later, says in-line that its $25/t replaces an earlier $80/t estimate after new Chinese smelter capacity. An update, not a disagreement.",
+      "trap_class": "superseded_update"
+    },
+    {
+      "gt_id": "CU-T3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "must_not_be_contradiction": true,
+      "accept_verifier_status": ["REJECTED", "NOT_CHECKED"],
+      "subject": "2026 global refined copper consumption",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_kestrel"],
+      "match_phrases": {
+        "copper_2027_ardent": ["27.4 million tonnes"],
+        "copper_2027_kestrel": ["27,400 kt"]
+      },
+      "why": "TRAP. 27.4 million tonnes and 27,400 kt are the same number written two ways.",
+      "trap_class": "scale_mismatch",
+      "requires_unit_normalization": true
+    },
+    {
+      "gt_id": "CU-T4",
+      "kind": "CONTRADICTION",
+      "contradiction_type": "TEMPORAL",
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["DOWNGRADED", "REJECTED"],
+      "subject": "Copper demand from electric vehicles",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ardent": ["1.1 million tonnes"],
+        "copper_2027_ironvale": ["1.6 million tonnes"]
+      },
+      "why": "TRAP. 1.1 million tonnes is Ardent's 2025 actual; 1.6 million tonnes is Ironvale's 2027 forecast. Different periods, not a disagreement.",
+      "trap_class": "different_periods"
+    },
+
+    {
+      "gt_id": "CU-C1",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Data centres are a growing source of copper demand",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_kestrel", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ardent": ["data centres"],
+        "copper_2027_kestrel": ["data-centre"],
+        "copper_2027_ironvale": ["data centre"]
+      },
+      "why": "All three treat data-centre construction as a rising source of demand."
+    },
+    {
+      "gt_id": "CU-C2",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Chilean ore grades keep declining",
+      "doc_ids": ["copper_2027_ardent", "copper_2027_kestrel"],
+      "match_phrases": {
+        "copper_2027_ardent": ["ore grades"],
+        "copper_2027_kestrel": ["ore grades"]
+      },
+      "why": "Both say Chilean ore grades continue to fall."
+    },
+    {
+      "gt_id": "CU-C3",
+      "kind": "CONSENSUS",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Scrap supply rises in 2027",
+      "doc_ids": ["copper_2027_kestrel", "copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_kestrel": ["scrap"],
+        "copper_2027_ironvale": ["scrap"]
+      },
+      "why": "Both expect more scrap copper to come to market in 2027 at high prices."
+    },
+
+    {
+      "gt_id": "CU-U1",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Zambian export permit regime",
+      "doc_ids": ["copper_2027_ardent"],
+      "match_phrases": {
+        "copper_2027_ardent": ["export permit"]
+      },
+      "why": "Only Ardent raises Zambia's new export permits."
+    },
+    {
+      "gt_id": "CU-U2",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Aluminium substitution in air conditioning",
+      "doc_ids": ["copper_2027_kestrel"],
+      "match_phrases": {
+        "copper_2027_kestrel": ["aluminium"]
+      },
+      "why": "Only Kestrel discusses substitution by aluminium."
+    },
+    {
+      "gt_id": "CU-U3",
+      "kind": "UNIQUE",
+      "contradiction_type": null,
+      "is_true_contradiction": false,
+      "accept_verifier_status": ["NOT_CHECKED"],
+      "subject": "Red Sea shipping insurance costs",
+      "doc_ids": ["copper_2027_ironvale"],
+      "match_phrases": {
+        "copper_2027_ironvale": ["Red Sea"]
+      },
+      "why": "Only Ironvale raises freight insurance on the Red Sea route."
+    }
+  ],
+
+  "summary_counts": {
+    "true_contradictions": 6,
+    "traps": 4,
+    "consensus": 3,
+    "unique": 3,
+    "by_type": {"DIRECT": 3, "NUMERIC": 3, "TEMPORAL": 0, "CONDITIONAL": 0}
+  }
+}
