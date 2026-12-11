@@ -14,7 +14,7 @@ export const EASE = [0.22, 0.8, 0.2, 1] as const;
 
 export const button = {
   primary:
-    "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper transition hover:bg-ink/85 active:scale-[0.98] disabled:opacity-40",
+    "inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-2.5 text-[15px] font-semibold text-paper transition hover:bg-brand/85 active:scale-[0.98] disabled:opacity-40",
   secondary:
     "inline-flex items-center justify-center gap-2 rounded-full border border-ink/80 px-5 py-2.5 text-[15px] font-semibold text-ink transition hover:bg-wash active:scale-[0.98] disabled:opacity-40",
   quiet: "text-[14px] font-semibold text-ink underline decoration-ink/25 underline-offset-4 transition hover:decoration-ink",

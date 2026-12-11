@@ -7,7 +7,7 @@ import { useOpenFinding } from "./workspace";
 const VERDICT: Record<MatrixVerdict, { label: string; mark: string }> = {
   contradiction: { label: "Contradiction", mark: "bg-clash" },
   explained: { label: "Explained", mark: "bg-steel" },
-  consensus: { label: "Agreement", mark: "bg-ink" },
+  consensus: { label: "Agreement", mark: "bg-agree" },
   unique: { label: "One source", mark: "bg-faint" },
   rejected: { label: "Rejected", mark: "bg-rule" },
 };

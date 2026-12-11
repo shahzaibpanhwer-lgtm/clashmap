@@ -3,7 +3,8 @@
            red pen where sources truly clash, pencil where a clash was explained away
    PICTURE the clash map: sources on a time axis, every contradiction an arc above it,
            every agreement an arc below, redrawn live as the verifier rules
-   COLOUR  white ground, ink #101418; highlighter #ffd84a, red pen #d92d20, steel #3d5a78
+   COLOUR  white ground, ink #101418; highlighter #ffd84a, red pen #d92d20, steel #2f6fb0,
+           agreement green #16875a; teal #0b6e72 marks where you are (nav, tabs, buttons)
    TYPE    Manrope throughout: 750 for titles and figures, 400–600 for text
    LAYOUT  laptop: title row, pipeline route, then map (2/3) beside the figures (1/3);
            phone: title, map, figures, then the findings in one column */
@@ -18,16 +19,25 @@
   --color-pencil: #5d6670;
   --color-faint: #98a0a9;
   --color-rule: #e4e6e9;
-  --color-wash: #f5f6f7;
+  --color-wash: #f4f5f7;
   --color-mark: #ffd84a;
   --color-clash: #d92d20;
-  --color-steel: #3d5a78;
+  --color-steel: #2f6fb0;
+  --color-agree: #16875a;
+  --color-brand: #0b6e72;
 }
 
 html { background: var(--color-paper); }
 body { font-feature-settings: "ss01", "cv05"; }
 ::selection { background: var(--color-mark); color: var(--color-ink); }
 :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+
+/* Start page: a faint dot grid that fades out away from the hero picture. */
+.hero-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 14%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(ellipse 60% 70% at 70% 40%, black 20%, transparent 75%);
+}
 
 /* Highlighter: sweeps across the quote when the evidence first appears. */
 mark.quote {

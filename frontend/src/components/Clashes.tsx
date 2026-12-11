@@ -103,7 +103,7 @@ export function Clashes({
               {active && (
                 <motion.span
                   layoutId="clash-tab"
-                  className="absolute inset-0 rounded-full bg-ink"
+                  className="absolute inset-0 rounded-full bg-brand"
                   transition={{ duration: 0.35, ease: EASE }}
                 />
               )}
@@ -136,7 +136,7 @@ export function Clashes({
                     }}
                     className={cx(
                       "w-full rounded-xl border px-4 py-3 text-left transition",
-                      active ? "border-ink bg-paper shadow-[0_1px_0_var(--color-ink)]" : "border-transparent hover:bg-paper",
+                      active ? "border-brand bg-paper shadow-[0_1px_0_var(--color-brand)]" : "border-transparent hover:bg-paper",
                     )}
                   >
                     <span className="flex items-center gap-2 text-[12px]">
