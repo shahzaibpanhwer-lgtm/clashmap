@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   bucketFindings,
   checkUploads,
+  fileKind,
+  mergeUploads,
   clashMapLayout,
   cleanProse,
   figureLabel,
@@ -159,6 +161,21 @@ describe("checkUploads", () => {
     expect(checkUploads([file("a.pdf"), file("b.md", 0)])).toMatch(/empty/);
     expect(checkUploads([file("a.pdf"), file("b.md")])).toBeNull();
     expect(checkUploads(["a", "b", "c", "d", "e"].map((x) => file(`${x}.txt`)))).toMatch(/at most 4/);
+  });
+});
+
+describe("mergeUploads", () => {
+  const f = (name: string, size = 10) => new File(["x".repeat(size)], name);
+  it("adds files picked in a second go and replaces a name chosen again", () => {
+    const merged = mergeUploads([f("a.pdf"), f("b.md")], [f("c.txt"), f("a.pdf", 20)]);
+    expect(merged.map((x) => x.name)).toEqual(["a.pdf", "b.md", "c.txt"]);
+    expect(merged[0].size).toBe(20);
+  });
+});
+
+describe("fileKind", () => {
+  it("gives a short badge for each accepted type", () => {
+    expect(["r.pdf", "r.MD", "r.markdown", "r.text", "r.json"].map(fileKind)).toEqual(["PDF", "MD", "MD", "TXT", "JSON"]);
   });
 });
 

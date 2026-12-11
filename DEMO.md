@@ -87,7 +87,7 @@ architecture.
 | Live run is degraded | Highlighted warnings at the top: "could not be judged" or "shown as unverified" | Point at them: "Free-tier quota ran out mid-run. Nothing fails silently: it tells you exactly which parts are missing." Then go back to the recorded run. |
 | Live run fails | Status **FAILED** | "That's the free tier." Stay on the recorded run; it carries the whole demo. |
 | No network | Home page doesn't load from the deployed URL | Run locally. Replay needs no network and no API key: `mode=replay` reads `backend/demo/recordings/gold_2027.json`. |
-| Upload asked for | — | Drag the three fixture files onto the drop zone. Fewer than two shows "Choose at least 2 documents to compare." |
+| Upload asked for | — | Drag the three fixture files anywhere onto the start page (or press **Upload your documents**), then **Analyse 3 reports** in the panel. With one file the panel says "Add at least one more report" and Analyse stays off. |
 
 **Never** describe the replay as live. It is labelled `replay` in the UI and
 the API (`mode: "replay"`, `replay_of: <id>`).

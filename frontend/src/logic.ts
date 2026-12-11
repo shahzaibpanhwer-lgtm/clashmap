@@ -249,6 +249,21 @@ export function checkUploads(files: File[], maxDocuments = 4, maxMb = 10): strin
   return null;
 }
 
+/** Files picked or dropped in several goes: one list, a name chosen again replaces the earlier file. */
+export function mergeUploads(existing: File[], added: File[]): File[] {
+  const byName = new Map(existing.map((f) => [f.name, f]));
+  for (const f of added) byName.set(f.name, f);
+  return [...byName.values()];
+}
+
+/** The short badge shown beside a file: PDF, MD, TXT or JSON. */
+export function fileKind(name: string): string {
+  const ext = name.slice(name.lastIndexOf(".") + 1).toLowerCase();
+  if (ext === "markdown") return "MD";
+  if (ext === "text") return "TXT";
+  return ext.toUpperCase().slice(0, 4);
+}
+
 // -- prose cleanup --------------------------------------------------------------
 
 // claim ids (gold_2027_a_c06) or document ids (gold_2027_a): snake_case tokens with two or more underscores
