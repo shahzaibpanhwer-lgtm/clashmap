@@ -24,7 +24,7 @@ export function FindingList({
       {findings.map((f) => {
         const docs = [...new Set(f.claim_ids.map((id) => claims.get(id)?.doc_id).filter(Boolean))] as string[];
         const isOpen = open === f.finding_id;
-        const text = f.kind === "UNIQUE" ? claims.get(f.claim_ids[0])?.text : cleanProse(f.rationale);
+        const text = f.kind === "UNIQUE" ? claims.get(f.claim_ids[0])?.text : cleanProse(f.rationale, metas);
         return (
           <div key={f.finding_id} id={findingAnchor(f.finding_id)} className="scroll-mt-8 rounded-xl py-4">
             <button
@@ -65,7 +65,7 @@ export function FindingList({
 }
 
 /** What the verifier threw out, struck through like a crossed-out line in an audit. */
-export function RejectedList({ findings }: { findings: Finding[] }) {
+export function RejectedList({ findings, metas = [] }: { findings: Finding[]; metas?: DocumentMeta[] }) {
   return (
     <ul className="divide-y divide-rule">
       {findings.map((f) => (
@@ -84,7 +84,7 @@ export function RejectedList({ findings }: { findings: Finding[] }) {
               Judge said <TypeLabel type={f.original_contradiction_type ?? f.contradiction_type} />
             </span>
           </span>
-          <span className="text-[15px] leading-relaxed text-ink/80">{cleanProse(f.verifier_reason)}</span>
+          <span className="text-[15px] leading-relaxed text-ink/80">{cleanProse(f.verifier_reason, metas)}</span>
         </motion.li>
       ))}
     </ul>

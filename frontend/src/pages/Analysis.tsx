@@ -144,7 +144,7 @@ export function AnalysisPage({ id }: { id: string }) {
 
         {buckets.rejected.length > 0 && (
           <Section id="rejected" title="Rejected false alarms" count={buckets.rejected.length} hint="Flagged by the judge, thrown out by the verifier.">
-            <RejectedList findings={buckets.rejected} />
+            <RejectedList findings={buckets.rejected} metas={metas} />
           </Section>
         )}
       </LayoutGroup>

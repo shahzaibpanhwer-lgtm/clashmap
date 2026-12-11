@@ -26,7 +26,7 @@ export function FindingCard({
   const standing = state !== "explained" && state !== "rejected";
   const changedType =
     finding.original_contradiction_type && finding.original_contradiction_type !== finding.contradiction_type;
-  const reason = cleanProse(finding.verifier_reason || finding.rationale);
+  const reason = cleanProse(finding.verifier_reason || finding.rationale, metas);
 
   return (
     <motion.article

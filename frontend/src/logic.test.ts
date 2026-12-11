@@ -11,7 +11,7 @@ import {
   stageSummary,
   verifierHeadline,
 } from "./logic";
-import type { AnalysisResult, Claim, Finding, IngestedDocument, TraceStep } from "./types";
+import type { AnalysisResult, Claim, DocumentMeta, Finding, IngestedDocument, TraceStep } from "./types";
 
 const finding = (id: string, over: Partial<Finding> = {}): Finding => ({
   finding_id: id,
@@ -171,6 +171,18 @@ describe("cleanProse", () => {
     expect(cleanProse("Aurum Capital Research (gold_2027_a), and Meridian (gold_2027_c) agree.")).toBe(
       "Aurum Capital Research, and Meridian agree.",
     );
+  });
+
+  it("names the source where the model used a bare document id", () => {
+    const metas = [
+      { doc_id: "ev_2027_northline", title: "Quarterly Update", source_name: null },
+      { doc_id: "report", title: "Annual Report", source_name: "Halden" },
+    ] as unknown as DocumentMeta[];
+    expect(cleanProse("Ev_2027_northline states 2030, after ev_2027_northline_c03.", metas)).toBe(
+      "Quarterly Update states 2030, after ev_2027_northline_c03.",
+    );
+    // An id without an underscore is an ordinary word and is left alone.
+    expect(cleanProse("The report says so.", metas)).toBe("The report says so.");
   });
 });
 
