@@ -1,5 +1,7 @@
 # ClashMap
 
+[![CI](https://github.com/shahzaibpanhwer-lgtm/clashmap/actions/workflows/ci.yml/badge.svg)](https://github.com/shahzaibpanhwer-lgtm/clashmap/actions/workflows/ci.yml)
+
 **Multi-source document synthesis & contradiction detection agent.**
 S&P Global PS-04 · BuilderSpace Challenge 2026
 
