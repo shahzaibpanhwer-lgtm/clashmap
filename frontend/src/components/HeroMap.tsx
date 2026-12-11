@@ -83,9 +83,10 @@ export function HeroMap() {
     <div className="relative">
       <div className="overflow-hidden rounded-2xl border border-rule bg-paper shadow-[0_30px_80px_-40px_rgba(16,20,24,0.45)]">
         <div className="flex items-center gap-2 border-b border-rule bg-wash/70 px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
-          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
-          <span className="h-2.5 w-2.5 rounded-full bg-rule" />
+          {/* Window controls, as on a Mac: close, minimise, full screen. */}
+          <span className="h-3 w-3 rounded-full bg-[#ff5f57] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#febc2e] ring-1 ring-black/10" />
+          <span className="h-3 w-3 rounded-full bg-[#28c840] ring-1 ring-black/10" />
           <span className="ml-2 truncate text-[12px] font-semibold text-pencil">Gold 2027 · recorded run</span>
           <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 text-[12px] font-semibold text-brand">
             <span className="relative flex h-2 w-2">
@@ -131,7 +132,7 @@ export function HeroMap() {
                       className={checking ? "arc-checking" : undefined}
                       initial={ruled || checking ? { opacity: 0.4 } : { pathLength: 0, opacity: 1 }}
                       animate={ruled || checking ? { opacity: 1 } : { pathLength: 1, opacity: 1 }}
-                      exit={{ opacity: 0 }}
+                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
                       transition={{ duration: ruled || checking ? 0.45 : 0.7, delay: ruled || checking ? 0 : i * 0.12, ease: [0.16, 1, 0.3, 1] }}
                     />
                   );
@@ -147,7 +148,7 @@ export function HeroMap() {
                     strokeLinecap="round"
                     initial={{ pathLength: 0 }}
                     animate={{ pathLength: 1 }}
-                    exit={{ opacity: 0 }}
+                    exit={{ opacity: 0, transition: { duration: 0.2 } }}
                     transition={{ duration: 0.8, delay: 0.3 + i * 0.12, ease: [0.16, 1, 0.3, 1] }}
                   />
                 ))}
@@ -186,19 +187,19 @@ export function HeroMap() {
               />
             ))}
           </div>
-          <div className="mt-2 flex min-h-[2.6em] items-start gap-2 text-[13px] leading-snug">
-            <span className="shrink-0 font-bold text-brand">{STAGE_LABEL[STAGES[stage]]}</span>
+          <div className="mt-2 min-h-[2.6em] text-[13px] leading-snug">
             <AnimatePresence mode="wait">
-              <motion.span
+              <motion.p
                 key={beat}
                 initial={{ opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.25 }}
-                className="text-pencil"
+                className="flex items-start gap-2"
               >
-                {BEATS[beat].line}
-              </motion.span>
+                <span className="shrink-0 font-bold text-brand">{STAGE_LABEL[STAGES[stage]]}</span>
+                <span className="text-pencil">{BEATS[beat].line}</span>
+              </motion.p>
             </AnimatePresence>
           </div>
         </div>
