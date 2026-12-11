@@ -65,8 +65,10 @@ flowchart LR
     E -->|atomic claims| A[Aligner]
     A -->|candidate groups| J[Judge]
     J -->|candidate findings| V[Verifier]
+    V -->|unsure: wider context| V
     V -->|verified findings| R[Reporter]
     R --> O[Summary · matrix · evidence · takeaways]
+    O --> Q[Ask the sources<br/>retrieve · answer · check quotes]
 
     N[normalize.py<br/>deterministic units] -.-> J
     N -.-> V
@@ -357,9 +359,14 @@ cloud it keeps its state in Firestore, so any instance can answer a poll.
 ```
 browser ──> Firebase Hosting (CDN: the built web app)
               └─ /api/** rewrite ──> Cloud Run: FastAPI + agents ──> Gemini on Vertex AI
+                                        │                              (generation + embeddings)
+                                        ├─ Cloud Tasks: queue of analyses, calls back
+                                        │  /api/internal/run/{id} with a signed token
                                         ├─ Firestore: summaries, results, parsed documents
                                         └─ Cloud Storage: raw uploads, oversized payloads
 ```
+
+Step-by-step, from a browser with Google Cloud Shell: [DEPLOY.md](DEPLOY.md).
 
 Gemini runs on **Vertex AI**: Cloud Run's service account signs in, so there
 is no API key anywhere to store, rotate or leak. Locally, or to use an AI

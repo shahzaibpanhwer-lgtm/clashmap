@@ -125,6 +125,14 @@ else
   SCALE_FLAGS=(--max-instances 1)
 fi
 
+# Model choices given on the command line (EXTRACTOR_MODEL=... ./deploy.sh)
+# are passed on; otherwise the app's defaults apply.
+MODEL_VARS=""
+for name in EXTRACTOR_MODEL ALIGNER_MODEL JUDGE_MODEL VERIFIER_MODEL REPORTER_MODEL \
+            EMBEDDING_MODEL ASK_MODEL MODEL_FALLBACKS; do
+  if [[ -n "${!name:-}" ]]; then MODEL_VARS+="@${name}=${!name}"; fi
+done
+
 step "Build and deploy to Cloud Run (Cloud Build builds the Dockerfile)"
 # --no-cpu-throttling: with JOB_QUEUE=thread an analysis runs in a background
 # thread after the POST has returned; without it Cloud Run would freeze the
@@ -134,7 +142,7 @@ gcloud run deploy "$SERVICE" --source . --region "$REGION" \
   --service-account "$SA" --allow-unauthenticated \
   --no-cpu-throttling --cpu 1 --memory 1Gi --timeout 1800 \
   --min-instances 0 "${SCALE_FLAGS[@]}" \
-  --set-env-vars "^@^STORAGE_BACKEND=firestore@GCP_PROJECT_ID=${PROJECT}@GCS_BUCKET=${BUCKET}@GEMINI_BACKEND=${GEMINI_BACKEND}@VERTEX_LOCATION=${VERTEX_LOCATION}@MODEL_RPM=${MODEL_RPM}" \
+  --set-env-vars "^@^STORAGE_BACKEND=firestore@GCP_PROJECT_ID=${PROJECT}@GCS_BUCKET=${BUCKET}@GEMINI_BACKEND=${GEMINI_BACKEND}@VERTEX_LOCATION=${VERTEX_LOCATION}@MODEL_RPM=${MODEL_RPM}${MODEL_VARS}" \
   "${LLM_FLAGS[@]}"
 
 URL="$(gcloud run services describe "$SERVICE" --region "$REGION" --format='value(status.url)')"
