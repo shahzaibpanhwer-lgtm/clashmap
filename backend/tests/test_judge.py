@@ -197,3 +197,38 @@ def test_finding_subject_prefers_the_claims_own_subject():
     members = [c("european ev sales growth forecast"), c("european ev sales growth")]
     assert finding_subject(members, "electric vehicle sales") == "european ev sales growth"
     assert finding_subject([], "electric vehicle sales") == "electric vehicle sales"
+
+
+def test_merge_treats_an_unstated_period_as_matching_any():
+    from backend.agents.evidence import merge_findings, periods, periods_compatible
+    from backend.models.schemas import Claim, Finding
+
+    def claim(cid, doc, para, time_ref):
+        return Claim(claim_id=cid, doc_id=doc, text=cid, quote=cid, paragraph_index=para,
+                     subject="jewellery", time_ref=time_ref)
+
+    claims = {c.claim_id: c for c in [
+        claim("b1", "b", 7, "2027"), claim("c1", "c", 10, "2027"),
+        claim("b2", "b", 7, None), claim("c2", "c", 10, None),
+        claim("b3", "b", 7, "end-2026"), claim("c3", "c", 10, "end-2026"),
+    ]}
+
+    def finding(fid, ids, confidence=0.9):
+        return Finding(finding_id=fid, kind="CONTRADICTION", contradiction_type="DIRECT",
+                       claim_ids=ids, confidence=confidence, rationale=fid)
+
+    def place(f):
+        return frozenset((claims[i].doc_id, claims[i].paragraph_index) for i in f.claim_ids)
+
+    def same_period(a, b):
+        return periods_compatible(periods([claims[i] for i in a.claim_ids]),
+                                  periods([claims[i] for i in b.claim_ids]))
+
+    merged = merge_findings(
+        [finding("f1", ["b1", "c1"]), finding("f2", ["b2", "c2"]), finding("f3", ["b3", "c3"])],
+        claims, place, same_period,
+    )
+    assert [f.finding_id for f in merged] == ["f1", "f3"]
+    assert merged[0].claim_ids == ["b1", "c1", "b2", "c2"]
+    assert not periods_compatible(frozenset({"2027"}), frozenset({"end-2026"}))
+    assert periods_compatible(frozenset({"2027"}), frozenset({"", "2027"}))

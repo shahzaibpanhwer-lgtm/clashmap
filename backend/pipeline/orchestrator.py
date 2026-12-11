@@ -18,7 +18,7 @@ from typing import Callable, TypeVar
 
 from backend.agents.aligner import AlignerAgent
 from backend.agents.base import RunContext
-from backend.agents.evidence import HARD_TYPES, merge_findings, periods
+from backend.agents.evidence import HARD_TYPES, merge_findings, periods, periods_compatible
 from backend.agents.extractor import ExtractorAgent
 from backend.agents.judge import JudgeAgent, JudgeTask
 from backend.agents.reporter import ReporterAgent
@@ -290,7 +290,8 @@ class Pipeline:
             # cite exactly the same paragraphs of the same documents, they are
             # one disagreement and one card. Exact location sets, not overlap:
             # two different clashes can share one paragraph of one source; and
-            # clashes about different periods stay apart even in one paragraph.
+            # clashes about different stated periods stay apart even in one
+            # paragraph (a quote that leaves the period unstated matches any).
             def same_place(f: Finding) -> frozenset | None:
                 if (
                     f.kind != "CONTRADICTION"
@@ -298,14 +299,16 @@ class Pipeline:
                     or f.verifier_status not in ("CONFIRMED", "NOT_CHECKED")
                 ):
                     return None
-                cited = [claims[i] for i in f.claim_ids if i in claims]
-                return (
-                    frozenset((c.doc_id, c.paragraph_index) for c in cited),
-                    periods(cited),
+                return frozenset(
+                    (claims[i].doc_id, claims[i].paragraph_index) for i in f.claim_ids if i in claims
                 )
 
+            def same_period(a: Finding, b: Finding) -> bool:
+                cited = lambda f: [claims[i] for i in f.claim_ids if i in claims]  # noqa: E731
+                return periods_compatible(periods(cited(a)), periods(cited(b)))
+
             before = len(findings)
-            findings = merge_findings(findings, claims, same_place)
+            findings = merge_findings(findings, claims, same_place, same_period)
             if before > len(findings):
                 step.detail(duplicates_merged=before - len(findings))
 
