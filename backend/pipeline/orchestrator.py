@@ -18,7 +18,7 @@ from typing import Callable, TypeVar
 
 from backend.agents.aligner import AlignerAgent
 from backend.agents.base import RunContext
-from backend.agents.evidence import HARD_TYPES, merge_findings
+from backend.agents.evidence import HARD_TYPES, merge_findings, periods
 from backend.agents.extractor import ExtractorAgent
 from backend.agents.judge import JudgeAgent, JudgeTask
 from backend.agents.reporter import ReporterAgent
@@ -289,7 +289,8 @@ class Pipeline:
             # and "jewellery demand tonnage"): if two live hard contradictions
             # cite exactly the same paragraphs of the same documents, they are
             # one disagreement and one card. Exact location sets, not overlap:
-            # two different clashes can share one paragraph of one source.
+            # two different clashes can share one paragraph of one source; and
+            # clashes about different periods stay apart even in one paragraph.
             def same_place(f: Finding) -> frozenset | None:
                 if (
                     f.kind != "CONTRADICTION"
@@ -297,9 +298,10 @@ class Pipeline:
                     or f.verifier_status not in ("CONFIRMED", "NOT_CHECKED")
                 ):
                     return None
-                return frozenset(
-                    (claims[i].doc_id, claims[i].paragraph_index)
-                    for i in f.claim_ids if i in claims
+                cited = [claims[i] for i in f.claim_ids if i in claims]
+                return (
+                    frozenset((c.doc_id, c.paragraph_index) for c in cited),
+                    periods(cited),
                 )
 
             before = len(findings)

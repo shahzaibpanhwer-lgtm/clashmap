@@ -129,6 +129,43 @@ def test_merge_lets_the_more_confident_type_lead():
     assert f.claim_ids[:2] == ["a1", "b1"]
 
 
+def test_clashes_about_different_periods_stay_separate():
+    # Live-run regression: "two cuts in 2027 vs none" and "4.25% vs 3.75% at
+    # end-2026" landed in one Fed group. Merged, the verifier ruled on the
+    # pair as one timing case and the genuine 2027 clash was lost.
+    cuts_a = claim("a3", "a", "The Fed cuts twice in 2027", time_ref="2027")
+    cuts_b = claim("b3", "b", "The Fed holds through 2027", time_ref="2027")
+    rate_a = claim("a4", "a", "Funds rate ends 2026 at 4.25%", time_ref="end-2026")
+    rate_b = claim("b4", "b", "Funds rate ends 2026 at 3.75%", time_ref=" End-2026 ")
+    findings, _ = run(
+        [cuts_a, cuts_b, rate_a, rate_b],
+        [
+            rel("CONTRADICT", ["a3", "b3"], "DIRECT", 0.9),
+            rel("CONTRADICT", ["a4", "b4"], "NUMERIC", 0.9),
+        ],
+    )
+    assert [(f.contradiction_type, f.claim_ids) for f in findings] == [
+        ("DIRECT", ["a3", "b3"]),
+        ("NUMERIC", ["a4", "b4"]),
+    ]
+
+
+def test_same_period_said_differently_still_merges():
+    a = claim("a3", "a", "Jewellery demand strengthens", time_ref="2027")
+    b = claim("b3", "b", "Jewellery demand weakens", time_ref="2027")
+    a2 = claim("a4", "a", "Jewellery demand up high single digits", time_ref=" 2027")
+    b2 = claim("b4", "b", "Jewellery demand down mid single digits", time_ref="2027 ")
+    findings, _ = run(
+        [a, b, a2, b2],
+        [
+            rel("CONTRADICT", ["a3", "b3"], "DIRECT", 0.9),
+            rel("CONTRADICT", ["a4", "b4"], "NUMERIC", 0.8),
+        ],
+    )
+    (f,) = findings
+    assert f.claim_ids == ["a3", "b3", "a4", "b4"]
+
+
 def test_soft_candidates_are_never_folded_into_a_hard_clash():
     findings, _ = run(
         [A, B, A2, B2],
