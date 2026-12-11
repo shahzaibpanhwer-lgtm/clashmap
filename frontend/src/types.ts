@@ -184,3 +184,23 @@ export interface Answer {
   model: string;
   paragraphs_searched: number;
 }
+
+export type CheckStatus = "verbatim" | "wrong_source" | "reworded" | "not_found";
+
+export interface CheckedItem {
+  kind: "quote" | "figure";
+  text: string;
+  status: CheckStatus;
+  line: string;
+  named_docs: string[];
+  found_doc: string | null;
+  paragraph_index: number | null;
+  source_text: string | null;
+  similarity: number;
+}
+
+export interface AnswerCheck {
+  items: CheckedItem[];
+  counts: Record<CheckStatus, number>;
+  sources: Record<string, string>;
+}

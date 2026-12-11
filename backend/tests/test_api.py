@@ -330,3 +330,22 @@ def test_report_waits_for_a_complete_analysis(env):
     store.save_result(AnalysisResult(analysis_id="running01", status=AnalysisStatus.RUNNING))
     assert client.get("/api/analyses/running01/report.md").status_code == 409
     assert client.get("/api/analyses/nothere01/report.html").status_code == 404
+
+
+def test_check_an_ai_answer_against_the_analysis_documents(env):
+    client, _, _ = env
+    analysis_id = client.post("/api/analyses", files=[upload("a"), upload("b")]).json()["analysis_id"]
+    source_a, _, price_a = SOURCES["a"]
+    answer = (
+        f'{source_a} says "We expect gold to average {price_a} in 2027 in our base case".\n'
+        f'{source_a} also says "Gold will double before the end of the decade, guaranteed".\n'
+    )
+    response = client.post(f"/api/analyses/{analysis_id}/check", json={"answer": answer})
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [i["status"] for i in body["items"]] == ["verbatim", "not_found"]
+    assert body["counts"]["not_found"] == 1
+    assert body["sources"]["a"] == source_a
+
+    assert client.post("/api/analyses/nope123/check", json={"answer": answer}).status_code == 404
+    assert client.post(f"/api/analyses/{analysis_id}/check", json={"answer": "x"}).status_code == 422

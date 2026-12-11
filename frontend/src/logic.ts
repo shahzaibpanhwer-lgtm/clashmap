@@ -4,6 +4,7 @@ import type {
   AnalysisStatus,
   Claim,
   DocumentMeta,
+  EvidenceRef,
   Finding,
   IngestedDocument,
   MatrixVerdict,
@@ -525,3 +526,85 @@ export function withDisplaySubjects(result: AnalysisResult): AnalysisResult {
   };
 }
 
+
+// --------------------------------------------------------------------------
+// Check an AI answer: a worked example with planted mistakes
+// --------------------------------------------------------------------------
+
+const NUMBER = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g;
+
+/** The quote with its first figure (not a year) raised by about 15%. */
+export function bumpFigure(quote: string): { text: string; figure: string } | null {
+  for (const m of quote.matchAll(NUMBER)) {
+    const raw = m[0];
+    const value = Number(raw.replace(/,/g, ""));
+    if (!raw.includes(".") && !raw.includes(",") && value >= 1900 && value <= 2100) continue;
+    if (value === 0) continue;
+    const decimals = raw.includes(".") ? raw.split(".")[1].length : 0;
+    let next = Number((value * 1.15).toFixed(decimals));
+    if (next === value) next = value + (decimals ? 10 ** -decimals : 1);
+    const figure = raw.includes(",")
+      ? next.toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+      : next.toFixed(decimals);
+    const at = m.index ?? 0;
+    const before = /[$€£]$/.exec(quote.slice(0, at))?.[0] ?? "";
+    const after = /^(?:\/?[A-Za-z%]+|\s(?:million|billion|trillion|tonnes|per cent|TWh|GWh|MWh|kWh|Mt|kt)\b)?/.exec(quote.slice(at + raw.length))?.[0] ?? "";
+    return { text: quote.slice(0, at) + figure + quote.slice(at + raw.length), figure: before + figure + after };
+  }
+  return null;
+}
+
+/** The quote with two words from its middle left out: close, but not verbatim. */
+export function reword(quote: string): string {
+  const words = quote.split(/\s+/);
+  if (words.length < 7) return quote;
+  const at = Math.floor(words.length / 2) - 1;
+  return [...words.slice(0, at), ...words.slice(at + 2)].join(" ");
+}
+
+/**
+ * An answer such as another assistant might give about these documents, built
+ * from this analysis's own quotes, with three planted mistakes: a changed
+ * figure, a quote credited to the wrong source and a reworded quote. It lets a
+ * first-time user see every verdict the checker gives.
+ */
+export function exampleAnswer(findings: Finding[], metas: DocumentMeta[]): string | null {
+  const name = (id: string) => sourceName(metas.find((m) => m.doc_id === id));
+  const rank = (f: Finding) => (f.kind === "CONTRADICTION" ? 0 : f.kind === "CONSENSUS" ? 1 : 2);
+  const seen = new Set<string>();
+  const refs = findings
+    .filter((f) => f.verifier_status !== "REJECTED")
+    .sort((a, b) => rank(a) - rank(b))
+    .flatMap((f) => f.evidence)
+    .filter((r) => r.quote.length >= 30 && r.quote.split(/\s+/).length >= 6 && !seen.has(r.quote) && seen.add(r.quote));
+  if (refs.length < 4 || metas.length < 2) return null;
+
+  const used = new Set<EvidenceRef>();
+  const take = (ok: (r: EvidenceRef) => boolean) => {
+    const r = refs.find((x) => !used.has(x) && ok(x));
+    if (r) used.add(r);
+    return r;
+  };
+  const lines = ["Here is how the sources compare:", ""];
+
+  const plain = take(() => true)!;
+  lines.push(`- ${name(plain.doc_id)} writes: "${plain.quote}"`);
+
+  const numeric = take((r) => bumpFigure(r.quote) !== null);
+  if (numeric) {
+    const bumped = bumpFigure(numeric.quote)!;
+    lines.push(`- ${name(numeric.doc_id)} writes: "${bumped.text}"`);
+    lines.push(`- In short, ${name(numeric.doc_id)} puts the figure at ${bumped.figure}.`);
+  }
+
+  const moved = take(() => true);
+  if (moved) {
+    const other = metas.find((m) => m.doc_id !== moved.doc_id)!;
+    lines.push(`- ${sourceName(other)} writes: "${moved.quote}"`);
+  }
+
+  const loose = take((r) => r.quote.split(/\s+/).length >= 7);
+  if (loose) lines.push(`- ${name(loose.doc_id)} writes: "${reword(loose.quote)}"`);
+
+  return lines.join("\n");
+}
