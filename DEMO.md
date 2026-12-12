@@ -204,7 +204,7 @@ real client documents.
 
 ## The demo video
 
-`docs/clashmap-demo.mp4`: 3 min 5 s, 1080p, with a voiceover and captions.
+`docs/clashmap-demo.mp4`: 2 min 54 s, 1080p, with a voiceover and captions. It runs problem, gap, product, proof: the problem analysts face, what one prompt to a chatbot misses (measured), the product, then the measured results and the live deployment.
 The app part is the gold sample's real recorded run, replayed, then **Check an AI
 answer** on a sample chatbot answer we wrote with three planted mistakes
 ([`scripts/demo/chatbot_answer.txt`](scripts/demo/chatbot_answer.txt)). The
