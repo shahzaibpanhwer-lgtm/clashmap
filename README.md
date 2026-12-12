@@ -17,7 +17,7 @@ every claim linked back to the exact sentence it came from.
 
 | Deliverable | Where |
 |---|---|
-| Live deployment | **https://clashmap-684311129497.us-central1.run.app** (Cloud Run, Firestore, Cloud Storage, Gemini; press *Watch the recorded run* for an instant demo, or upload 2–4 reports) |
+| Live deployment | **https://clashmap-684311129497.us-central1.run.app** (Cloud Run, Firestore, Cloud Storage, Gemini; press *Watch the recorded run* for an instant demo, or upload 2–4 reports). [Proof of the Cloud Run deployment](docs/evidence/cloud-run/README.md) |
 | Source code | this repository |
 | Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
 | Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
