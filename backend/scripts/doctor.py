@@ -28,11 +28,39 @@ def _tail(key: str | None) -> str:
     return f"...{key[-4:]}" if key else "(empty)"
 
 
+def _key_format(key: str) -> str:
+    if key.startswith("AIza"):
+        return "standard Google API key"
+    if key.startswith("AQ."):
+        return "Gemini authorization key"
+    return "unrecognized; verify this is the full AI Studio key"
+
+
 def _explain(exc: Exception) -> str:
     from backend.llm.retry import describe_failure
 
+    message = str(exc)
+    if "ACCESS_TOKEN_TYPE_UNSUPPORTED" in message:
+        return (
+            "credential type is unsupported; use a Gemini API key from AI Studio, "
+            "not an OAuth access token or another Google credential"
+        )
+    if "API key not valid" in message:
+        return "Gemini rejected this API key; verify it is active and copied from AI Studio"
+    if "getaddrinfo failed" in message or "NameResolutionError" in message:
+        return "could not resolve the Gemini API host; check DNS, proxy, or network access"
+
+    response = getattr(exc, "response", None)
+    headers = getattr(response, "headers", {}) if response is not None else {}
+    code = getattr(exc, "code", getattr(response, "status_code", None))
+    if code == 400 and "text/html" in headers.get("content-type", ""):
+        return (
+            "generic HTML 400 (not model-specific); verify the full, active "
+            "Gemini API key was copied from AI Studio"
+        )
+
     cause = describe_failure(exc)
-    return cause if cause != "the model was unavailable" else str(exc)[:300]
+    return cause if cause != "the model was unavailable" else message[:300]
 
 
 def main() -> int:
@@ -45,6 +73,8 @@ def main() -> int:
         state = "file not present" if not path.exists() else _tail(key) if key is not None else "no GEMINI_API_KEY line"
         print(f"  {path}: {state}")
     print(f"  -> in use: {_tail(settings.gemini_api_key)}   backend: {settings.gemini_backend}")
+    if settings.gemini_api_key.strip():
+        print(f"  key format: {_key_format(settings.gemini_api_key.strip())}")
     if env:
         print("  NOTE: the OS environment variable wins over every .env file.")
 
@@ -76,7 +106,7 @@ def main() -> int:
         print(f"  FAIL  {settings.embedding_model}: {_explain(exc)}")
 
     print("\nAll good: restart the backend and run again." if ok else
-          "\nFix the FAIL lines above (often: put a working model in .env), then restart the backend.")
+          "\nFix the credential or connectivity failure above, then restart the backend.")
     return 0 if ok else 1
 
 

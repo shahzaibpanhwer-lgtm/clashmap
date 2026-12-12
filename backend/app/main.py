@@ -403,7 +403,11 @@ class WebApp(StaticFiles):
 
     async def get_response(self, path: str, scope):  # type: ignore[override]
         response = await super().get_response(path, scope)
-        if path.startswith("assets/") and response.status_code == 200:
+        request_path = scope.get("path", "").lstrip("/")
+        if (
+            response.status_code == 200
+            and (path.startswith("assets/") or request_path.startswith("assets/"))
+        ):
             response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         else:
             response.headers.setdefault("Cache-Control", "no-cache")

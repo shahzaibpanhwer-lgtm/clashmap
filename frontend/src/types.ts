@@ -162,6 +162,15 @@ export interface Accepted {
   mode: "live" | "replay";
 }
 
+export interface Health {
+  status: string;
+  storage: string;
+  api_key_configured: boolean;
+  gemini_backend: "api_key" | "vertex";
+  llm_ready: boolean;
+  models: Record<string, string>;
+}
+
 // -- Ask the sources ---------------------------------------------------------------
 
 export interface AnswerCitation {
