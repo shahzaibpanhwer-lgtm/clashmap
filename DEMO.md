@@ -202,9 +202,28 @@ it needs, the bucket blocks public access, and the API key lives in Secret
 Manager. No user accounts in the MVP; that's the first thing to add before
 real client documents.
 
+## The LinkedIn teaser
+
+`docs/clashmap-teaser.mp4`: 30 s, 1080 x 1080, with a voiceover and large
+captions, because LinkedIn plays video muted until it is tapped. Words in
+[`scripts/demo/teaser.json`](scripts/demo/teaser.json); recorded by
+[`scripts/record-teaser.cjs`](scripts/record-teaser.cjs):
+
+```bash
+python scripts/demo/narrate.py kokoro-v1.0.int8.onnx voices-v1.0.bin tclips/ scripts/demo/teaser.json
+```
+
+```bash
+ANALYSIS_ID=<a completed gold replay> node scripts/record-teaser.cjs tout/ tclips/timing.json
+```
+
+```bash
+python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1080
+```
+
 ## The demo video
 
-`docs/clashmap-demo.mp4`: 3 min 5 s, 1080p, with a voiceover and captions.
+`docs/clashmap-demo.mp4`: 2 min 54 s, 1080p, with a voiceover and captions. It runs problem, gap, product, proof: the problem analysts face, what one prompt to a chatbot misses (measured), the product, then the measured results and the live deployment.
 The app part is the gold sample's real recorded run, replayed, then **Check an AI
 answer** on a sample chatbot answer we wrote with three planted mistakes
 ([`scripts/demo/chatbot_answer.txt`](scripts/demo/chatbot_answer.txt)). The

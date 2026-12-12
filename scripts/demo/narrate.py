@@ -1,7 +1,7 @@
 """Speak the demo narration with Kokoro-82M (Apache-2.0), offline.
 
     pip install kokoro-onnx soundfile
-    python scripts/demo/narrate.py MODEL.onnx VOICES.bin OUT_DIR
+    python scripts/demo/narrate.py MODEL.onnx VOICES.bin OUT_DIR [SPEC.json]
 
 Writes one WAV per scene to OUT_DIR and OUT_DIR/timing.json with each
 scene's length in seconds. record-demo.cjs holds every scene at least that
@@ -24,7 +24,8 @@ HERE = Path(__file__).parent
 def main() -> int:
     model, voices, out = sys.argv[1], sys.argv[2], Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
-    spec = json.loads((HERE / "narration.json").read_text())
+    spec_path = Path(sys.argv[4]) if len(sys.argv) > 4 else HERE / "narration.json"
+    spec = json.loads(spec_path.read_text())
     kokoro = Kokoro(model, voices)
     timing = {}
     for scene in spec["scenes"]:

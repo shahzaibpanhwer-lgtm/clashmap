@@ -1,6 +1,6 @@
 """Lay the narration clips on the recorded video and encode the final MP4.
 
-    python scripts/demo/mix.py OUT_DIR CLIPS_DIR docs/clashmap-demo.mp4
+    python scripts/demo/mix.py OUT_DIR CLIPS_DIR docs/clashmap-demo.mp4 [WIDTHxHEIGHT]
 
 OUT_DIR holds demo.webm and marks.json from record-demo.cjs; CLIPS_DIR holds
 the WAVs from narrate.py. Each clip starts LEAD seconds after its scene, the
@@ -20,6 +20,7 @@ LEAD = 0.25
 
 def main() -> int:
     out, clips, target = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+    width, height = (sys.argv[4] if len(sys.argv) > 4 else "1920x1080").split("x")
     marks = json.loads((out / "marks.json").read_text())
     end = marks.pop("end")
     scenes = [(sid, t) for sid, t in marks.items() if (clips / f"{sid}.wav").exists()]
@@ -36,7 +37,7 @@ def main() -> int:
         f";{mix}amix=inputs={len(scenes)}:normalize=0,"
         "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=120,"
         f"loudnorm=I=-16:TP=-1.5:LRA=11,apad,atrim=0:{end:.2f}[aout];"
-        f"[0:v]scale=1920:1080:flags=lanczos,fps=30,fade=t=in:st=0:d=0.6,"
+        f"[0:v]scale={width}:{height}:flags=lanczos,fps=30,fade=t=in:st=0:d=0.6,"
         f"fade=t=out:st={fade_out:.2f}:d=1[vout]"
     )
     cmd += [

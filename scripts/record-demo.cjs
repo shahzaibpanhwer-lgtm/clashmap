@@ -109,11 +109,20 @@ p.l{font-size:24px;line-height:1.45;color:${dark ? '#B8C4CC' : '#4A5560'};margin
 <p class="l rise" style="--i:2">Some of those differences are real disagreements. Others are different scenarios, a newer forecast, or the same number written two ways. An analyst has to read all three to know which is which.</p>`), { waitUntil: 'networkidle' });
   await hold();
 
+  scene('gap');
+  await p.setContent(card(`<p class="e rise">THE GAP</p><h2 class="rise" style="--i:1">One prompt to a chatbot is fast. It is not enough.</h2>
+<div class="g" style="grid-template-columns:repeat(3,1fr)">
+<div class="v k rise" style="--i:2"><h3>It misses things in long reports</h3><p>Three long chip reports: one prompt missed 2nm timing, automotive demand and a $17bn memory gap, on every run.</p></div>
+<div class="v k rise" style="--i:3"><h3>Its quotes go unchecked</h3><p>On our copper set it quoted a sentence that is in no source. Nothing caught it.</p></div>
+<div class="v k rise" style="--i:4"><h3>No way to audit it</h3><p>No link to the paragraph, no trace of how it decided, no check of what it left out.</p></div></div>
+<p class="l rise" style="--i:5">Measured on our labelled test sets, same Gemini model on both sides.</p>`), { waitUntil: 'networkidle' });
+  await hold();
+
   scene('home');
   await p.goto(APP);
   const start = p.getByRole('button', { name: /Watch the recorded run/ });
   await start.waitFor();
-  await cap('Upload 2 to 4 documents, or try the <b>gold 2027</b> sample');
+  await cap('<b>So we built ClashMap.</b> Upload 2 to 4 documents.');
   await p.mouse.move(W / 2, H / 2, { steps: 10 });
   await at(0.5);
   await cap('A <b>real recorded run</b>, replayed. Results are exactly as recorded.');
@@ -213,14 +222,6 @@ p.l{font-size:24px;line-height:1.45;color:${dark ? '#B8C4CC' : '#4A5560'};margin
 <p class="l rise" style="--i:3">ClashMap first, one prompt second. Answer keys were committed to git before their documents. Chips: the run after our fixes.</p>`), { waitUntil: 'networkidle' });
   await hold();
 
-  scene('missed');
-  await p.setContent(card(`<p class="e rise">MISSED BY ONE PROMPT ON EVERY RUN. FOUND BY CLASHMAP.</p>
-<div class="g" style="grid-template-columns:1fr;gap:16px;margin-top:10px">
-<div class="v k rise" style="--i:1"><h3>2nm high-volume production</h3><p>“will not reach high-volume production before 2028 at 2nm” vs “begin high-volume 2nm production in the first half of 2027”</p></div>
-<div class="v k rise" style="--i:2"><h3>Automotive chip demand in 2027</h3><p>“will stay weak throughout 2027” vs “Automotive chip demand will recover in 2027”</p></div>
-<div class="v k rise" style="--i:3"><h3>High-bandwidth memory revenue in 2027</h3><p>“$58 billion in 2027” vs “$41 billion in 2027”</p></div></div>`), { waitUntil: 'networkidle' });
-  await hold();
-
   scene('proof');
   await p.setContent(card(`<p class="e rise">PROOF, NOT TRUST</p><h2 class="rise" style="--i:1">Every quote is checked against its source, in code.</h2>
 <div class="g rise" style="--i:2;grid-template-columns:repeat(3,1fr)">
@@ -230,13 +231,13 @@ p.l{font-size:24px;line-height:1.45;color:${dark ? '#B8C4CC' : '#4A5560'};margin
   await hold();
 
   scene('cloud');
-  await p.setContent(card(`<p class="e rise">BUILT ON GOOGLE CLOUD</p><h2 class="rise" style="--i:1">One script deploys all of it.</h2>
+  await p.setContent(card(`<p class="e rise">BUILT ON GOOGLE CLOUD</p><h2 class="rise" style="--i:1">Live today on Cloud Run.</h2>
 <div class="g" style="grid-template-columns:repeat(3,1fr)">
-<div class="v k rise" style="--i:2"><h3>Cloud Run</h3><p>FastAPI and the six agents</p></div>
-<div class="v k rise" style="--i:3"><h3>Gemini on Vertex AI</h3><p>Flash-Lite, Flash, embeddings</p></div>
-<div class="v rise" style="--i:4"><h3>Cloud Tasks</h3><p>Queued, retried analysis jobs</p></div>
-<div class="v rise" style="--i:5"><h3>Firestore + Cloud Storage</h3><p>Analyses, traces, uploads</p></div>
-<div class="v rise" style="--i:6"><h3>Firebase Hosting</h3><p>The React app</p></div>
+<div class="v k rise" style="--i:2"><h3>Cloud Run</h3><p>The API, six agents and the web app</p></div>
+<div class="v k rise" style="--i:3"><h3>Gemini + AI Studio</h3><p>Flash-Lite, Flash and embeddings</p></div>
+<div class="v k rise" style="--i:4"><h3>Firestore + Cloud Storage</h3><p>Analyses, traces, uploads</p></div>
+<div class="v k rise" style="--i:5"><h3>Secret Manager</h3><p>The API key, never in the image</p></div>
+<div class="v rise" style="--i:6"><h3>Cloud Tasks</h3><p>Job queue, ready to switch on</p></div>
 <div class="v rise" style="--i:7"><h3>Agent Development Kit</h3><p>The agents as an ADK SequentialAgent</p></div></div>`), { waitUntil: 'networkidle' });
   await hold();
 

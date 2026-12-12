@@ -8,11 +8,15 @@
     },
     {
       "id": "problem",
-      "say": "Three outlooks on gold for 2027 say thirty-eight hundred, twenty-six hundred, and thirty-one hundred dollars an ounce. Some gaps are real disagreements. Others are different scenarios, or a newer forecast. Today, an analyst reads every page to tell which is which."
+      "say": "The problem: analysts read three or four reports on the same topic. Gold in 2027: thirty-eight hundred, twenty-six hundred, or thirty-one hundred dollars an ounce? Some gaps are real disagreements. Others are scenarios, or a newer forecast. Today, someone reads every page to tell which."
+    },
+    {
+      "id": "gap",
+      "say": "The gap: one prompt to a chatbot is fast, but on long reports it misses things. Given three chip reports, it missed the same three contradictions on every run. Its quotes go unchecked: on one test set, it invented a quote. And there is no way to audit what it said."
     },
     {
       "id": "home",
-      "say": "You upload two to four documents. Here, we replay a real recorded run on our gold sample."
+      "say": "So we built Clash Map. You upload two to four documents. Here, we replay a real recorded run on our gold sample."
     },
     {
       "id": "agents",
@@ -44,11 +48,7 @@
     },
     {
       "id": "vsprompt",
-      "say": "We measured this on four labelled test sets, against a single prompt on the same Gemini model. On short reports, one prompt is close. On long reports, Clash Map found twenty-one of twenty-three planted items. One prompt found fourteen."
-    },
-    {
-      "id": "missed",
-      "say": "On every run, one prompt missed the same three contradictions: two nanometre timing, automotive demand, and a seventeen billion dollar gap in memory revenue. Clash Map found all three, with the exact quotes."
+      "say": "We measured it on four labelled test sets, against one prompt on the same Gemini model. On short reports, one prompt is close. On long reports, Clash Map found twenty-one of twenty-three planted items. One prompt found fourteen."
     },
     {
       "id": "proof",
@@ -56,7 +56,7 @@
     },
     {
       "id": "cloud",
-      "say": "Clash Map runs on Google Cloud: Cloud Run, Gemini, Cloud Tasks, Firestore and Firebase Hosting. And the same agents run on Google's Agent Development Kit."
+      "say": "Clash Map runs on Google Cloud: Cloud Run, Gemini, Firestore and Cloud Storage, and it is live today."
     },
     {
       "id": "close",
