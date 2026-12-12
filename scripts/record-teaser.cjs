@@ -4,6 +4,11 @@
 //   ANALYSIS_ID=<a completed gold replay> node scripts/record-teaser.cjs tout/ tclips/timing.json
 //   python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1080
 //
+// SIZE=1080x1350 records the 4:5 portrait cut, which fills more of the mobile
+// feed. Frames come straight from Chrome (CDP screencast, JPEG quality 95) at
+// DPR times the size (2x by default) and are scaled down when mixed, so text
+// stays sharp: Playwright's own recordVideo is a low-bitrate VP8 stream.
+//
 // LinkedIn plays video muted until tapped, so every scene carries a large
 // caption that says what the voice says.
 const fs = require('fs');
@@ -11,7 +16,8 @@ const path = require('path');
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const TIMING = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
-const S = 1080;
+const [W, H] = (process.env.SIZE || '1080x1080').split('x').map(Number);
+const DPR = Number(process.env.DPR || 2);
 const APP = process.env.APP_URL || 'http://localhost:5173/';
 const ID = process.env.ANALYSIS_ID;
 const LIVE = process.env.SITE_LABEL || 'clashmap-684311129497.us-central1.run.app';
@@ -58,11 +64,30 @@ p.l{font-size:30px;line-height:1.4;color:#B8C4CC;margin:30px 0 0}
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: S, height: S }, deviceScaleFactor: 1, recordVideo: { dir: OUT, size: { width: S, height: S } } });
+  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: DPR });
   await ctx.addInitScript(overlay);
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
+  await p.setContent('<body style="margin:0;background:#101418"></body>');
+
+  // Every frame Chrome paints, with the time it was painted. A still screen
+  // sends none, so each frame is held until the next one (see frames.ffconcat).
+  const FRAMES = path.join(OUT, 'frames');
+  fs.rmSync(FRAMES, { recursive: true, force: true });
+  fs.mkdirSync(FRAMES, { recursive: true });
+  const frames = [];
+  const cdp = await ctx.newCDPSession(p);
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    const name = `f${String(frames.length).padStart(5, '0')}.jpg`;
+    fs.writeFileSync(path.join(FRAMES, name), Buffer.from(data, 'base64'));
+    frames.push([name, metadata.timestamp * 1000]);
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  const cast = () => cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: W * DPR, maxHeight: H * DPR, everyNthFrame: 1 });
+  p.on('framenavigated', f => { if (f === p.mainFrame()) cast().catch(() => {}); });
+  await cast();
+  await p.waitForTimeout(300);
   const t0 = Date.now();
   const marks = {};
   let current = null;
@@ -84,8 +109,16 @@ p.l{font-size:30px;line-height:1.4;color:#B8C4CC;margin:30px 0 0}
 
   scene('t_app');
   await p.goto(`${APP}#/a/${ID}/contradictions`);
-  // Lay the app out as on a 1380px screen, so the evidence columns stay readable in a square frame.
-  await p.evaluate(() => { const r = document.getElementById('root'); if (r) r.style.zoom = '0.78'; });
+  // Lay the app out as on a ~1300-1380px screen, so the evidence columns stay
+  // readable; the taller portrait frame has room for slightly larger text.
+  // The page behind the zoomed app takes the app's own background colour.
+  await p.evaluate((zoom) => {
+    const r = document.getElementById('root');
+    if (!r) return;
+    r.style.zoom = String(zoom);
+    const bg = getComputedStyle(r.firstElementChild || r).backgroundColor;
+    if (bg && bg !== 'rgba(0, 0, 0, 0)') document.documentElement.style.background = document.body.style.background = bg;
+  }, H > W ? 0.84 : 0.78);
   await p.locator('[id^="finding-"]').first().waitFor();
   await cap('<b>6 Gemini agents</b> find every contradiction');
   await wait(900);
@@ -105,6 +138,8 @@ p.l{font-size:30px;line-height:1.4;color:#B8C4CC;margin:30px 0 0}
   await miss.evaluate(el => el.scrollIntoView({ block: 'start' }));
   await p.mouse.wheel(0, -40);
   await wait(TIMING.t_check * 500);
+  // Room below the last card, so the reworded quote can scroll up clear of the caption.
+  await p.evaluate(() => { document.body.style.paddingBottom = '520px'; });
   const rew = p.getByText(/What the source actually says/).first();
   await rew.evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   await cap('What it <b>missed</b>, and the quote it <b>changed</b>');
@@ -128,9 +163,22 @@ p.l{font-size:30px;line-height:1.4;color:#B8C4CC;margin:30px 0 0}
   marks.end = now();
   fs.writeFileSync(path.join(OUT, 'marks.json'), JSON.stringify(marks, null, 2));
   console.log('errors', JSON.stringify(errors));
-  const v = p.video();
+  await cdp.send('Page.stopScreencast').catch(() => {});
   await ctx.close();
-  fs.renameSync(await v.path(), path.join(OUT, 'demo.webm'));
+  // Frames as an ffmpeg concat list on the same clock as marks.json.
+  const shots = frames.map(([n, ms]) => [n, (ms - t0) / 1000]).sort((a, b) => a[1] - b[1]);
+  const first = Math.max(0, shots.findLastIndex(([, t]) => t <= 0));
+  const kept = shots.slice(first);
+  kept[0][1] = 0;
+  const lines = ['ffconcat version 1.0'];
+  kept.forEach(([n, t], i) => {
+    const next = i + 1 < kept.length ? kept[i + 1][1] : marks.end;
+    lines.push(`file 'frames/${n}'`, `duration ${Math.max(next - t, 0.001).toFixed(4)}`);
+  });
+  lines.push(`file 'frames/${kept[kept.length - 1][0]}'`);
+  fs.writeFileSync(path.join(OUT, 'frames.ffconcat'), lines.join('\n') + '\n');
+  const gaps = kept.slice(1).map(([, t], i) => t - kept[i][1]);
+  console.log('frames', kept.length, 'avg fps', (kept.length / marks.end).toFixed(1), 'longest gap', Math.max(...gaps).toFixed(2) + 's');
   console.log('length', marks.end.toFixed(1));
   await b.close();
 })();
