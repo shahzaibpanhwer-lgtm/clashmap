@@ -2,7 +2,8 @@
 
     python scripts/demo/mix.py OUT_DIR CLIPS_DIR docs/clashmap-demo.mp4 [WIDTHxHEIGHT]
 
-OUT_DIR holds demo.webm and marks.json from record-demo.cjs; CLIPS_DIR holds
+OUT_DIR holds marks.json and the picture: demo.webm from record-demo.cjs, or
+frames.ffconcat (frames painted by Chrome) from record-teaser.cjs. CLIPS_DIR holds
 the WAVs from narrate.py. Each clip starts LEAD seconds after its scene, the
 voice is cleaned up and normalised to -16 LUFS, and the picture is scaled to
 1080p H.264.
@@ -25,7 +26,9 @@ def main() -> int:
     end = marks.pop("end")
     scenes = [(sid, t) for sid, t in marks.items() if (clips / f"{sid}.wav").exists()]
 
-    cmd = ["ffmpeg", "-v", "error", "-y", "-i", str(out / "demo.webm")]
+    concat = out / "frames.ffconcat"
+    picture = ["-f", "concat", "-safe", "0", "-i", str(concat)] if concat.exists() else ["-i", str(out / "demo.webm")]
+    cmd = ["ffmpeg", "-v", "error", "-y", *picture]
     parts = []
     for i, (sid, t) in enumerate(scenes, start=1):
         cmd += ["-i", str(clips / f"{sid}.wav")]
@@ -42,7 +45,7 @@ def main() -> int:
     )
     cmd += [
         "-filter_complex", graph, "-map", "[vout]", "-map", "[aout]",
-        "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
         "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart",
         "-t", f"{end:.2f}", target,
     ]
