@@ -243,3 +243,30 @@ def test_every_multi_claim_group_is_model_confirmed():
     multi = [g for g in groups if len(g.claim_ids) > 1]
     assert multi and all(g.confirmed_by_llm for g in multi)
     assert step.detail["reclustered_rounds"] == 1
+
+
+def test_without_any_embedding_model_claims_are_matched_by_their_words():
+    """Every embedding quota spent: the run still groups claims about one thing."""
+
+    def no_embeddings(text: str) -> list[float]:
+        raise RuntimeError("429 RESOURCE_EXHAUSTED Embed content requests per day")
+
+    claims = [
+        Claim(claim_id="a1", doc_id="a", text="DRAM contract prices will keep rising through 2027",
+              quote="q1", paragraph_index=0, subject="dram contract prices"),
+        Claim(claim_id="b1", doc_id="b", text="DRAM contract prices will fall in 2027",
+              quote="q2", paragraph_index=0, subject="dram contract prices"),
+        Claim(claim_id="b2", doc_id="b", text="Smartphone shipments will grow in 2027",
+              quote="q3", paragraph_index=1, subject="smartphone shipments"),
+    ]
+    provider = FakeProvider(
+        {AlignmentDecision: lambda p: AlignmentDecision(same_subject=True, subject="dram prices")},
+        embedder=no_embeddings,
+    )
+    tracer, step, manager = make_step(AgentName.ALIGNER)
+    groups = AlignerAgent().run(claims, RunContext(provider=provider, settings=make_settings(), step=step))
+    manager.__exit__(None, None, None)
+
+    assert grouped(groups) == [{"a1", "b1"}]
+    assert_conserved(claims, groups)
+    assert "word overlap" in tracer.snapshot()[0].detail["embedding"]

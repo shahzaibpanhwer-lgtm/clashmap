@@ -40,6 +40,7 @@ from backend.models.schemas import (
 )
 from backend.agents.ask import Answer, SourceQA
 from backend.audit.answer import MAX_ANSWER_CHARS, AnswerCheck, check_answer
+from backend.audit.coverage import check_coverage
 from backend.pipeline.orchestrator import Pipeline
 from backend.report.export import to_html, to_markdown
 from backend.storage import AnalysisStore, AnalysisSummary, InvalidId, get_store
@@ -349,11 +350,13 @@ def create_app(
 
         Deterministic, no model call, so it works on replays and without a key.
         """
-        _require(store, analysis_id)
+        result = _require(store, analysis_id)
         documents = _documents(store, analysis_id)
         if not documents:
             raise HTTPException(404, "No documents stored for this analysis.")
-        return check_answer(body.answer, documents)
+        checked = check_answer(body.answer, documents)
+        checked.coverage = check_coverage(body.answer, result.findings, result.claims)
+        return checked
 
     def _finished(analysis_id: str) -> AnalysisResult:
         result = _require(store, analysis_id)

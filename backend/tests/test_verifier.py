@@ -386,3 +386,41 @@ def test_a_failed_second_look_keeps_the_first_ruling():
     out, _, _ = run_long(decide)
     assert out.verifier_status == "CONFIRMED"
     assert "second look failed (TimeoutError)" in out.verifier_trail[1]
+
+
+def test_an_old_event_in_the_newer_source_is_not_a_revision_cue():
+    """Brightwater (May 2026): "cautious about inventory after the shortages of
+    2021 and 2022" names events older than every source, so it cannot be why it
+    differs from a January 2026 forecast, and must not unlock a TEMPORAL ruling."""
+    older = build_document(
+        "# H\n\nPublished: 2026-01-22\n\n## Autos\n\nAutomotive chip demand will recover in 2027.",
+        doc_id="a",
+    )
+    newer = build_document(
+        "# B\n\nPublished: 2026-05-12\n\n## Autos\n\nAutomotive demand will stay weak throughout "
+        "2027, in our view. Car makers are cautious about inventory after the shortages of "
+        "2021 and 2022.",
+        doc_id="c",
+    )
+    claims = [claim("a1", "a", "Automotive chip demand will recover in 2027"),
+              claim("c1", "c", "Automotive demand will stay weak throughout 2027")]
+    assert revision_cues(task_for(claims, (older, newer))) == []
+
+
+def test_a_recent_event_still_counts_as_a_revision_cue():
+    newer = build_document(
+        "# C\n\nPublished: 2026-06-22\n\n## Rates\n\nAfter the March 2026 cut the rate should end 2026 at 3.75%.",
+        doc_id="c",
+    )
+    assert revision_cues(task_for(RATES, (DOC_A, newer)))
+
+
+@pytest.mark.parametrize("sentence, cue", [
+    ("This replaces our January projection of 4.25%.", True),
+    ("Much of it was bought by domestic customers replacing imported chips.", False),
+    ("We expect more scrap as utilities replace old cable.", False),
+])
+def test_only_a_replaced_view_is_a_revision_cue(sentence, cue):
+    from backend.agents.verifier import _REVISION_CUE
+
+    assert bool(_REVISION_CUE.search(sentence)) is cue

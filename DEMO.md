@@ -103,12 +103,47 @@ Python (`backend/ingest/normalize.py`); and every quote is checked against the
 source text, and dropped if it isn't there. The trace table at the bottom of
 each analysis shows every stage's model, calls, retries and tokens.
 
+**"Why not just paste the documents into ChatGPT?"**
+On short documents, you can: we measured it. A one-prompt baseline on the
+same model scored as well as ClashMap on our short sets. On long documents
+with many findings it leaves things out: on our semiconductor stress test it
+found 14 of 23 planted items, the same misses every run, and ClashMap found
+21 (19 before tonight's fixes; we say so, because that set is no longer
+blind). The prompt was a little more precise (ClashMap showed one duplicate
+card) and far cheaper. The other differences: every ClashMap quote
+is checked against the source in code, the output is structured and typed,
+and the result is measured against answer keys rather than trusted. And you
+can check ChatGPT's answer inside ClashMap: *Check an AI answer*.
+
+**"What is Check an AI answer?"**
+Paste another assistant's answer about the same documents. Every quote and
+figure in it is looked up in the source the answer credits (table columns
+and names on the line count), with no model involved. Each gets: in the
+source, wrong source, reworded (with the real sentence), or not in the
+sources. On the EV sample, ChatGPT's 21 quotes all checked out, and the view
+says so. The example button plants three mistakes to show every verdict.
+
+It also answers the other question: **what did that answer leave out?**
+"Did it find every contradiction?" lists each contradiction ClashMap verified
+that the answer never mentions, with the quotes from both sources, and each
+apparent clash the answer mentions that ClashMap explained, with the reason.
+On the gold sample, a typical answer calls the 3.75% vs 4.25% fed funds rate a
+contradiction; ClashMap shows Meridian revised its own projection after the
+March cut.
+
+**Live version of this, if a judge asks "why not GPT?":** give the judge's
+own ChatGPT the 3 semis PDFs (not the scorecard), paste its answer into
+*Check an AI answer*, and read the three panels together: what it missed,
+what it called a clash that isn't, and whether its quotes are real. Whatever
+ChatGPT gets right, ClashMap shows it; whatever it gets wrong, ClashMap
+catches it. Never promise that ChatGPT will fail: it may score well.
+
 **"How do you know it works?"**
 A labelled corpus with an answer key written before the agents
 (`backend/tests/fixtures/answer_key.json`) and an eval harness
 (`python -m backend.eval.run`). It scores precision and recall before and
 after the verifier, so the verifier's own contribution is measured.
-About 280 backend tests and 16 frontend tests run offline.
+Four labelled suites in all, and 367 backend tests and 29 frontend tests run offline.
 
 **"What does the verifier actually add?"**
 On our latest clean live run: precision 80% before, 100% after, with

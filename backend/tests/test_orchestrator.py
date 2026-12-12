@@ -251,3 +251,13 @@ def test_rerun_report_replaces_a_fallback_report():
     assert again.warnings == []
     assert [s.agent for s in again.trace].count(AgentName.REPORTER) == 1
     assert again.trace[-1].step_index == 5
+
+
+def test_an_invalid_key_is_named_in_the_warning():
+    bad_key = "400 INVALID_ARGUMENT: API key not valid. Please pass a valid API key."
+    pipe, _ = pipeline({ExtractorOutput: extractor_says({"Alpha Research", "Beta Capital"}, error=bad_key)})
+    result = pipe.run([doc("a"), doc("b")])
+
+    assert result.status is AnalysisStatus.FAILED
+    assert "API key was rejected" in result.error
+    assert all("API key was rejected" in w for w in result.warnings)

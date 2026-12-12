@@ -29,6 +29,11 @@ def parse_rpm(spec: str) -> dict[str, int]:
     return limits
 
 
+#: Free-tier limits for models a .env written before they were used may not
+#: list: the embedding fallback counts 100 texts a minute, like the primary.
+BUILT_IN_RPM: dict[str, int] = {"gemini-embedding-001": 100, "gemini-embedding-2": 100}
+
+
 class RateLimiter:
     """Blocks callers until a request slot is free for the given model."""
 
@@ -50,13 +55,18 @@ class RateLimiter:
         self._calls: dict[str, deque[float]] = {}
 
     def limit_for(self, model: str) -> int | None:
-        return self.limits.get(model, self.default)
+        return self.limits.get(model, BUILT_IN_RPM.get(model, self.default))
 
-    def acquire(self, model: str) -> float:
-        """Wait for a slot; return how many seconds were spent waiting."""
+    def acquire(self, model: str, cost: int = 1) -> float:
+        """Wait for ``cost`` slots; return how many seconds were spent waiting.
+
+        ``cost`` is for embedding calls: the free tier counts every text in a
+        batch as one request, so a batch of 64 uses 64 of the minute's 100.
+        """
         limit = self.limit_for(model)
         if not limit:
             return 0.0
+        cost = max(1, min(cost, limit))
 
         waited = 0.0
         while True:
@@ -65,10 +75,10 @@ class RateLimiter:
                 now = self._clock()
                 while calls and now - calls[0] >= self.window:
                     calls.popleft()
-                if len(calls) < limit:
-                    calls.append(now)
+                if len(calls) + cost <= limit:
+                    calls.extend([now] * cost)
                     return waited
-                delay = calls[0] + self.window - now
+                delay = calls[len(calls) + cost - limit - 1] + self.window - now
             # Sleep outside the lock so other models are not blocked.
             pause = max(delay, 0.0) + 0.25
             self._sleep(pause)

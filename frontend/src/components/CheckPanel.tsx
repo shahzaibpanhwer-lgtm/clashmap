@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { api } from "../api";
 import { exampleAnswer } from "../logic";
-import type { AnswerCheck, CheckedItem, CheckStatus, DocumentMeta, Finding } from "../types";
+import type { AnswerCheck, CheckedItem, CheckStatus, CoverageItem, DocumentMeta, Finding } from "../types";
 import { cx, EASE, Spinner } from "./ui";
 
 const VERDICT: Record<CheckStatus, { label: string; help: string; badge: string; card: string }> = {
@@ -119,6 +119,11 @@ export function CheckPanel({ id, findings, metas }: { id: string; findings: Find
             transition={{ duration: 0.4, ease: EASE }}
             className="space-y-4"
           >
+            {result.coverage && result.coverage.length > 0 && (
+              <Coverage coverage={result.coverage} findings={findings} metas={metas} />
+            )}
+
+            <h3 className="pt-2 text-[16px] font-bold">Is what it says in the sources?</h3>
             <Scoreboard result={result} />
 
             {result.items.length === 0 && (
@@ -238,5 +243,131 @@ function Marked({ text, part }: { text: string; part: string | null }) {
       <mark className="rounded-sm bg-mark px-0.5 text-ink">{text.slice(at, at + needle.length)}</mark>
       {text.slice(at + needle.length)}
     </>
+  );
+}
+
+/**
+ * The other half of checking an answer: what it left out. Each contradiction
+ * ClashMap verified that the answer never mentions is shown with its evidence,
+ * and each apparent clash ClashMap explained away that the answer does mention
+ * is shown with the reason, in case the answer called it a contradiction.
+ */
+function Coverage({ coverage, findings, metas }: { coverage: CoverageItem[]; findings: Finding[]; metas: DocumentMeta[] }) {
+  const [showFound, setShowFound] = useState(false);
+  const byId = new Map(findings.map((f) => [f.finding_id, f]));
+  const source = new Map(metas.map((m) => [m.doc_id, m.source_name || m.title]));
+  // One card per subject: two findings on one subject are one clash to a reader.
+  const seen = new Set<string>();
+  const unique = coverage.filter((c) => {
+    const key = `${c.verdict}|${c.subject}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const confirmed = unique.filter((c) => c.verdict === "confirmed");
+  const missed = confirmed.filter((c) => !c.mentioned);
+  const found = confirmed.filter((c) => c.mentioned);
+  const explained = unique.filter((c) => c.verdict !== "confirmed" && c.mentioned);
+
+  return (
+    <section className="rounded-2xl border border-rule bg-paper p-5 sm:p-6" aria-label="What the answer left out">
+      <h3 className="text-[16px] font-bold">Did it find every contradiction?</h3>
+      <p className="mt-1 text-[14px] text-pencil">
+        Compared with the {confirmed.length} contradiction{confirmed.length === 1 ? "" : "s"} ClashMap verified in these
+        sources, matched by subject words and figures. The matching line is shown, so you can judge each match.
+      </p>
+      <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-3">
+        <Stat value={found.length} of={confirmed.length} label="Mentioned in the answer" tone="border-agree/30" />
+        <Stat value={missed.length} of={confirmed.length} label="Missing from the answer" tone={missed.length ? "border-clash/40" : "border-rule"} />
+        <Stat value={explained.length} label="Mentioned, but ClashMap explained it" tone={explained.length ? "border-steel/40" : "border-rule"} />
+      </div>
+
+      {missed.length > 0 && (
+        <>
+          <p className="mt-5 text-[13px] font-bold uppercase tracking-[0.06em] text-clash">Missing from the answer</p>
+          <ul className="mt-2 space-y-3">
+            {missed.map((c) => {
+              const f = byId.get(c.finding_id);
+              return (
+                <li key={c.finding_id} className="rounded-xl border border-clash/30 bg-[color-mix(in_srgb,var(--color-clash)_4%,var(--color-paper))] px-4 py-3">
+                  <p className="text-[15px] font-semibold first-letter:uppercase">
+                    {c.subject}
+                    {f?.contradiction_type && <span className="ml-2 text-[12px] font-bold text-clash">{f.contradiction_type}</span>}
+                  </p>
+                  {f && (
+                    <ul className="mt-2 space-y-1.5">
+                      {f.evidence.slice(0, 3).map((e) => (
+                        <li key={e.claim_id} className="text-[14px] leading-relaxed">
+                          <span className="font-semibold">{source.get(e.doc_id) ?? e.doc_id}:</span> “{e.quote.replace(/\s+/g, " ")}”
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {explained.length > 0 && (
+        <>
+          <p className="mt-5 text-[13px] font-bold uppercase tracking-[0.06em] text-steel">
+            Mentioned, but not a real contradiction according to ClashMap
+          </p>
+          <ul className="mt-2 space-y-3">
+            {explained.map((c) => {
+              const f = byId.get(c.finding_id);
+              return (
+                <li key={c.finding_id} className="rounded-xl border border-steel/30 bg-[color-mix(in_srgb,var(--color-steel)_5%,var(--color-paper))] px-4 py-3">
+                  <p className="text-[15px] font-semibold first-letter:uppercase">
+                    {c.subject}
+                    <span className="ml-2 text-[12px] font-bold text-steel">
+                      {c.verdict === "rejected" ? "FALSE ALARM" : f?.contradiction_type ?? "EXPLAINED"}
+                    </span>
+                  </p>
+                  <p className="mt-1 text-[13px] text-pencil">The answer says: {c.line}</p>
+                  {f?.verifier_reason && <p className="mt-1.5 text-[14px] leading-relaxed">Why it is not a clash: {f.verifier_reason}</p>}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {found.length > 0 && (
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => setShowFound((v) => !v)}
+            className="text-[14px] font-semibold text-ink underline decoration-ink/25 underline-offset-4 hover:decoration-ink"
+          >
+            {showFound ? "Hide" : "Show"} the {found.length} it mentions
+          </button>
+          {showFound && (
+            <ul className="mt-2 space-y-2">
+              {found.map((c) => (
+                <li key={c.finding_id} className="rounded-lg border border-rule px-3 py-2 text-[14px]">
+                  <span className="font-semibold first-letter:uppercase">{c.subject}</span>
+                  <span className="block text-[13px] text-pencil">{c.line}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Stat({ value, of, label, tone }: { value: number; of?: number; label: string; tone: string }) {
+  return (
+    <div className={cx("rounded-2xl border p-4", tone)}>
+      <p className="text-[28px] font-extrabold tabular-nums leading-none">
+        {value}
+        {of !== undefined && <span className="ml-1 text-[14px] font-semibold text-pencil">/ {of}</span>}
+      </p>
+      <p className="mt-2 text-[13px] font-bold">{label}</p>
+    </div>
   );
 }

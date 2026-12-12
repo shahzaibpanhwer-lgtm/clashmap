@@ -199,8 +199,19 @@ export interface CheckedItem {
   similarity: number;
 }
 
+export interface CoverageItem {
+  finding_id: string;
+  subject: string;
+  verdict: "confirmed" | "explained" | "rejected";
+  mentioned: boolean;
+  /** The answer line that mentions it. */
+  line: string | null;
+}
+
 export interface AnswerCheck {
   items: CheckedItem[];
   counts: Record<CheckStatus, number>;
   sources: Record<string, string>;
+  /** ClashMap's judged contradictions, and whether the answer mentions each. */
+  coverage?: CoverageItem[];
 }

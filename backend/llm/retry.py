@@ -48,6 +48,25 @@ def is_daily_quota(exc: BaseException) -> bool:
     return "per day" in text and "per minute" not in text
 
 
+def describe_failure(exc: BaseException) -> str:
+    """A short, plain cause for a failed model call, for warnings a user reads."""
+    text = str(exc)
+    low = text.lower()
+    if is_daily_quota(exc):
+        return "the model's free daily quota is used up"
+    if "api key not valid" in low or "api_key_invalid" in low or "api key expired" in low:
+        return "the API key was rejected as invalid; copy it again from AI Studio"
+    if "not found" in low or " 404" in text or text.startswith("404"):
+        return "the model name in .env is not available to this key"
+    if "permission" in low or " 403" in text or text.startswith("403"):
+        return "the key's project is not allowed to use this model"
+    if "per minute" in low or "429" in text:
+        return "the model's per-minute rate limit was hit"
+    if "503" in text or "unavailable" in low or "overloaded" in low:
+        return "the model was busy (503)"
+    return "the model was unavailable"
+
+
 def is_retryable(exc: BaseException) -> bool:
     """True if ``exc`` looks transient rather than a bug in our request."""
     if is_daily_quota(exc):

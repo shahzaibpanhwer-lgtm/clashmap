@@ -346,6 +346,10 @@ def test_check_an_ai_answer_against_the_analysis_documents(env):
     assert [i["status"] for i in body["items"]] == ["verbatim", "not_found"]
     assert body["counts"]["not_found"] == 1
     assert body["sources"]["a"] == source_a
+    # Each contradiction the analysis judged is listed, mentioned or not.
+    result = client.get(f"/api/analyses/{analysis_id}").json()
+    judged = [f["finding_id"] for f in result["findings"] if f["kind"] == "CONTRADICTION"]
+    assert [c["finding_id"] for c in body["coverage"]] == judged
 
     assert client.post("/api/analyses/nope123/check", json={"answer": answer}).status_code == 404
     assert client.post(f"/api/analyses/{analysis_id}/check", json={"answer": "x"}).status_code == 422
