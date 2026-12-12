@@ -20,7 +20,7 @@ every claim linked back to the exact sentence it came from.
 | Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
 | Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
 | Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
-| Google Stitch design | _link or screenshot_ |
+| Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
 | Google AI Studio / Antigravity evidence | _screenshots_ |
 | LinkedIn announcement | _link_ |
 
