@@ -338,8 +338,8 @@ function HowItWorks() {
           {STAGES.map((a, i) => {
             const key = a === "verifier";
             return (
-              <Reveal key={a} delay={0.1 + i * 0.075}>
-                <li className="list-none">
+              <li key={a} className="list-none">
+                <Reveal delay={0.1 + i * 0.075}>
                   <span className="flex items-center gap-2">
                     <span
                       className={cx(
@@ -357,8 +357,8 @@ function HowItWorks() {
                   </span>
                   <p className="mt-4 text-[17px] font-bold">{STAGE_LABEL[a]}</p>
                   <p className="mt-1 text-[15px] leading-snug text-pencil">{STAGE_ROLE[a]}</p>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             );
           })}
         </ol>

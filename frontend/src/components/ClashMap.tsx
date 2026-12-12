@@ -94,7 +94,7 @@ export function MapDrawing({
   return (
     <div ref={box} className="relative select-none">
       {W > 0 && (
-        <svg width={W} height={H} className="block overflow-visible" role="img" aria-label="Clash map of the sources">
+        <svg width={W} height={H} className="block overflow-visible" role="group" aria-label="Clash map of the sources">
           <line x1={x(0)} x2={x(nodes.length - 1)} y1={axisY} y2={axisY} stroke="var(--color-rule)" strokeWidth={1} />
           <AnimatePresence>
             {arcs.map((arc) => {
@@ -203,7 +203,7 @@ export function MapDrawing({
             }}
           >
             <p className="font-bold">{capital(hover.subject)}</p>
-            <p className="text-paper/70">{STYLE[hover.state].word}. Click for the evidence.</p>
+            <p className="text-paper/85">{STYLE[hover.state].word}. Click for the evidence.</p>
           </motion.div>
         )}
       </AnimatePresence>
