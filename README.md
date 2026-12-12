@@ -24,7 +24,7 @@ every claim linked back to the exact sentence it came from.
 | Architecture diagram | [docs/architecture.png](docs/architecture.png) (end-to-end: browser, Cloud Run, the six agents, Gemini, Firestore, Cloud Storage, Secret Manager, CI and deploy) |
 | Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
 | Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
-| Google AI Studio / Antigravity evidence | [AI Studio: the Gemini API key ClashMap uses (masked), on the BuilderSpace 2026 project](docs/evidence/ai-studio-api-key.png) |
+| Google AI Studio / Antigravity evidence | [AI Studio usage proof (PDF): the key, the prompt each agent sends, a real prompt](docs/evidence/ClashMap_AI_Studio_proof.pdf); [AI Studio screenshot: the Gemini API key ClashMap uses (masked)](docs/evidence/ai-studio-api-key.png) |
 | LinkedIn announcement | https://lnkd.in/p/gv9e--xb |
 | Prompt and audit log | [docs/PROMPTS.md](docs/PROMPTS.md): every Gemini prompt with its version history, the per-run trace, and the eval logs |
 
