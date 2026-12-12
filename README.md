@@ -21,7 +21,7 @@ every claim linked back to the exact sentence it came from.
 | Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
 | Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
 | Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
-| Google AI Studio / Antigravity evidence | _screenshots_ |
+| Google AI Studio / Antigravity evidence | [AI Studio: the Gemini API key ClashMap uses (masked), on the BuilderSpace 2026 project](docs/evidence/ai-studio-api-key.png) |
 | LinkedIn announcement | _link_ |
 
 ### Google technologies, and what each one does in ClashMap
