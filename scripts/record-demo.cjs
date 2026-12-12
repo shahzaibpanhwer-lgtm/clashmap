@@ -19,7 +19,8 @@ const TIMING = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
 const GAP = 700; // ms of quiet between scenes
 const W = 1440, H = 810;
 const APP = process.env.APP_URL || 'http://localhost:5173/';
-const SITE = process.env.SITE_LABEL || '[your-project].web.app';
+const SITE = process.env.SITE_LABEL || 'github.com/shahzaibpanhwer-lgtm/clashmap';
+const ANSWER = fs.readFileSync(path.join(__dirname, 'demo', 'chatbot_answer.txt'), 'utf8');
 
 const overlay = `
 (() => {
@@ -135,10 +136,9 @@ p.l{font-size:24px;line-height:1.45;color:${dark ? '#B8C4CC' : '#4A5560'};margin
   await p.getByRole('link', { name: /Markdown/ }).first().waitFor({ timeout: 60000 }).catch(() => {});
   await wait(800);
 
-  scene('stats');
   await p.mouse.move(W * 0.45, H * 0.3, { steps: 20 });
   await cap('Every Gemini call, token and second is traced');
-  await hold();
+  await wait(1500);
 
   scene('overview');
   await click(nav(/^Overview/));
@@ -163,40 +163,70 @@ p.l{font-size:24px;line-height:1.45;color:${dark ? '#B8C4CC' : '#4A5560'};margin
   await cap('A newer forecast and a different scenario: shown as <b>explained</b>, with the reason');
   await hold();
 
-  scene('ask');
-  await click(nav(/^Ask the sources/));
-  await cap('Ask the sources a question, answered <b>live by Gemini</b>');
-  const box = p.getByPlaceholder(/Which source is most bullish/);
+  scene('check');
+  await click(nav(/^Check an AI answer/));
+  await cap('Why not just ask ChatGPT? <b>Check its answer.</b>');
+  const box = p.locator('#check-input');
   await click(box);
-  await box.pressSequentially('Which source is most bullish on gold in 2027, and what is it assuming?', { delay: 30 });
-  await click(p.getByRole('button', { name: /^Ask$/ }));
-  await at(0.55);
-  await cap('Every quote is <b>checked against the source in code</b>');
-  await p.getByText(/quotes? checked against the sources/i).first().waitFor({ timeout: 60000 }).catch(() => {});
+  await at(0.45);
+  await cap('A sample chatbot answer <b>we wrote</b>, with 3 common mistakes');
+  await box.fill(ANSWER);
+  await at(0.85);
+  await click(p.getByRole('button', { name: /Check every quote and figure/ }));
+  await p.getByText(/Did it find every contradiction/).first().waitFor({ timeout: 20000 }).catch(() => {});
   await hold(-300);
 
-  scene('answer');
-  await cap('Each citation names its source and paragraph');
-  await p.mouse.wheel(0, 380);
+  scene('check_result');
+  await moveTo(p.getByText(/Did it find every contradiction/).first());
+  await p.mouse.wheel(0, 120);
+  await cap('<b>Missing:</b> the mine supply clash. The answer never mentions it.');
+  await at(0.45);
+  const expl = p.getByText(/not a real contradiction/i).first();
+  if (await expl.count()) { await expl.scrollIntoViewIfNeeded(); await p.mouse.wheel(0, 160); }
+  await cap('<b>Explained:</b> a newer forecast and a different scenario, not contradictions');
   await hold();
 
-  scene('export');
-  await p.mouse.wheel(0, -3000);
-  await wait(400);
-  const pdf = p.getByRole('link', { name: /Save as PDF/ }).first();
-  if (await pdf.count()) await moveTo(pdf);
-  await cap('Export the report to <b>Markdown</b> or <b>PDF</b>');
+  scene('check_quote');
+  const score = p.getByText(/Is what it says in the sources/).first();
+  await moveTo(score);
+  await p.mouse.wheel(0, 100);
+  await cap('Every quote and figure looked up <b>in code</b>. No model involved.');
+  await at(0.5);
+  const rew = p.getByText(/What the source actually says/).first();
+  if (await rew.count()) {
+    await rew.evaluate(el => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+    await wait(700);
+    const bb = await rew.boundingBox();
+    if (bb) await p.mouse.move(bb.x + 120, bb.y + bb.height / 2, { steps: 25 });
+  }
+  await cap('<b>Reworded:</b> the source never says “sharply”');
   await hold();
   await cap(null);
 
-  scene('results');
-  await p.setContent(card(`<p class="e rise">MEASURED ON A LABELLED GOLD SET</p><h2 class="rise" style="--i:1">The verifier took precision from 80% to 100%.</h2>
+  scene('vsprompt');
+  await p.setContent(card(`<p class="e rise">CLASHMAP VS ONE PROMPT, SAME GEMINI MODEL</p><h2 class="rise" style="--i:1">Close on short reports. Far ahead on long ones.</h2>
 <div class="g rise" style="--i:2;grid-template-columns:repeat(4,1fr)">
-<div class="s"><p class="n">100%</p><p class="t">precision after the verifier</p></div>
-<div class="s"><p class="n">100%</p><p class="t">recall, all 4 real contradictions</p></div>
-<div class="s"><p class="n">3 / 3</p><p class="t">traps caught</p></div>
-<div class="s"><p class="n">4 / 4</p><p class="t">contradiction types correct</p></div></div>
-<p class="l rise" style="--i:3">The answer key was written before any agent existed.</p>`), { waitUntil: 'networkidle' });
+<div class="s"><p class="n">21 / 14</p><p class="t">of 23 planted items, chips: 3 long PDFs</p></div>
+<div class="s"><p class="n">13 / 11</p><p class="t">of 16, copper: 3 long reports</p></div>
+<div class="s"><p class="n">13 / 12</p><p class="t">of 13, gold: 3 short reports</p></div>
+<div class="s"><p class="n">12 / 12</p><p class="t">of 12, EV: 3 short PDFs. A tie.</p></div></div>
+<p class="l rise" style="--i:3">ClashMap first, one prompt second. Answer keys were committed to git before their documents. Chips: the run after our fixes.</p>`), { waitUntil: 'networkidle' });
+  await hold();
+
+  scene('missed');
+  await p.setContent(card(`<p class="e rise">MISSED BY ONE PROMPT ON EVERY RUN. FOUND BY CLASHMAP.</p>
+<div class="g" style="grid-template-columns:1fr;gap:16px;margin-top:10px">
+<div class="v k rise" style="--i:1"><h3>2nm high-volume production</h3><p>“will not reach high-volume production before 2028 at 2nm” vs “begin high-volume 2nm production in the first half of 2027”</p></div>
+<div class="v k rise" style="--i:2"><h3>Automotive chip demand in 2027</h3><p>“will stay weak throughout 2027” vs “Automotive chip demand will recover in 2027”</p></div>
+<div class="v k rise" style="--i:3"><h3>High-bandwidth memory revenue in 2027</h3><p>“$58 billion in 2027” vs “$41 billion in 2027”</p></div></div>`), { waitUntil: 'networkidle' });
+  await hold();
+
+  scene('proof');
+  await p.setContent(card(`<p class="e rise">PROOF, NOT TRUST</p><h2 class="rise" style="--i:1">Every quote is checked against its source, in code.</h2>
+<div class="g rise" style="--i:2;grid-template-columns:repeat(3,1fr)">
+<div class="s"><p class="n">427 / 427</p><p class="t">quotes found word for word in the named source</p></div>
+<div class="s"><p class="n">7 → 1</p><p class="t">false alarms, before and after the verifier</p></div>
+<div class="s"><p class="n">367</p><p class="t">backend tests, plus an eval harness anyone can re-run</p></div></div>`), { waitUntil: 'networkidle' });
   await hold();
 
   scene('cloud');

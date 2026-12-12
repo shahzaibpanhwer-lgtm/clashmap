@@ -9,7 +9,7 @@ Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
 they genuinely contradict each other, and what each one uniquely says — with
 every claim linked back to the exact sentence it came from.
 
-**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (2 minutes, with voiceover; how it is made: [DEMO.md](DEMO.md#the-demo-video)).
+**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (3 minutes, with voiceover; how it is made: [DEMO.md](DEMO.md#the-demo-video)).
 
 ---
 
