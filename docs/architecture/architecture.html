@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- ClashMap end-to-end architecture. Rendered to docs/architecture.png by
+     scripts/render-architecture.cjs (1600 x 1000 at 2x). -->
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#101418;--muted:#56606a;--rule:#d5dbe0;--paper:#f4f5f7;--teal:#0B6E72;--tealbg:#e3f1f0;--red:#cf2a1e;--redbg:#fbeceb;--blue:#2a63b8;--bluebg:#e8eff9;--amber:#9a6a00;--amberbg:#fbf3df}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{width:1600px;height:1000px;background:var(--paper);font-family:Manrope,system-ui,sans-serif;color:var(--ink);padding:34px 40px;position:relative}
+  h1{margin:0;font-size:34px;letter-spacing:-1px}
+  .sub{margin:4px 0 0;color:var(--muted);font-size:17px}
+  .box{background:#fff;border:2px solid var(--rule);border-radius:16px;padding:14px 16px}
+  .t{font-weight:800;font-size:17px;margin:0}
+  .d{font-size:13.5px;color:var(--muted);margin:5px 0 0;line-height:1.35}
+  .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--teal);margin-bottom:6px}
+  .abs{position:absolute}
+  /* browser */
+  #browser{left:40px;top:150px;width:250px;height:250px}
+  /* cloud run */
+  #run{left:340px;top:120px;width:870px;height:600px;border:2.5px dashed var(--teal);border-radius:22px;background:rgba(11,110,114,.04);padding:16px 20px}
+  #run>.tag{font-size:13px}
+  #api{left:360px;top:170px;width:395px}
+  #jobs{left:795px;top:170px;width:395px}
+  .lane{position:absolute;left:360px;width:830px}
+  #pipe{top:300px;height:250px;border-radius:16px;border:2px solid var(--rule);background:#fff;padding:12px 14px}
+  .agents{display:flex;gap:10px;margin-top:6px;align-items:stretch}
+  .ag{flex:1;border-radius:12px;background:var(--tealbg);padding:10px 10px 12px;position:relative}
+  .ag .n{font-size:11px;font-weight:800;color:var(--teal)}
+  .ag .t{font-size:15px}
+  .ag .d{font-size:12px;margin-top:4px}
+  .ag:not(:last-child)::after{content:"";position:absolute;right:-10px;top:50%;width:10px;height:2px;background:var(--teal)}
+  .ag.v{background:var(--redbg)} .ag.v .n{color:var(--red)}
+  .loop{font-size:12px;color:var(--red);font-weight:700;margin-top:8px}
+  #code{top:570px;height:130px;border-radius:16px;border:2px solid var(--rule);background:#fff;padding:12px 14px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;background:var(--paper);border:1.5px solid var(--rule)}
+  /* google services */
+  .svc{position:absolute;left:1262px;width:298px}
+  #gemini{top:120px;border-color:var(--blue);background:var(--bluebg)}
+  #gemini .tag{color:var(--blue)}
+  #secret{top:372px}
+  #fs{top:490px}
+  #gcs{top:630px}
+  /* outputs + build */
+  #out{left:340px;top:770px;width:870px;height:190px;background:var(--ink);color:#f4f5f7;border:0}
+  #out .tag{color:#5CC6BF}
+  #out .chip{font-size:15px;padding:8px 14px;background:#1b2228;border-color:#2b353d;color:#e6eaee}
+  #out .chip.r{color:#ff8a80}
+  #build{left:40px;top:770px;width:250px;height:190px;background:var(--amberbg);border-color:#ecd9a6}
+  #build .tag{color:var(--amber)}
+  #legend{left:1262px;top:770px;width:298px;height:190px}
+  .lg{display:flex;align-items:center;gap:10px;font-size:13.5px;margin-top:9px}
+  .sw{width:26px;height:14px;border-radius:4px}
+  svg{position:absolute;left:0;top:0;width:1600px;height:1000px;pointer-events:none;overflow:visible}
+  .lab{font:700 12.5px Manrope,system-ui,sans-serif;fill:var(--muted)}
+</style></head><body>
+
+<h1>ClashMap architecture</h1>
+<p class="sub">Upload 2–4 reports → six agents, five of them calling Gemini → contradictions, consensus and unique insights, every one tied to an exact quote.</p>
+
+<svg id="wires" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0B6E72"/></marker>
+    <marker id="m-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2a63b8"/></marker>
+    <marker id="m-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56606a"/></marker>
+    <marker id="m-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a6a00"/></marker>
+  </defs>
+</svg>
+
+<div class="box abs" id="browser">
+  <span class="tag">Analyst's browser</span>
+  <p class="t">ClashMap web app</p>
+  <p class="d">React 19 · Vite · TypeScript · Tailwind. UI designed in <b>Google Stitch</b>.</p>
+  <p class="d">Upload or pick a sample, watch each agent work, read clashes side by side, ask the sources, check another AI's answer, export the report.</p>
+</div>
+
+<div class="abs" id="run"><span class="tag">Google Cloud Run · one container</span></div>
+
+<div class="box abs" id="api">
+  <p class="t">FastAPI</p>
+  <p class="d">Serves the web app at <b>/</b> and the REST API at <b>/api</b>: upload, status, results, trace, ask, check an answer, report export.</p>
+</div>
+<div class="box abs" id="jobs">
+  <p class="t">Job runner</p>
+  <p class="d">Each analysis runs in the background on a thread pool, with progress saved after every stage. A Cloud Tasks queue is built in, ready to switch on for scale.</p>
+</div>
+
+<div class="lane" id="pipe">
+  <span class="tag">The pipeline · six agents</span>
+  <div class="agents">
+    <div class="ag"><div class="n">1</div><p class="t">Ingest</p><p class="d">PDF, TXT, MD → paragraphs with character offsets</p></div>
+    <div class="ag"><div class="n">2 · Gemini</div><p class="t">Extractor</p><p class="d">Atomic claims, each with its exact quote, plus a sentence-level gap pass</p></div>
+    <div class="ag"><div class="n">3 · Gemini</div><p class="t">Aligner</p><p class="d">Embeddings group claims about the same subject across sources</p></div>
+    <div class="ag"><div class="n">4 · Gemini</div><p class="t">Judge</p><p class="d">Direct, numeric, temporal or conditional clash, consensus, or unique</p></div>
+    <div class="ag v"><div class="n">5 · Gemini</div><p class="t">Verifier</p><p class="d">Answers fixed checks; Python applies the decision. Unsure → reads wider context</p></div>
+    <div class="ag"><div class="n">6 · Gemini</div><p class="t">Reporter</p><p class="d">Summary and takeaways from verified findings only</p></div>
+  </div>
+  <p class="loop">Every stage is traced: model, calls, retries, tokens, time.</p>
+</div>
+
+<div class="lane" id="code">
+  <span class="tag" style="color:var(--ink)">Checks in code, no model call: same answer every run</span>
+  <div class="chips">
+    <span class="chip">Quote locator: every quote found in its source</span>
+    <span class="chip">Units and figures normalised in Python</span>
+    <span class="chip">Check an AI answer: verbatim, reworded, wrong source, not found</span>
+    <span class="chip">Coverage: which findings the answer missed</span>
+  </div>
+</div>
+
+<div class="box svc" id="gemini">
+  <span class="tag">Google AI Studio · Gemini API</span>
+  <p class="t">Gemini models</p>
+  <p class="d"><b>gemini-3.5-flash-lite</b>: extract, align, judge, ask<br><b>gemini-3.6-flash</b>: verify, report<br><b>gemini-embedding-2</b>: grouping claims</p>
+  <p class="d">Rate-aware pacing, retries and model fallbacks.</p>
+</div>
+<div class="box svc" id="secret"><p class="t">Secret Manager</p><p class="d">Holds the Gemini API key; never in code or the image.</p></div>
+<div class="box svc" id="fs"><p class="t">Firestore</p><p class="d">Each analysis: status, documents, results and its trace, saved after every stage.</p></div>
+<div class="box svc" id="gcs"><p class="t">Cloud Storage</p><p class="d">The original uploaded files.</p></div>
+
+<div class="box abs" id="build">
+  <span class="tag">Build and deploy</span>
+  <p class="d" style="margin-top:2px">GitHub → <b>GitHub Actions</b> CI: backend tests, frontend tests and build, container build.</p>
+  <p class="d"><b>gcloud run deploy --source</b> builds the container with Cloud Build and ships it to Cloud Run.</p>
+</div>
+
+<div class="box abs" id="out">
+  <span class="tag">What the analyst gets</span>
+  <div class="chips">
+    <span class="chip r">Genuine contradictions</span>
+    <span class="chip">Clashes explained by timing or conditions</span>
+    <span class="chip">Points of agreement</span>
+    <span class="chip">Unique insights</span>
+    <span class="chip">Exact quotes, side by side</span>
+    <span class="chip">Who says what matrix</span>
+    <span class="chip">Ask the sources</span>
+    <span class="chip">Markdown and PDF report</span>
+    <span class="chip">Agent trace</span>
+  </div>
+</div>
+
+<div class="box abs" id="legend">
+  <span class="tag">Key</span>
+  <div class="lg"><span class="sw" style="background:#e3f1f0;border:1.5px solid #0B6E72"></span>Runs inside Cloud Run</div>
+  <div class="lg"><span class="sw" style="background:#e8eff9;border:1.5px solid #2a63b8"></span>Gemini via Google AI Studio</div>
+  <div class="lg"><span class="sw" style="background:#fbeceb;border:1.5px solid #cf2a1e"></span>Verifier: the agentic check</div>
+  <div class="lg"><span class="sw" style="background:#fbf3df;border:1.5px solid #9a6a00"></span>Build and deploy</div>
+</div>
+<script>
+// Wires are drawn from the boxes' real positions, so they never cross a label.
+(function () {
+  const svg = document.getElementById('wires');
+  const box = id => document.getElementById(id).getBoundingClientRect();
+  const C = { teal: '#0B6E72', blue: '#2a63b8', grey: '#56606a', amber: '#9a6a00' };
+  function wire(d, color, { dash = false, both = false } = {}) {
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', d); p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', C[color]); p.setAttribute('stroke-width', '2.5');
+    if (dash) p.setAttribute('stroke-dasharray', '6 5');
+    p.setAttribute('marker-end', `url(#m-${color})`);
+    if (both) p.setAttribute('marker-start', `url(#m-${color})`);
+    svg.appendChild(p);
+  }
+  function label(text, x, y, color, anchor = 'middle') {
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.textContent = text; t.setAttribute('x', x); t.setAttribute('y', y);
+    t.setAttribute('text-anchor', anchor); t.setAttribute('class', 'lab');
+    t.style.fill = C[color]; svg.appendChild(t);
+  }
+  const run = box('run'), api = box('api'), jobs = box('jobs'), br = box('browser');
+  const y0 = api.top + 52;
+  wire(`M${br.right + 3},${y0} L${api.left - 4},${y0}`, 'teal', { both: true });
+  label('HTTPS', br.right + 5, y0 - 10, 'teal', 'start');
+  const ya = api.top + api.height / 2;
+  wire(`M${api.right + 3},${ya} L${jobs.left - 4},${ya}`, 'teal');
+  const pipe = box('pipe'), xj = jobs.left + jobs.width / 2;
+  wire(`M${xj},${jobs.bottom + 3} L${xj},${pipe.top - 4}`, 'teal');
+  for (const [id, color] of [['gemini', 'blue'], ['fs', 'teal'], ['gcs', 'teal']]) {
+    const b = box(id), y = b.top + b.height / 2;
+    wire(`M${run.right + 3},${y} L${b.left - 4},${y}`, color);
+  }
+  const sec = box('secret'), gem = box('gemini'), xs = sec.left + 60;
+  wire(`M${xs},${sec.top - 3} L${xs},${gem.bottom + 4}`, 'grey', { dash: true });
+  label('API key', xs + 10, (sec.top + gem.bottom) / 2 + 5, 'grey', 'start');
+  const out = box('out'), xo = out.left + out.width / 2;
+  wire(`M${xo},${run.bottom + 3} L${xo},${out.top - 4}`, 'teal');
+  const bd = box('build'), yb = run.bottom - 60;
+  wire(`M${bd.left + bd.width / 2},${bd.top - 3} C${bd.left + bd.width / 2},${yb} ${bd.left + bd.width / 2},${yb} ${run.left - 4},${yb}`, 'amber', { dash: true });
+})();
+</script>
+</body></html>

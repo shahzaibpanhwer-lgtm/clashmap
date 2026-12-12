@@ -21,6 +21,7 @@ every claim linked back to the exact sentence it came from.
 | Source code | this repository |
 | Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
 | Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
+| Architecture diagram | [docs/architecture.png](docs/architecture.png) (end-to-end: browser, Cloud Run, the six agents, Gemini, Firestore, Cloud Storage, Secret Manager, CI and deploy) |
 | Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
 | Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
 | Google AI Studio / Antigravity evidence | [AI Studio: the Gemini API key ClashMap uses (masked), on the BuilderSpace 2026 project](docs/evidence/ai-studio-api-key.png) |
@@ -99,6 +100,10 @@ The agents propose; this module disposes.
 ---
 
 ## Architecture
+
+![ClashMap architecture: browser, Cloud Run container with FastAPI, job runner and the six agents, Gemini via Google AI Studio, Secret Manager, Firestore, Cloud Storage, and the build and deploy path](docs/architecture.png)
+
+The agent pipeline in detail:
 
 ```mermaid
 flowchart LR
