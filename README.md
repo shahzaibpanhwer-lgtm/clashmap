@@ -44,9 +44,11 @@ every claim linked back to the exact sentence it came from.
 
 ### Team
 
-| Member | Contribution |
-|---|---|
-| _name_ | _what they built_ |
+| Member | Role | Contribution |
+|---|---|---|
+| **Shahzaib Panhwer** | Team lead, backend | The six-agent pipeline, FastAPI, Gemini integration, evaluation harness, Google Cloud deployment |
+| **Muhammad Daniyal** | Frontend | The React web app, live Gemini setup and diagnostics |
+| **Areej Shahbaz** | Testing and UI | Testing, UI design and review |
 
 ---
 
