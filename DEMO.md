@@ -204,9 +204,12 @@ real client documents.
 
 ## The demo video
 
-`docs/clashmap-demo.mp4`: 2 min 17 s, 1080p, with a voiceover and captions.
-The app part is the gold sample's real recorded run, replayed, and one live
-"Ask the sources" answer.
+`docs/clashmap-demo.mp4`: 3 min 5 s, 1080p, with a voiceover and captions.
+The app part is the gold sample's real recorded run, replayed, then **Check an AI
+answer** on a sample chatbot answer we wrote with three planted mistakes
+([`scripts/demo/chatbot_answer.txt`](scripts/demo/chatbot_answer.txt)). The
+result cards are the measured ClashMap vs one-prompt numbers. No Gemini call is
+needed to record it.
 
 The voice is Kokoro-82M (Apache-2.0), an open text-to-speech model run
 offline, voice `af_heart`. The words are in
