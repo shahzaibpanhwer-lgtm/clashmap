@@ -9,19 +9,21 @@ Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
 they genuinely contradict each other, and what each one uniquely says — with
 every claim linked back to the exact sentence it came from.
 
+**Live:** https://clashmap-684311129497.us-central1.run.app
+
 **Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (under 3 minutes, with voiceover; how it is made: [DEMO.md](DEMO.md#the-demo-video)).
 
 ## For the judges
 
 | Deliverable | Where |
 |---|---|
-| Live deployment | _added after deploy_ |
+| Live deployment | **https://clashmap-684311129497.us-central1.run.app** (Cloud Run, Firestore, Cloud Storage, Gemini; press *Watch the recorded run* for an instant demo, or upload 2–4 reports) |
 | Source code | this repository |
 | Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
 | Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
 | Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
-| Google Stitch design | _link or screenshot_ |
-| Google AI Studio / Antigravity evidence | _screenshots_ |
+| Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
+| Google AI Studio / Antigravity evidence | [AI Studio: the Gemini API key ClashMap uses (masked), on the BuilderSpace 2026 project](docs/evidence/ai-studio-api-key.png) |
 | LinkedIn announcement | _link_ |
 
 ### Google technologies, and what each one does in ClashMap
@@ -42,9 +44,11 @@ every claim linked back to the exact sentence it came from.
 
 ### Team
 
-| Member | Contribution |
-|---|---|
-| _name_ | _what they built_ |
+| Member | Role | Contribution |
+|---|---|---|
+| **Shahzaib Panhwer** | Team lead, backend | The six-agent pipeline, FastAPI, Gemini integration, evaluation harness, Google Cloud deployment |
+| **Muhammad Daniyal** | Frontend | The React web app, live Gemini setup and diagnostics |
+| **Areej Shahbaz** | Testing and UI | Testing, UI design and review |
 
 ---
 
@@ -654,9 +658,10 @@ item, with a column for scoring another assistant.
       findings only), FastAPI, local storage, background jobs, recorded replay
 - [x] **Phase 5** — frontend: live pipeline view, verifier headline, side-by-side
       evidence with highlighted quotes, matrix, upload, recorded replay
-- [ ] **Phase 6** — Firestore + Cloud Storage store, container, Cloud Run deploy
-      script and Firebase Hosting config are built and tested; the first deploy
-      to a real project is still to do (it needs a billing-linked project)
+- [x] **Phase 6** — Firestore + Cloud Storage store, container and Cloud Run deploy
+      script; deployed on 12 Dec 2026 with `deploy/deploy.sh` to
+      https://clashmap-684311129497.us-central1.run.app (health check: Firestore
+      storage, Gemini ready; the recorded-run smoke test completed)
 - [x] **Phase 7** — upload and live run tested in the browser; a merge bug it
       surfaced is fixed; demo script with fallback plan and Q&A in [DEMO.md](DEMO.md)
 
