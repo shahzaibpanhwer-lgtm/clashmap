@@ -6,6 +6,20 @@ Firebase Hosting in front. Everything runs from **Google Cloud Shell**, a
 terminal in the browser with `gcloud` already installed, so nothing needs
 installing on your own computer (Windows included).
 
+## What is deployed now
+
+ClashMap runs on **Google Cloud Run** in `us-central1` (project
+`gdp-event-mkxcax`): https://clashmap-684311129497.us-central1.run.app. It was
+deployed on 12 December 2026 with:
+
+```bash
+PROJECT=gdp-event-mkxcax GEMINI_BACKEND=api_key JOB_QUEUE=thread ./deploy/deploy.sh
+```
+
+That deployment uses a Gemini API key from Google AI Studio, kept in Secret
+Manager, an in-process job queue, Firestore and Cloud Storage. Screenshot and
+details: [docs/evidence/cloud-run/](docs/evidence/cloud-run/README.md).
+
 ## Before you start
 
 - A Google account.
