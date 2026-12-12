@@ -1,0 +1,11 @@
+{
+  "voice": "af_heart",
+  "speed": 1.05,
+  "scenes": [
+    {"id": "t_hook", "say": "Three analyst reports. Three different numbers. Which ones really disagree?"},
+    {"id": "t_app", "say": "Clash Map's six Gemini agents find every contradiction, and show the exact quotes behind it."},
+    {"id": "t_check", "say": "It even checks a chatbot's answer: what it missed, and which quote it changed."},
+    {"id": "t_proof", "say": "On long reports, it found twenty-one of twenty-three planted items. One prompt found fourteen."},
+    {"id": "t_close", "say": "Clash Map. Try it live today."}
+  ]
+}
