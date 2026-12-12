@@ -5,6 +5,7 @@ import type {
   AnalysisResult,
   AnalysisSummary,
   IngestedDocument,
+  Health,
   SampleInfo,
 } from "./types";
 
@@ -40,6 +41,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  health: () => request<Health>("/health"),
   /** The finished report: a Markdown download, or a printable page (Save as PDF). */
   reportUrl: (id: string, format: "md" | "html") => `/api/analyses/${encodeURIComponent(id)}/report.${format}`,
   samples: () => request<SampleInfo[]>("/samples"),

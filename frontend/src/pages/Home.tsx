@@ -22,11 +22,13 @@ const PLAY = (
 function HeroActions() {
   const { choose } = useUpload();
   const [samples, setSamples] = useState<SampleInfo[] | null>(null);
+  const [llmReady, setLlmReady] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     api.samples().then(setSamples, (e) => setError(message(e)));
+    api.health().then((health) => setLlmReady(health.llm_ready), () => setLlmReady(false));
   }, []);
 
   const sample = samples?.[0];
@@ -54,12 +56,12 @@ function HeroActions() {
         </button>
         <button
           type="button"
-          disabled={!sample || busy !== null}
+          disabled={!sample || busy !== null || (!replay && !llmReady)}
           onClick={() => run(replay ? "replay" : "live")}
           className={button.secondary}
         >
           {PLAY}
-          {busy ? "Starting" : replay ? "Watch the recorded run" : "Run the sample live"}
+          {busy ? "Starting" : replay ? "Watch the recorded run" : llmReady ? "Run the sample live" : "Live analysis unavailable"}
         </button>
       </div>
       <p className="mt-4 text-[14px] leading-relaxed text-pencil">
@@ -78,6 +80,12 @@ function HeroActions() {
               </>
             )}{" "}
             (1 to 7 minutes, calls Gemini).
+          </>
+        )}
+        {!llmReady && (
+          <>
+            <br />
+            Live Gemini analysis is not configured. Set <span className="font-mono text-ink">GEMINI_API_KEY</span> in <span className="font-mono text-ink">.env</span>, restart the backend, then refresh.
           </>
         )}
       </p>
