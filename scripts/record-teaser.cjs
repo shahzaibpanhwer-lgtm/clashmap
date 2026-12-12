@@ -2,10 +2,10 @@
 //
 //   python scripts/demo/narrate.py MODEL.onnx VOICES.bin tclips/ scripts/demo/teaser.json
 //   ANALYSIS_ID=<a completed gold replay> node scripts/record-teaser.cjs tout/ tclips/timing.json
-//   python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1080
+//   python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1350
 //
-// SIZE=1080x1350 records the 4:5 portrait cut, which fills more of the mobile
-// feed. Frames come straight from Chrome (CDP screencast, JPEG quality 95) at
+// The default is the 4:5 portrait cut, which fills more of the mobile feed;
+// SIZE=1080x1080 records a square one. Frames come straight from Chrome (CDP screencast, JPEG quality 95) at
 // DPR times the size (2x by default) and are scaled down when mixed, so text
 // stays sharp: Playwright's own recordVideo is a low-bitrate VP8 stream.
 //
@@ -16,7 +16,7 @@ const path = require('path');
 const { chromium } = require('playwright');
 const OUT = process.argv[2];
 const TIMING = JSON.parse(fs.readFileSync(process.argv[3], 'utf8'));
-const [W, H] = (process.env.SIZE || '1080x1080').split('x').map(Number);
+const [W, H] = (process.env.SIZE || '1080x1350').split('x').map(Number);
 const DPR = Number(process.env.DPR || 2);
 const APP = process.env.APP_URL || 'http://localhost:5173/';
 const ID = process.env.ANALYSIS_ID;

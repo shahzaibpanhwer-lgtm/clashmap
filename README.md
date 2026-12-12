@@ -15,18 +15,19 @@ every claim linked back to the exact sentence it came from.
 
 ## For the judges
 
-| Deliverable | Where |
+Everything below opens in the browser; no sign-in needed. The order follows the submission checklist.
+
+| Deliverable | Link |
 |---|---|
-| Live deployment | **https://clashmap-684311129497.us-central1.run.app** (Cloud Run, Firestore, Cloud Storage, Gemini; press *Watch the recorded run* for an instant demo, or upload 2–4 reports). [Proof of the Cloud Run deployment](docs/evidence/cloud-run/README.md) |
-| Source code | this repository |
-| Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
-| Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
-| Architecture diagram | [docs/architecture.png](docs/architecture.png) (end-to-end: browser, Cloud Run, the six agents, Gemini, Firestore, Cloud Storage, Secret Manager, CI and deploy) |
-| Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
-| Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
-| Google AI Studio / Antigravity evidence | [AI Studio usage proof (PDF): the key, the prompt each agent sends, a real prompt](docs/evidence/ClashMap_AI_Studio_proof.pdf); [AI Studio screenshot: the Gemini API key ClashMap uses (masked)](docs/evidence/ai-studio-api-key.png) |
-| LinkedIn announcement | https://lnkd.in/p/gv9e--xb |
-| Prompt and audit log | [docs/PROMPTS.md](docs/PROMPTS.md): every Gemini prompt with its version history, the per-run trace, and the eval logs |
+| 1. Live deployment | **https://clashmap-684311129497.us-central1.run.app** (Google Cloud Run). Press *Watch the recorded run* for an instant demo, or upload 2–4 reports. [Proof of the Cloud Run deployment](docs/evidence/cloud-run/README.md) |
+| 2. Source code and sprint history | This repository: [commit history](https://github.com/shahzaibpanhwer-lgtm/clashmap/commits/main), [build phases and status](#status), [CI runs](https://github.com/shahzaibpanhwer-lgtm/clashmap/actions) |
+| 3. Architecture diagram | [docs/architecture.png](docs/architecture.png): browser, Cloud Run, the six agents, Gemini, Firestore, Cloud Storage, Secret Manager, CI and deploy |
+| 4. Technical and product documentation | This README: [problem and approach](#why-this-isnt-just-prompting), [architecture](#architecture), [Google technologies](#google-technologies-and-what-each-one-does-in-clashmap), [setup guide](#quick-start). Also [DEPLOY.md](DEPLOY.md) (deploy to Google Cloud) and [DEMO.md](DEMO.md) (demo script and Q&A) |
+| 5. Google Stitch design | [Stitch project](https://stitch.google.com/projects/9990112356936843441) |
+| 6. Google AI Studio proof | [AI Studio usage proof (PDF)](docs/evidence/ClashMap_AI_Studio_proof.pdf): the API key (masked), the prompt and Gemini model each agent uses, a real prompt. Full prompt log: [docs/PROMPTS.md](docs/PROMPTS.md) |
+| 7. Demo video (2 min 54 s) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
+| 8. LinkedIn announcement | https://lnkd.in/p/gv9e--xb |
+| Measured results | [ClashMap vs one prompt (PDF)](docs/ClashMap_vs_one_prompt.pdf): same Gemini model, four labelled test sets, every item listed |
 
 ### Google technologies, and what each one does in ClashMap
 

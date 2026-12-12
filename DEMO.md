@@ -204,9 +204,9 @@ real client documents.
 
 ## The LinkedIn teaser
 
-`docs/clashmap-teaser.mp4` (1080 x 1080) and `docs/clashmap-teaser-4x5.mp4`
-(1080 x 1350, fills more of the mobile feed): 30 s, with a voiceover and large
-captions, because LinkedIn plays video muted until it is tapped. Words in
+`docs/clashmap-teaser.mp4`: 30 s, 1080 x 1350 (4:5, which fills more of the
+mobile feed), with a voiceover and large captions, because LinkedIn plays video
+muted until it is tapped. Words in
 [`scripts/demo/teaser.json`](scripts/demo/teaser.json); recorded by
 [`scripts/record-teaser.cjs`](scripts/record-teaser.cjs), which takes each frame
 straight from Chrome at twice the size and scales it down, so small text stays
@@ -221,18 +221,10 @@ ANALYSIS_ID=<a completed gold replay> node scripts/record-teaser.cjs tout/ tclip
 ```
 
 ```bash
-python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1080
+python scripts/demo/mix.py tout/ tclips/ docs/clashmap-teaser.mp4 1080x1350
 ```
 
-For the 4:5 cut, record with `SIZE=1080x1350` and mix with `1080x1350`:
-
-```bash
-SIZE=1080x1350 ANALYSIS_ID=<a completed gold replay> node scripts/record-teaser.cjs tout45/ tclips/timing.json
-```
-
-```bash
-python scripts/demo/mix.py tout45/ tclips/ docs/clashmap-teaser-4x5.mp4 1080x1350
-```
+For a square cut, record with `SIZE=1080x1080` and mix with `1080x1080`.
 
 ## The demo video
 
