@@ -9,7 +9,42 @@ Upload 2–4 reports on one topic. ClashMap finds where the sources agree, where
 they genuinely contradict each other, and what each one uniquely says — with
 every claim linked back to the exact sentence it came from.
 
-**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (3 minutes, with voiceover; how it is made: [DEMO.md](DEMO.md#the-demo-video)).
+**Demo video:** [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) (under 3 minutes, with voiceover; how it is made: [DEMO.md](DEMO.md#the-demo-video)).
+
+## For the judges
+
+| Deliverable | Where |
+|---|---|
+| Live deployment | _added after deploy_ |
+| Source code | this repository |
+| Demo video (2–3 min) | [docs/clashmap-demo.mp4](docs/clashmap-demo.mp4) |
+| Evidence: where ClashMap beats one prompt | [docs/ClashMap_where_we_win.pdf](docs/ClashMap_where_we_win.pdf), [docs/ClashMap_vs_one_prompt_proof.pdf](docs/ClashMap_vs_one_prompt_proof.pdf) |
+| Technical documentation | [Architecture](#architecture), [Quick start](#quick-start), [Deploy](DEPLOY.md), [Demo script and Q&A](DEMO.md) |
+| Google Stitch design | _link or screenshot_ |
+| Google AI Studio / Antigravity evidence | _screenshots_ |
+| LinkedIn announcement | _link_ |
+
+### Google technologies, and what each one does in ClashMap
+
+| Technology | What it does here | Code |
+|---|---|---|
+| **Gemini** (Flash-Lite, Flash) | Five of the six agents: claim extraction, judging, the verifier's second look, the report, and *Ask the sources* | [`backend/llm/provider.py`](backend/llm/provider.py), [`backend/agents/`](backend/agents/) |
+| **Gemini embeddings** | The aligner pairs up claims about the same subject before any model compares them | [`backend/agents/aligner.py`](backend/agents/aligner.py) |
+| **Google AI Studio** | API keys for local runs and the free-tier path (`GEMINI_BACKEND=api_key`) | [`.env.example`](.env.example), [`backend/scripts/doctor.py`](backend/scripts/doctor.py) |
+| **Vertex AI** | Gemini on Google Cloud with the service account, no API key (`GEMINI_BACKEND=vertex`) | [`backend/config.py`](backend/config.py) |
+| **Cloud Run** | The API, the six agents and the web app, in one container | [`Dockerfile`](Dockerfile), [`deploy/deploy.sh`](deploy/deploy.sh) |
+| **Firestore** | Analyses, findings and the per-agent trace | [`backend/storage/firestore.py`](backend/storage/firestore.py) |
+| **Cloud Storage** | Uploaded documents and oversized payloads | [`backend/storage/firestore.py`](backend/storage/firestore.py) |
+| **Cloud Tasks** | Queued, retried analysis jobs that cap how many share the Gemini quota | [`backend/app/tasks.py`](backend/app/tasks.py) |
+| **Firebase Hosting** | Serves the React app on the CDN and rewrites `/api/**` to Cloud Run | [`firebase.json`](firebase.json) |
+| **Secret Manager, Cloud Build** | Keeps the API key out of the image; builds the container | [`deploy/deploy.sh`](deploy/deploy.sh) |
+| **Agent Development Kit** | The same six agents as an ADK `SequentialAgent` | [`backend/adk/`](backend/adk/) |
+
+### Team
+
+| Member | Contribution |
+|---|---|
+| _name_ | _what they built_ |
 
 ---
 

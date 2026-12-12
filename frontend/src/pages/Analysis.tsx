@@ -145,7 +145,7 @@ export function AnalysisPage({ id, view: rawView, item }: { id: string; view: st
                     {n.label}
                   </span>
                   {n.count !== undefined && (
-                    <span className={cx("relative ml-auto tabular-nums", active ? "text-paper/70" : n.tone ?? "text-faint")}>{n.count}</span>
+                    <span className={cx("relative ml-auto tabular-nums", active ? "text-paper/85" : n.tone ?? "text-faint")}>{n.count}</span>
                   )}
                 </button>
               );

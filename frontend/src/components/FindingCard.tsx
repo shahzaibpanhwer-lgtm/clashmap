@@ -47,7 +47,7 @@ export function FindingCard({
         </span>
       </div>
 
-      <h3 className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.01em]">{capital(finding.subject)}</h3>
+      <h2 className="mt-3 text-[20px] font-bold leading-snug tracking-[-0.01em]">{capital(finding.subject)}</h2>
 
       {changedType && (
         <p className="mt-1.5 text-[14px] text-pencil">

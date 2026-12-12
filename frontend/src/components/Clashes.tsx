@@ -108,7 +108,7 @@ export function Clashes({
                 />
               )}
               <span className="relative">
-                {t.view === "contradictions" && !verifierRan ? "Candidates" : t.label} <span className={cx("tabular-nums", active ? "text-paper/70" : t.tone)}>{n}</span>
+                {t.view === "contradictions" && !verifierRan ? "Candidates" : t.label} <span className={cx("tabular-nums", active ? "text-paper/85" : t.tone)}>{n}</span>
               </span>
             </button>
           );
