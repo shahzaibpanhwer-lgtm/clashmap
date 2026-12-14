@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./**/node_modules/**)",
+      "Read(./**/.venv/**)",
+      "Read(./**/__pycache__/**)",
+      "Read(./**/*.egg-info/**)",
+      "Read(./**/dist/**)",
+      "Read(./**/build/**)",
+      "Read(./.firebase/**)",
+      "Read(./**/package-lock.json)",
+      "Read(./**/*.pdf)",
+      "Read(./eval_results/**)",
+      "Read(./.env)",
+      "Read(./.env.local)"
+    ]
+  }
+}
